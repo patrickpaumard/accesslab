@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AccessLab, portail des outils de formation au contrôle d’accès.">
+  <title>AccessLab — Portail de formation</title>
+  <style>
+    :root{color-scheme:dark;--bg:#070b12;--panel:#101722;--panel2:#151f2d;--line:#263447;--text:#eef4fb;--muted:#9dafc3;--orange:#ff8a1f;--blue:#43b6e8;--green:#4dd49b;--red:#ff6677;--shadow:0 18px 45px rgba(0,0,0,.32)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(circle at 85% 0,rgba(67,182,232,.12),transparent 30rem),radial-gradient(circle at 5% 15%,rgba(255,138,31,.10),transparent 25rem),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+    button,input{font:inherit}.shell{max-width:1440px;margin:auto;padding:28px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:28px}.brand{display:flex;align-items:center;gap:14px}.mark{width:50px;height:50px;display:grid;place-items:center;border:1px solid rgba(255,138,31,.55);border-radius:14px;background:linear-gradient(145deg,rgba(255,138,31,.22),rgba(67,182,232,.08));box-shadow:var(--shadow);font-weight:850;color:var(--orange)}h1{font-size:clamp(1.7rem,3vw,2.4rem);line-height:1;margin:0}.subtitle{margin:7px 0 0;color:var(--muted)}.version{white-space:nowrap;color:var(--muted);font-size:.875rem}
+    .hero{border:1px solid var(--line);border-radius:22px;padding:clamp(24px,4vw,48px);background:linear-gradient(135deg,rgba(16,23,34,.97),rgba(16,23,34,.78));box-shadow:var(--shadow)}.hero h2{font-size:clamp(1.8rem,4vw,3.8rem);line-height:1.04;max-width:900px;margin:0}.hero h2 span{color:var(--orange)}.hero p{max-width:790px;color:var(--muted);font-size:1.08rem;margin:18px 0 26px}.search-wrap{position:relative;max-width:820px}.search-wrap svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:var(--muted)}#search{width:100%;height:58px;border:1px solid #34455d;border-radius:14px;background:#0a1019;color:var(--text);padding:0 18px 0 52px;outline:none}#search:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(255,138,31,.12)}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:28px 0 20px;flex-wrap:wrap}.filters{display:flex;gap:10px;flex-wrap:wrap}.filter{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 15px;border-radius:999px;cursor:pointer}.filter:hover,.filter.active{color:#fff;border-color:var(--orange);background:rgba(255,138,31,.13)}#counter{color:var(--muted);font-size:.92rem}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}.card{display:flex;flex-direction:column;min-height:270px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(160deg,var(--panel2),var(--panel));padding:21px;box-shadow:0 9px 24px rgba(0,0,0,.18);transition:transform .18s,border-color .18s}.card:hover{transform:translateY(-3px);border-color:#405672}.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.icon{width:43px;height:43px;border-radius:12px;display:grid;place-items:center;background:rgba(67,182,232,.11);color:var(--blue);font-weight:800}.tag{border:1px solid var(--line);border-radius:999px;padding:5px 9px;color:var(--muted);font-size:.76rem}.card h3{margin:18px 0 8px;font-size:1.15rem;line-height:1.25}.card p{margin:0;color:var(--muted);font-size:.92rem;flex:1}.meta{display:flex;gap:8px;align-items:center;color:#7890aa;font-size:.78rem;margin:18px 0 13px}.launch{display:flex;align-items:center;justify-content:center;min-height:43px;border-radius:11px;background:linear-gradient(135deg,#f47e16,var(--orange));color:#111;text-decoration:none;font-weight:800}.launch:hover{filter:brightness(1.08)}.empty{display:none;text-align:center;padding:56px;border:1px dashed var(--line);border-radius:18px;color:var(--muted)}footer{margin-top:42px;padding:20px 0;color:#71849a;font-size:.86rem;border-top:1px solid var(--line)}
+    @media(max-width:650px){.shell{padding:18px}.topbar{align-items:flex-start}.version{display:none}.hero{padding:24px}.card{min-height:250px}}
+  </style>
+</head>
+<body>
+<main class="shell">
+  <header class="topbar"><div class="brand"><div class="mark">AL</div><div><h1>AccessLab</h1><p class="subtitle">Outils de formation au contrôle d’accès</p></div></div><div class="version">Prototype V0.1 · Décembre 2026</div></header>
+  <section class="hero"><h2>Un accès direct à tes <span>simulateurs</span> et ateliers.</h2><p>Retrouve les modules pédagogiques SMI, les cartes interactives et les scénarios techniques depuis une seule adresse.</p><label class="search-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="search" type="search" placeholder="Rechercher un équipement, un atelier ou un scénario…" autocomplete="off"></label></section>
+  <div class="toolbar"><div class="filters" aria-label="Catégories"><button class="filter active" data-filter="all">Tous</button><button class="filter" data-filter="atelier">Ateliers</button><button class="filter" data-filter="simulateur">Simulateurs</button><button class="filter" data-filter="carte">Cartes</button><button class="filter" data-filter="ressource">Ressources</button><button class="filter" data-filter="diagnostic">Diagnostic</button></div><div id="counter"></div></div>
+  <section id="grid" class="grid" aria-live="polite"></section><div id="empty" class="empty">Aucun outil ne correspond à cette recherche.</div>
+  <footer>AccessLab · Portail pédagogique privé · Les modules sont ouverts dans un nouvel onglet.</footer>
+</main>
+<script>
+const tools=[
+ {t:'Référentiel radar personnalisable',c:'ressource',d:'Positionnement des compétences avec échelle personnalisable.',v:'28/11/2026',f:'referentiel-radar.html'},
+ {t:'Codes édition et suivis',c:'ressource',d:'Module SMI sur les codes édition et les différents suivis.',v:'V5 · 27/11/2026',f:'codes-edition-suivis.html'},
+ {t:'Parcours d’un badge',c:'simulateur',d:'Visualisation pédagogique du badge, du lecteur et de la centrale.',v:'03/11/2026',f:'parcours-badge.html'},
+ {t:'Atelier gâche NO',c:'atelier',d:'Atelier interactif sur la commande et le câblage d’une gâche NO.',v:'2027E',f:'atelier-gache-no.html'},
+ {t:'Atelier ventouse NF',c:'atelier',d:'Atelier interactif sur la commande et le câblage d’une ventouse NF.',v:'2027E',f:'atelier-ventouse-nf.html'},
+ {t:'Câblage ventouse',c:'atelier',d:'Mise en situation avec porte intégrée et contrôles de câblage.',v:'V2.4',f:'cablage-ventouse.html'},
+ {t:'Mise en service SM400',c:'atelier',d:'Atelier guidé de mise en service d’une centrale SM400.',v:'23/10/2026',f:'atelier-sm400.html'},
+ {t:'Carte SM400',c:'carte',d:'Repérage interactif des composants et fonctions de la carte SM400.',v:'20/11/2026',f:'carte-sm400.html'},
+ {t:'Ascenseur et droits badge',c:'simulateur',d:'Simulation des étages autorisés selon trois profils de badges.',v:'V5',f:'ascenseur-badges.html'},
+ {t:'Porte ouverte trop longtemps',c:'simulateur',d:'Comprendre le défaut POTL et la chronologie des événements.',v:'04/11/2026',f:'porte-ouverte-trop-longtemps.html'},
+ {t:'Barrière automatique',c:'simulateur',d:'Contacts secs, alimentations et comportements d’une barrière.',v:'V4',f:'barriere-automatique.html'},
+ {t:'Alarme intrusion MES / MHS',c:'simulateur',d:'Double badge, radar et états de mise en et hors service.',v:'V15',f:'alarme-intrusion.html'},
+ {t:'Porte contrôlée BBG',c:'simulateur',d:'Simulation du maintien ouvert et des états d’une porte contrôlée.',v:'03/11/2026',f:'porte-controlee-bbg.html'},
+ {t:'Carte Wave IO 36 / 40',c:'carte',d:'Repérage interactif des entrées, sorties et composants.',v:'09/10/2026',f:'carte-wave-io36-40.html'},
+ {t:'Carte SM100+',c:'carte',d:'Découverte et repérage interactif de la carte SM100+.',v:'02/10/2026',f:'carte-sm100.html'},
+ {t:'Carte Wave IO 12',c:'carte',d:'Identification des bornes, entrées et sorties de la Wave IO 12.',v:'09/10/2026',f:'carte-wave-io12.html'},
+ {t:'Dépannage SM100+',c:'diagnostic',d:'Scénario guidé pour analyser et résoudre un défaut SM100+.',v:'23/06/2026',f:'depannage-sm100.html'}
+];
+const labels={atelier:'Atelier',simulateur:'Simulateur',carte:'Carte interactive',ressource:'Ressource',diagnostic:'Diagnostic'};let active='all';
+const grid=document.querySelector('#grid'),search=document.querySelector('#search'),counter=document.querySelector('#counter'),empty=document.querySelector('#empty');
+function render(){const q=search.value.trim().toLocaleLowerCase('fr');const shown=tools.filter(x=>(active==='all'||x.c===active)&&(`${x.t} ${x.d} ${labels[x.c]}`).toLocaleLowerCase('fr').includes(q));grid.innerHTML=shown.map(x=>`<article class="card"><div class="card-head"><div class="icon">${x.c==='atelier'?'A':x.c==='simulateur'?'S':x.c==='carte'?'C':x.c==='diagnostic'?'D':'R'}</div><span class="tag">${labels[x.c]}</span></div><h3>${x.t}</h3><p>${x.d}</p><div class="meta"><span>Version</span><strong>${x.v}</strong></div><a class="launch" href="tools/${x.f}" target="_blank" rel="noopener">Ouvrir l’outil</a></article>`).join('');counter.textContent=`${shown.length} outil${shown.length>1?'s':''} affiché${shown.length>1?'s':''}`;empty.style.display=shown.length?'none':'block'}
+document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelector('.filter.active').classList.remove('active');b.classList.add('active');active=b.dataset.filter;render()}));search.addEventListener('input',render);render();
+</script>
+</body>
+</html>
