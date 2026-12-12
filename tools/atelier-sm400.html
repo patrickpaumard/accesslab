@@ -1,0 +1,1707 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier — Mise en service d’un SM400</title>
+<style>
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Arial,Helvetica,sans-serif;background:#eef2f6;color:#22313f;line-height:1.5}
+#home{max-width:1060px;margin:0 auto;padding:30px 18px 40px}
+.h-head{margin:0 0 18px}
+.h-head b{display:block;font-size:26px;color:#1f3a52}
+.h-head span{color:#5b6b7a;font-size:16px}
+.h-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;align-items:stretch}
+.h-tile{display:flex;flex-direction:column;gap:9px;text-align:left;background:#fff;border:1px solid #d6dee6;border-left:5px solid #0f5fa6;border-radius:12px;padding:20px 20px 22px;font:inherit;cursor:pointer}
+.h-tile:hover{border-color:#0f5fa6;box-shadow:0 3px 14px rgba(31,58,82,.12)}
+.h-tile:focus-visible{outline:3px solid #ffb703;outline-offset:3px}
+.h-ico{font-size:30px;line-height:1}
+.h-tile b{font-size:18px;color:#1f3a52}
+.h-sub{font-size:14.5px;color:#5b6b7a;flex:1}
+.h-go{align-self:flex-start;background:#0f5fa6;color:#fff;border-radius:7px;padding:8px 16px;font-size:15px;font-weight:700;margin-top:4px}
+.h-note{font-size:13px;color:#5b6b7a;margin:20px 0 0}
+.back{font:inherit;font-size:14px;color:#fff;background:#2d5676;border:1px solid #4a7596;border-radius:6px;padding:6px 12px;cursor:pointer}
+.back:hover{background:#3b6c93}
+#pass{border:0;border-radius:12px;padding:0;max-width:520px;width:92vw}
+#pass::backdrop{background:rgba(31,58,82,.45)}
+.p-dlg{padding:22px 24px;border-top:5px solid #1b7a3d;font-size:15.5px}
+.p-dlg h3{font-size:20px;margin:0 0 10px;display:flex;align-items:center;gap:10px}
+.p-ico{width:30px;height:30px;border-radius:50%;background:#e8f5ec;color:#1b7a3d;border:2px solid #9ccfae;display:flex;align-items:center;justify-content:center;font-weight:700}
+.p-dlg p,.p-dlg li{margin:0 0 9px}.p-dlg ul{margin:0 0 9px;padding-left:1.2em}
+.p-dlg button{font:inherit;font-size:15px;background:#0f5fa6;color:#fff;border:0;border-radius:7px;padding:9px 16px;cursor:pointer;margin-top:6px}
+@media print{#home,.back{display:none}}
+#aide{max-width:900px;width:94vw;max-height:92vh;padding:0;border:0;border-radius:12px}
+#aide::backdrop{background:rgba(31,58,82,.45)}
+#aide .a-head{position:sticky;top:0;z-index:2;background:#1f3a52;color:#fff;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 18px}
+#aide .a-head b{font-size:16px;flex:1}
+#aide .a-head button{font:inherit;font-size:14px;color:#fff;background:#2d5676;border:1px solid #4a7596;border-radius:6px;padding:6px 12px;cursor:pointer}
+#aide .a-head button:hover{background:#3b6c93}
+#aide .a-body{padding:16px 22px 26px;overflow:auto;max-height:calc(92vh - 52px);background:#fff;font-size:15px;color:#22313f}
+.aide-h{font-size:20px;margin:18px 0 2px;color:#1f3a52}.aide-h:first-child{margin-top:0}
+.aide-intro{color:#5b6b7a;margin:0 0 10px}
+details.aide-sec{border:1px solid #d6dee6;border-left:4px solid #0f5fa6;border-radius:0;margin:0 0 8px;background:#f7fafc}
+details.aide-sec>summary{cursor:pointer;font-weight:700;padding:9px 14px;list-style:none;display:flex;align-items:center;gap:8px}
+details.aide-sec>summary::-webkit-details-marker{display:none}
+details.aide-sec>summary::before{content:"▸";color:#0f5fa6}
+details.aide-sec[open]>summary::before{content:"▾"}
+details.aide-sec>summary:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+.aide-i{margin:0 14px 8px;color:#5b6b7a}
+#aide dl{margin:0 14px 12px}
+#aide dt{font-weight:700;margin:9px 0 2px}
+#aide dd{margin:0;color:#2b3340}
+.helpbtn{font:inherit;font-size:14px;color:#fff;background:#2d5676;border:1px solid #4a7596;border-radius:6px;padding:6px 12px;cursor:pointer}
+.helpbtn:hover{background:#3b6c93}
+#home .helpbtn{color:#1f3a52;background:#fff;border-color:#d6dee6;margin-left:12px}
+#home .helpbtn:hover{background:#eef4fa}
+@media print{body>*:not(#aide){display:none !important}
+  #aide{display:block;position:static;max-width:none;width:auto;max-height:none}
+  #aide .a-head{display:none}#aide .a-body{max-height:none;overflow:visible;padding:0}
+  details.aide-sec{break-inside:avoid}}
+
+/* ---------------- partie 1 : page Web du SM400 ---------------- */
+#part1{--ink:#22313f;--muted:#5b6b7a;--line:#d6dee6;--accent:#0f5fa6;--bg:#eef2f6;--card:#fff;--ok:#1b7a3d;--bad:#b3261e}
+#part1 *{box-sizing:border-box}
+#part1{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+#part1 .top{background:#1f3a52;color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#part1 .top b{font-size:16px}
+#part1 .top .sub{opacity:.85;font-size:14px}
+#part1 .top a, #part1 .top button{font:inherit;font-size:14px;color:#fff;background:#2d5676;border:1px solid #4a7596;border-radius:6px;padding:6px 12px;text-decoration:none;cursor:pointer}
+#part1 .top a:hover, #part1 .top button:hover{background:#3b6c93}
+#part1 .wrap{max-width:1760px;margin:18px auto;padding:0 16px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}
+@media(max-width:1180px){#part1 .wrap{grid-template-columns:1fr}}
+#part1 .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+#part1 .panel h2{font-size:17px;margin:0 0 10px}
+#part1 /* ---- navigateur simulé ---- */
+.browser{background:#fff;border:1px solid #b9c5d1;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(31,58,82,.08)}
+#part1 .chrome{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#e9eef3;border-bottom:1px solid #cfd9e2}
+#part1 .dot{width:11px;height:11px;border-radius:50%;background:#c6d0d9;flex:none}
+#part1 .urlbar{flex:1;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #c3cdd7;border-radius:18px;padding:4px 10px}
+#part1 .urlbar span{color:var(--muted);font-size:13px}
+#part1 .urlbar input{flex:1;border:0;font:inherit;font-size:14px;padding:3px 2px;outline:none;min-width:0}
+#part1 .go{font:inherit;font-size:14px;border:1px solid #c3cdd7;background:#f5f8fb;border-radius:7px;padding:5px 12px;cursor:pointer}
+#part1 .go:hover{background:#e8eef4}
+#part1 .view{min-height:560px;padding:22px 26px;font-size:15px}
+#part1 .view h3{font-family:Arial,Helvetica,sans-serif;font-size:20px;margin:0 0 2px;text-decoration:underline}
+#part1 .applied{color:var(--ok);font-weight:700;margin:2px 0 14px;min-height:21px}
+#part1 .fields{margin:0 0 6px}
+#part1 .frow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:5px 0}
+#part1 .frow label{min-width:170px;font-size:15px}
+#part1 .frow input{font:inherit;font-size:15px;padding:4px 8px;border:1px solid #9fb0c0;border-radius:4px;width:190px}
+#part1 .frow input:focus{outline:3px solid #ffb703;outline-offset:1px}
+#part1 .nomod{color:var(--bad);font-weight:700;font-size:14px}
+#part1 .nomod-in::placeholder{color:var(--bad);font-weight:700;opacity:1}
+#part1 .nomod-in{border-color:#d9a7a3;background:#fdf7f7}
+#part1 .nomod-in:not(:placeholder-shown){background:#fff;border-color:#9fb0c0}
+#part1 .hintline{width:100%;margin:2px 0 4px 182px;font-size:13.5px;color:#7a5200;background:#fff6e5;border:1px solid #e3b34c;border-radius:6px;padding:5px 9px;display:none}
+#part1 .hintline.show{display:block}
+#part1 .err{width:100%;margin:2px 0 4px 182px;font-size:14px;color:var(--bad);background:#fdeceb;border:1px solid #e8b4b0;border-radius:6px;padding:5px 9px;display:none}
+#part1 .err.show{display:block}
+#part1 .sep{border:0;border-top:1px solid var(--line);margin:12px 0}
+#part1 .save{font:inherit;font-size:15px;text-decoration:underline;background:#e9eef3;border:1px solid #c3cdd7;border-radius:5px;padding:5px 16px;cursor:pointer}
+#part1 .save:hover{background:#dde5ed}
+#part1 .navtabs{display:flex;align-items:stretch;border:1px solid #c3cdd7;border-radius:6px;overflow:hidden;margin-top:18px}
+#part1 .navtabs .logo{display:flex;align-items:center;justify-content:center;padding:10px 18px;border-right:1px solid #c3cdd7;font-weight:700;letter-spacing:.06em;color:#1f3a52;background:#f7fafc}
+#part1 .navtabs button{flex:1;font:inherit;font-size:15px;background:#fff;border:0;border-right:1px solid #c3cdd7;padding:12px 6px;color:#0b4da2;text-decoration:underline;cursor:pointer}
+#part1 .navtabs button:last-child{border-right:0}
+#part1 .navtabs button:hover{background:#f3f7fb}
+#part1 .navtabs button[aria-current="page"]{outline:2px solid var(--bad);outline-offset:-4px;font-weight:700}
+#part1 .cmd{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0 6px}
+#part1 .cmd button{font:inherit;font-size:15px;border:1px solid #9fb0c0;background:#f7fafc;border-radius:7px;padding:12px 16px;cursor:pointer;text-align:left}
+#part1 .cmd button:hover{background:#eef4fa}
+#part1 .cmd b{display:block;font-size:16px}
+#part1 .cmd small{color:var(--muted)}
+#part1 .restart{color:var(--ok);font-family:Arial,Helvetica,sans-serif;font-size:40px;line-height:1.2;margin:40px 0 10px}
+#part1 .offline{text-align:center;color:var(--muted);padding:60px 10px}
+#part1 .offline b{display:block;font-size:19px;color:var(--ink);margin-bottom:6px}
+#part1 /* ---- terminal ---- */
+.term{background:#0d1b26;color:#d7e3ec;border-radius:8px;padding:12px 14px;font-family:Consolas,"Courier New",monospace;font-size:14px;margin-top:10px}
+#part1 .term .line{white-space:pre-wrap}
+#part1 .term input{width:100%;background:transparent;border:0;color:#d7e3ec;font:inherit;outline:none}
+#part1 .term .prompt{color:#8fd6a0}
+#part1 /* ---- feuille de mission intégrée (fenêtre) ---- */
+#a1-mission{max-width:900px;width:94vw;max-height:92vh;padding:0;border-radius:12px}
+#part1 #a1-mission .m-head{position:sticky;top:0;z-index:2;background:#1f3a52;color:#fff;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:11px 18px}
+#part1 #a1-mission .m-head b{font-size:16px;flex:1}
+#part1 #a1-mission .m-head button{font:inherit;font-size:14px;color:#fff;background:#2d5676;border:1px solid #4a7596;border-radius:6px;padding:6px 12px;cursor:pointer}
+#part1 #a1-mission .m-head button:hover{background:#3b6c93}
+#part1 #a1-mission .m-body{padding:18px 22px 24px;overflow:auto;max-height:calc(92vh - 52px);background:#fff}
+@media print{#part1 body>*:not(#a1-mission){display:none !important}
+#part1 #a1-mission{display:block;position:static;max-width:none;width:auto;max-height:none;border:0}
+#part1 #a1-mission .m-head{display:none}
+#part1 #a1-mission .m-body{max-height:none;overflow:visible;padding:0}}
+#part1 /* ---- panneau mission ---- */
+.steps{list-style:none;margin:0;padding:0}
+#part1 .steps li{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+#part1 .steps li:last-child{border-bottom:0}
+#part1 .steps .box{flex:none;width:19px;height:19px;border:2px solid #a9b7c4;border-radius:5px;margin-top:2px;position:relative}
+#part1 .steps li.done .box{border-color:var(--ok);background:var(--ok)}
+#part1 .steps li.done .box::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#part1 .steps li.done span{color:var(--muted);text-decoration:line-through}
+#part1 .vals{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}
+#part1 .vals th, #part1 .vals td{text-align:left;padding:4px 8px 4px 0;border-bottom:1px solid var(--line);vertical-align:top}
+#part1 .vals td code{font-family:Consolas,"Courier New",monospace;font-weight:700;background:#eef4fa;border:1px solid #c9d8e6;border-radius:4px;padding:1px 6px}
+#part1 .msg{margin-top:12px;border-radius:8px;padding:9px 12px;font-size:14.5px;display:none}
+#part1 .msg.show{display:block}
+#part1 .msg.ok{background:#e8f5ec;border:1px solid #9ccfae;color:#155c2f}
+#part1 .msg.info{background:#eaf2fb;border:1px solid #a8c6e8;color:#124a86}
+#part1 .msg.warn{background:#fff6e5;border:1px solid #e3b34c;color:#7a5200}
+#part1 .help{font:inherit;font-size:14px;background:#eef4fa;border:1px solid #a8c6e8;border-radius:7px;padding:7px 12px;cursor:pointer;color:#124a86;margin-top:10px}
+#part1 .help:hover{background:#dfeaf7}
+#part1 dialog{border:0;border-radius:12px;padding:0;max-width:520px;width:92vw}
+#part1 dialog::backdrop{background:rgba(31,58,82,.45)}
+#part1 .dlg{padding:22px 24px}
+#part1 .dlg h3{font-size:21px;margin:0 0 8px;text-decoration:none;display:flex;align-items:center;gap:10px}
+#part1 .dlg .ico{flex:none;width:30px;height:30px;border-radius:50%;background:#fdeceb;color:var(--bad);border:2px solid #e8b4b0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px}
+#part1 #a1-alert .dlg{border-top:5px solid var(--bad)}
+#part1 #a1-alert ul{margin:0;padding-left:1.2em}
+#part1 #a1-alert li{margin:5px 0}
+#part1 #a1-alert p, #part1 #a1-alert li{font-size:16px}
+#part1 .dlg p{margin:0 0 10px}
+#part1 .dlg button{font:inherit;font-size:15px;background:var(--accent);color:#fff;border:0;border-radius:7px;padding:9px 16px;cursor:pointer}
+#part1 .note{font-size:13px;color:var(--muted);margin:10px 0 0}
+#part1 #a1-mission .m-body{--ink:#22313f;--muted:#5b6b7a;--line:#d6dee6;--accent:#0f5fa6;--bg:#eef2f6;--card:#fff}
+#part1 #a1-mission .m-body *{box-sizing:border-box}
+#part1 #a1-mission .m-body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+#part1 #a1-mission .top{background:#1f3a52;color:#fff;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#part1 #a1-mission .top b{font-size:16px}
+#part1 #a1-mission .top span{opacity:.85;font-size:14px}
+#part1 #a1-mission .top{justify-content:flex-start}
+#part1 #a1-mission .golink{margin-left:auto;font:inherit;font-size:14px;color:#fff;background:#2d5676;border:1px solid #4a7596;border-radius:6px;padding:6px 12px;text-decoration:none}
+#part1 #a1-mission .golink:hover{background:#3b6c93}
+#part1 #a1-mission main{max-width:860px;margin:28px auto;padding:0 18px}
+#part1 #a1-mission .kicker{text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--accent);font-size:13px;margin:0 0 4px}
+#part1 #a1-mission h1{font-size:28px;line-height:1.25;margin:0 0 10px}
+#part1 #a1-mission .lead{font-size:17px;color:#33475a;margin:0 0 22px}
+#part1 #a1-mission .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px 24px;margin-bottom:18px}
+#part1 #a1-mission .card h2{font-size:19px;margin:0 0 10px}
+#part1 #a1-mission .req-tools{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:0 0 6px;color:var(--muted);font-size:14px}
+#part1 #a1-mission .linkbtn{background:none;border:0;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:3px 2px}
+#part1 #a1-mission .req-list{border-top:2px solid var(--line)}
+#part1 #a1-mission .req-item{border-bottom:1px solid var(--line)}
+#part1 #a1-mission .req-item summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:13px 8px;font-weight:700;font-size:16px}
+#part1 #a1-mission .req-item summary::-webkit-details-marker{display:none}
+#part1 #a1-mission .req-item summary .n{display:inline-block;min-width:1.8em;color:var(--accent)}
+#part1 #a1-mission .req-item summary::after{content:"";flex:none;width:.55rem;height:.55rem;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+#part1 #a1-mission .req-item[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
+#part1 #a1-mission .req-item summary:hover{background:#f3f7fb}
+#part1 #a1-mission .req-item summary:focus-visible, #part1 #a1-mission .linkbtn:focus-visible, #part1 #a1-mission button:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+#part1 #a1-mission .req-body{padding:0 8px 15px 2.6em;font-size:16px}
+#part1 #a1-mission .val{font-family:Consolas,"Courier New",monospace;font-weight:700;background:#eef4fa;border:1px solid #c9d8e6;border-radius:5px;padding:1px 7px;white-space:nowrap}
+#part1 #a1-mission .warn{background:#fff6e5;border:1px solid #e3b34c;border-radius:7px;padding:8px 12px;margin:6px 0 10px;font-weight:700;color:#7a5200}
+#part1 #a1-mission .steps{margin:0;padding-left:1.4em}
+#part1 #a1-mission .steps li{padding:7px 0;border-bottom:1px dashed var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}
+#part1 #a1-mission .steps li:last-child{border-bottom:0}
+#part1 #a1-mission .steps{list-style:none;counter-reset:st}
+#part1 #a1-mission .steps li::before{counter-increment:st;content:counter(st)".";font-weight:700;color:var(--accent);min-width:1.4em}
+#part1 #a1-mission .steps li span.t{flex:1}
+#part1 #a1-mission .led{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap}
+#part1 #a1-mission .led i{width:15px;height:15px;border-radius:50%;display:inline-block;border:1px solid #9aa5ae;background:radial-gradient(circle at 35% 35%,#fff,#cfd5da)}
+#part1 #a1-mission .led.on i{border-color:#8f1d1d;background:radial-gradient(circle at 35% 35%,#ff9b9b,#d42020 55%,#8f1414)}
+#part1 #a1-mission .def{margin:0 0 8px;background:#eef4fa;border-radius:6px;padding:6px 10px;display:table}
+#part1 #a1-mission .mini{border-collapse:collapse;margin:8px 0 10px}
+#part1 #a1-mission .mini th, #part1 #a1-mission .mini td{padding:5px 12px 5px 0;text-align:left;border-bottom:1px solid var(--line)}
+#part1 #a1-mission .mini th{color:#33475a}
+#part1 #a1-mission .prereq{margin:0;padding-left:1.2em;font-size:16px}
+#part1 #a1-mission .prereq li{margin:6px 0}
+#part1 #a1-mission .schema{width:100%;height:auto;display:block}
+#part1 #a1-mission .schema .box{fill:#f3f7fb;stroke:#9fb4c8;stroke-width:2}
+#part1 #a1-mission .schema .box.sm{fill:#eef6ee;stroke:#7aa37a}
+#part1 #a1-mission .schema text{font-family:Arial,Helvetica,sans-serif;text-anchor:middle}
+#part1 #a1-mission .schema .t{font-size:16px;font-weight:700;fill:#22313f}
+#part1 #a1-mission .schema .ip{font-size:15px;font-family:Consolas,"Courier New",monospace;font-weight:700;fill:#0f5fa6}
+#part1 #a1-mission .schema .old{fill:#6b7a88;font-weight:400;font-size:12.5px}
+#part1 #a1-mission .schema .lan{font-size:14px;fill:#33475a}
+#part1 #a1-mission .note+.note{margin-top:10px}
+#part1 #a1-mission .note{background:#f6f8fa;border-left:4px solid var(--accent);padding:10px 14px;margin:16px 0 0;font-size:15px}
+#part1 #a1-mission .recap table{width:100%;border-collapse:collapse;font-size:16px}
+#part1 #a1-mission .recap th, #part1 #a1-mission .recap td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+#part1 #a1-mission .recap th{width:48%;color:#33475a;font-weight:700}
+#part1 #a1-mission .actions{display:flex;justify-content:flex-end;gap:10px}
+#part1 #a1-mission .btn{background:var(--accent);color:#fff;border:0;border-radius:7px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+@media print{#part1 #a1-mission .top, #part1 #a1-mission .actions, #part1 #a1-mission .req-tools{display:none}
+#part1 #a1-mission .m-body{background:#fff}
+#part1 #a1-mission main{margin:0;max-width:none}
+#part1 #a1-mission .card{border:1px solid #bbb}
+#part1 #a1-mission .req-item summary::after{display:none}
+#part1 #a1-mission .req-item>.req-body{display:block}}
+@media (prefers-reduced-motion:reduce){#part1 #a1-mission .req-item summary::after{transition:none}}
+/* ---------------- partie 2 : SMI Server ---------------- */
+#part2{--ink:#22313f;--muted:#5b6b7a;--line:#d6dee6;--accent:#0f5fa6;--bg:#eef2f6;--card:#fff;--ok:#1b7a3d;--bad:#b3261e}
+#part2 *{box-sizing:border-box}
+#part2 [hidden]{display:none !important}
+#part2{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+#part2 .top{background:#1f3a52;color:#fff;padding:10px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#part2 .top b{font-size:16px}
+#part2 .top .sub{opacity:.85;font-size:14px;flex:1}
+#part2 .top button{font:inherit;font-size:14px;color:#fff;background:#2d5676;border:1px solid #4a7596;border-radius:6px;padding:6px 12px;cursor:pointer}
+#part2 .top button:hover{background:#3b6c93}
+#part2 .wrap{max-width:1760px;margin:16px auto;padding:0 16px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}
+@media(max-width:1180px){#part2 .wrap{grid-template-columns:1fr}}
+@media(max-width:760px){#part2 .tree{width:100%;float:none;min-height:0;border-right:0;border-bottom:1px solid #c9d2da}
+#part2 .fiche{margin-left:0;min-height:0}}
+#part2 .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+#part2 .panel h2{font-size:17px;margin:0 0 10px}
+#part2 /* ---------- fenêtre SMI Server ---------- */
+.smi{border:1px solid #9aa7b4;border-radius:8px;overflow:hidden;box-shadow:0 2px 12px rgba(31,58,82,.12);background:#f0f0f0}
+#part2 .smi-title{background:#fff;border-bottom:1px solid #d8dee4;font-size:12px;padding:5px 10px;color:#2b3340}
+#part2 .smi-bar{background:#000;color:#fff;display:flex;align-items:center;gap:14px;padding:7px 12px}
+#part2 .burger{width:30px;height:24px;display:flex;flex-direction:column;justify-content:center;gap:4px;cursor:pointer;flex:none;background:none;border:0;padding:0}
+#part2 .burger i{display:block;height:3px;background:#4ec3f0;border-radius:2px}
+#part2 .burger:focus-visible, #part2 .smi button:focus-visible, #part2 .smi a:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+#part2 .pill{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex:none}
+#part2 .p-home{background:#2aa3e0}
+#part2 .p-red{background:#e03131}
+#part2 .p-or{background:#f08c2e}
+#part2 .p-gr{background:#2fa84f}
+#part2 .p-grey{background:#c9ced6;color:#333;font-size:16px}
+#part2 .pill svg{width:17px;height:17px}
+#part2 .pill.badged{position:relative}
+#part2 .pill.badged::after{content:attr(data-badge);position:absolute;top:-4px;right:-4px;background:#555;color:#fff;font-size:9px;border-radius:3px;padding:0 3px;line-height:13px}
+#part2 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+#part2 .smi-name{flex:1;text-align:center;color:#f0693a;font-size:19px;font-weight:700;letter-spacing:.02em}
+#part2 .smi-page{background:#000;color:#fff;font-style:italic;font-weight:700;font-size:17px;padding:5px 12px}
+#part2 .smi-view{background:#f0f0f0;min-height:620px;position:relative}
+#part2 .login-screen{background:#000;color:#fff;min-height:inherit;position:relative;padding:11% 0 0}
+#part2 .login-rows{display:flex;flex-direction:column;gap:14px;align-items:flex-start;margin:0 auto;width:max-content}
+#part2 .lrow{display:flex;align-items:center;gap:22px}
+#part2 .lico{width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center}
+#part2 .lico svg{width:30px;height:30px}
+#part2 .lico.user{color:#fff}
+#part2 .lico.lock{color:#2fa84f;background:#2fa84f;border-radius:50%;padding:5px}
+#part2 .lico.lock svg{color:#fff;width:22px;height:22px}
+#part2 .lico.arrow{color:#8bc34a}
+#part2 .lrow input{width:360px;font:inherit;font-size:17px;padding:9px 12px;border:0;border-radius:3px}
+#part2 .lrow input::placeholder{color:#9b9b9b}
+#part2 .lrow button{width:360px;background:#2aa3e0;color:#fff;border:0;font:inherit;font-size:17px;padding:10px;cursor:pointer;border-radius:3px}
+#part2 .lrow button:hover{background:#3bb3ef}
+#part2 .login-date{position:absolute;right:5%;bottom:30%;text-align:right;font-size:30px;line-height:1.15;color:#fff;font-weight:300}
+#part2 .login-logo{position:absolute;right:5%;bottom:7%;display:flex;align-items:center;gap:12px;font-size:26px;letter-spacing:.22em;color:#fff}
+#part2 .fmark{width:38px;height:38px;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;letter-spacing:0}
+@media(max-width:860px){#part2 .login-date, #part2 .login-logo{display:none}
+#part2 .lrow input, #part2 .lrow button{width:260px}}
+#part2 /* menu */
+.menu-tiles{display:flex;gap:4px;padding:8px;background:#000;flex-wrap:wrap}
+#part2 .tile{background:#2a90d4;color:#fff;border:0;font:inherit;font-size:12px;font-weight:700;width:92px;height:84px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding:8px 4px;cursor:pointer}
+#part2 .tile span.ic{font-size:22px;font-weight:400}
+#part2 .tile:hover{background:#3aa3e8}
+#part2 .submenu{position:absolute;left:8px;top:100px;background:#2a90d4;color:#fff;min-width:330px;z-index:5;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#part2 .submenu button{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;font:inherit;font-size:14px;padding:6px 12px;cursor:pointer}
+#part2 .submenu button:hover, #part2 .submenu button.sel{background:#0f5fa6}
+#part2 /* accueil */
+.home{display:grid;grid-template-columns:repeat(3,1fr) 1.25fr;grid-template-rows:minmax(300px,1.7fr) 1fr 1fr;gap:8px;padding:8px;background:#000;min-height:620px}
+#part2 .hcard{background:#333;color:#fff;border:0;font:inherit;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;padding:12px}
+#part2 .hcard .ic{display:block}
+#part2 .hcard .ic svg{width:74px;height:74px}
+#part2 .hcard.r2 .ic svg, #part2 .hcard.r3 .ic svg{width:46px;height:46px}
+#part2 .hcard .lb{text-align:center;line-height:1.2}
+#part2 .hcard:hover{background:#444}
+#part2 .c1{grid-column:1}
+#part2 .c2{grid-column:2}
+#part2 .c3{grid-column:3}
+#part2 .r1{grid-row:1}
+#part2 .r2{grid-row:2}
+#part2 .r3{grid-row:3}
+#part2 .r23{grid-row:2 / span 2}
+#part2 .hrefus{grid-column:4;grid-row:1;background:#fff;color:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:14px}
+#part2 .hrefus b{color:#e03131;font-size:46px;line-height:1;font-weight:400}
+#part2 .hrefus span{color:#e03131;font-size:22px}
+#part2 .hrefus small{color:#999;font-size:14px;margin-top:auto}
+#part2 .hdate{grid-column:4;grid-row:2;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:27px;font-weight:300;line-height:1.2}
+#part2 .hlogo{grid-column:4;grid-row:3;display:flex;align-items:center;justify-content:center;gap:12px;color:#fff;font-size:26px;letter-spacing:.2em}
+@media(max-width:860px){#part2 .home{grid-template-columns:repeat(2,1fr);grid-template-rows:none}
+#part2 .hcard, #part2 .hrefus, #part2 .hdate, #part2 .hlogo{grid-column:auto;grid-row:auto;min-height:120px}}
+#part2 /* arborescence */
+.tree{width:28%;min-width:250px;border-right:1px solid #c9d2da;padding:6px 4px;font-size:12.5px;background:#fff;min-height:620px;float:left}
+#part2 .tnode{display:inline-flex;align-items:center;gap:4px;padding:1px 3px;cursor:pointer;white-space:nowrap;line-height:17px;color:#1b2a3a}
+#part2 .tnode:hover{background:#eef4fb}
+#part2 .tnode.sel{background:#f7a65a;color:#000;border:1px solid #8a5a1e;padding:0 2px}
+#part2 .tnode .exp{width:11px;height:11px;border:1px solid #8a97a4;font-size:9px;line-height:9px;text-align:center;flex:none;background:#fff;color:#000}
+#part2 .tnode .ico{width:14px;height:13px;background:#dfe7ee;border:1px solid #9aa7b4;flex:none;font-size:8px;text-align:center;line-height:11px}
+#part2 .trow{display:block;padding-left:0}
+#part2 .t-ind{margin-left:18px}
+#part2 .t-ind2{margin-left:36px}
+#part2 .ctx{position:absolute;background:#fff;border:1px solid #9aa7b4;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:6;min-width:120px}
+#part2 .ctx button{display:block;width:100%;text-align:left;background:#2a90d4;color:#fff;border:0;font:inherit;font-size:13px;padding:5px 12px;cursor:pointer}
+#part2 .ctx .sub button{background:#fff;color:#000}
+#part2 .ctx .sub{position:absolute;left:100%;top:0;border:1px solid #9aa7b4;background:#fff;min-width:110px}
+#part2 .ctx .sub button:hover{background:#0f5fa6;color:#fff}
+#part2 /* fiche */
+.fiche{margin-left:28%;padding:10px 16px;min-height:620px;max-width:820px;font-size:12px}
+#part2 .fiche h3{text-align:center;font-size:15px;margin:2px 0 8px;font-weight:400}
+#part2 .gen-row{display:flex;gap:14px;align-items:stretch}
+#part2 .gen-box{flex:0 0 46%}
+#part2 .gen-nom{font-size:12px;margin:2px 0 8px;text-align:center}
+#part2 .info-box{flex:1}
+#part2 .info-zone{background:#fff;border:1px solid #9aa7b4;height:96px}
+#part2 .pup-box{flex:0 0 52%}
+#part2 .det-box{flex:1;color:#999}
+#part2 .auto-btn{width:100%;font:inherit;font-size:12px;background:#f0f0f0;border:1px solid #c9d2da;color:#999;padding:4px;cursor:pointer}
+#part2 .tabs{display:flex;gap:2px;border-bottom:1px solid #9aa7b4;margin-bottom:10px}
+#part2 .tabs button{font:inherit;font-size:12px;background:#e9eef3;border:1px solid #9aa7b4;border-bottom:0;padding:2px 10px;cursor:pointer}
+#part2 .tabs button[aria-selected="true"]{background:#fff;font-weight:700}
+#part2 .tabs button.blink{animation:blink 1s ease-in-out infinite}
+@keyframes blink{0%,100%{background:#ffe9a8;box-shadow:0 0 0 0 rgba(240,140,46,.7)}50%{background:#ffc46b;box-shadow:0 0 0 6px rgba(240,140,46,0)}}
+@media (prefers-reduced-motion:reduce){#part2 .tabs button.blink{animation:none;background:#ffc46b;outline:2px solid #f08c2e}}
+#part2 fieldset{border:1px solid #9aa7b4;margin:0 0 8px;padding:6px 8px}
+#part2 legend{font-size:11px;color:#5b3f8f;padding:0 4px}
+#part2 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+#part2 .f{display:flex;align-items:center;gap:7px;padding:1px 0;font-size:12px}
+#part2 .f label{flex:1;text-align:right}
+#part2 .f input, #part2 .f select{font:inherit;font-size:12px;padding:1px 4px;border:1px solid #8a97a4;width:112px}
+#part2 .f input.ro{background:#f6f6f6}
+#part2 .badge-bad{width:13px;height:13px;border-radius:50%;background:#e03131;color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;cursor:help;flex:none}
+#part2 .state-box{border:1px solid #9aa7b4;background:#fff;min-height:62px;padding:5px 7px;font-size:13px;white-space:pre-line}
+#part2 .state-lab{font-size:12px;color:#5b3f8f}
+#part2 .btn-row{display:flex;justify-content:flex-end;align-items:center;gap:14px;background:#000;padding:6px 12px}
+#part2 .dl-tools{margin-right:auto;display:flex;align-items:center;gap:14px;color:#fff;font-size:13px}
+#part2 .dl-tools button{font:inherit;font-size:13px;background:#f0f0f0;border:1px solid #9aa7b4;padding:4px 22px;cursor:pointer}
+#part2 .dl-tools label{display:flex;align-items:center;gap:5px;cursor:pointer}
+#part2 .run-btn{background:none;border:0;font-size:19px;cursor:pointer;line-height:1;position:relative;filter:grayscale(1) brightness(2)}
+#part2 .run-btn.stop::after{content:"✕";position:absolute;right:-4px;bottom:-2px;font-size:10px;color:#fff;background:#e03131;border-radius:2px;line-height:1.1;padding:0 1px}
+#part2 .run-btn:hover{filter:none}
+#part2 .ok-btn, #part2 .ko-btn{background:none;border:0;font-size:21px;cursor:pointer;line-height:1}
+#part2 .ok-btn{color:#2fa84f}
+#part2 .ko-btn{color:#e03131}
+#part2 /* téléchargement */
+.dl{padding:8px}
+#part2 .dl .tabs2{display:flex;gap:2px;margin-bottom:4px}
+#part2 .dl .tabs2 button{font:inherit;font-size:12px;background:#e9eef3;border:1px solid #9aa7b4;padding:3px 10px;cursor:pointer}
+#part2 .dl .tabs2 button[aria-selected="true"]{background:#fff;font-weight:700}
+#part2 table.dlt{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+#part2 table.dlt th, #part2 table.dlt td{border:1px solid #c9d2da;padding:3px 6px;text-align:left}
+#part2 table.dlt th{color:#5b3f8f;font-weight:400;background:#f3f6f9}
+#part2 table.dlt tr.sel td{background:#d6e6f7}
+#part2 table.dlt tr.busy td{background:#e4e4e4;color:#8a8a8a}
+#part2 table.dlt select{font:inherit;font-size:12px;max-width:190px}
+#part2 .pick{position:relative;display:inline-block}
+#part2 .pick>button{font:inherit;font-size:12px;background:#fff;border:1px solid #8a97a4;padding:2px 6px;min-width:190px;display:flex;justify-content:space-between;gap:10px;cursor:pointer;text-align:left}
+#part2 .pick-list{position:absolute;left:0;top:100%;z-index:9;background:#fff;border:1px solid #8a97a4;box-shadow:0 4px 12px rgba(0,0,0,.25);min-width:190px}
+#part2 .pick-list button{display:block;width:100%;text-align:left;font:inherit;font-size:12px;background:none;border:0;padding:3px 8px;cursor:pointer}
+#part2 .pick-list button:hover, #part2 .pick-list button[aria-selected="true"]{background:#0f5fa6;color:#fff}
+#part2 /* panneau mission */
+.steps{list-style:none;margin:0;padding:0}
+#part2 .steps li{display:flex;gap:9px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+#part2 .steps li:last-child{border-bottom:0}
+#part2 .steps .box{flex:none;width:18px;height:18px;border:2px solid #a9b7c4;border-radius:5px;margin-top:2px;position:relative}
+#part2 .steps li.done .box{border-color:var(--ok);background:var(--ok)}
+#part2 .steps li.done .box::after{content:"";position:absolute;left:4px;top:0;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#part2 .steps li.done span{color:var(--muted);text-decoration:line-through}
+#part2 .vals{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:4px}
+#part2 .vals th, #part2 .vals td{text-align:left;padding:4px 8px 4px 0;border-bottom:1px solid var(--line);vertical-align:top}
+#part2 .vals td code, #part2 code.v{font-family:Consolas,"Courier New",monospace;font-weight:700;background:#eef4fa;border:1px solid #c9d8e6;border-radius:4px;padding:1px 6px}
+#part2 .msg{margin-top:12px;border-radius:8px;padding:9px 12px;font-size:14px;display:none}
+#part2 .msg.show{display:block}
+#part2 .msg.ok{background:#e8f5ec;border:1px solid #9ccfae;color:#155c2f}
+#part2 .msg.info{background:#eaf2fb;border:1px solid #a8c6e8;color:#124a86}
+#part2 .msg.warn{background:#fff6e5;border:1px solid #e3b34c;color:#7a5200}
+#part2 .note{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+#part2 /* fenêtres */
+dialog{border:0;border-radius:12px;padding:0;max-width:540px;width:92vw}
+#part2 dialog::backdrop{background:rgba(31,58,82,.45)}
+#part2 .dlg{padding:20px 22px}
+#part2 .dlg h3{font-size:20px;margin:0 0 10px;display:flex;align-items:center;gap:10px}
+#part2 .dlg .ico{flex:none;width:30px;height:30px;border-radius:50%;background:#fdeceb;color:var(--bad);border:2px solid #e8b4b0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px}
+#part2 .dlg.good .ico{background:#e8f5ec;color:var(--ok);border-color:#9ccfae}
+#part2 .dlg p, #part2 .dlg li{font-size:15.5px;margin:0 0 9px}
+#part2 .dlg ul{margin:0 0 9px;padding-left:1.2em}
+#part2 .dlg button{font:inherit;font-size:15px;background:var(--accent);color:#fff;border:0;border-radius:7px;padding:9px 16px;cursor:pointer;margin-top:6px}
+#part2 #a2-alert .dlg{border-top:5px solid var(--bad)}
+#part2 #a2-win .dlg{border-top:5px solid var(--ok)}
+#part2 /* fenêtre « Ajouter un coffret » */
+.coffret{position:absolute;left:50%;top:150px;transform:translateX(-50%);background:#f0f0f0;border:1px solid #8a97a4;box-shadow:0 6px 20px rgba(0,0,0,.3);width:430px;z-index:7}
+#part2 .coffret .cap{background:#fff;border-bottom:1px solid #d8dee4;font-size:12px;padding:5px 9px;display:flex;justify-content:space-between}
+#part2 .coffret .cap b{font-weight:400}
+#part2 .coffret .body{padding:14px 12px}
+#part2 .coffret .f label{min-width:118px;text-align:right;flex:none}
+#part2 .coffret .f input{width:230px}
+#part2 .hintline{font-size:12.5px;color:#7a5200;background:#fff6e5;border:1px solid #e3b34c;border-radius:6px;padding:5px 8px;margin:4px 0 0 126px;display:none}
+#part2 .hintline.show{display:block}
+#part2 /* mission */
+#a2-mission{max-width:900px;width:94vw;max-height:92vh;padding:0}
+#part2 #a2-mission .m-head{position:sticky;top:0;background:#1f3a52;color:#fff;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:11px 18px;z-index:2}
+#part2 #a2-mission .m-head b{font-size:16px;flex:1}
+#part2 #a2-mission .m-head button{font:inherit;font-size:14px;color:#fff;background:#2d5676;border:1px solid #4a7596;border-radius:6px;padding:6px 12px;cursor:pointer;margin:0}
+#part2 #a2-mission .m-body{padding:18px 22px 24px;overflow:auto;max-height:calc(92vh - 52px);background:#fff}
+#part2 #a2-mission h1{font-size:25px;margin:0 0 8px}
+#part2 #a2-mission .kicker{text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--accent);font-size:12.5px;margin:0 0 4px}
+#part2 #a2-mission .card{background:#f7fafc;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 14px}
+#part2 #a2-mission .card h2{font-size:17px;margin:0 0 8px}
+#part2 #a2-mission ol, #part2 #a2-mission ul{margin:0;padding-left:1.3em}
+#part2 #a2-mission li{margin:5px 0}
+@media print{#part2 body>*:not(#a2-mission){display:none !important}
+#part2 #a2-mission{display:block;position:static;max-width:none;width:auto;max-height:none}
+#part2 #a2-mission .m-head{display:none}
+#part2 #a2-mission .m-body{max-height:none;overflow:visible;padding:0}}
+</style></head>
+<body>
+
+<div id="home">
+  <header class="h-head"><b>Atelier — Mise en service d’un SM400</b>
+    <span>Choisissez ce que vous voulez faire.</span>
+    <button class="helpbtn" type="button" data-aide>? Aide</button></header>
+  <div class="h-grid">
+    <button class="h-tile" type="button" data-mode="web">
+      <span class="h-ico" aria-hidden="true">🌐</span>
+      <b>Partie 1 — La page Web du SM400</b>
+      <span class="h-sub">Donner son adresse réseau au SM400 : adresse IP, masque, SOP, puis vérification au ping.</span>
+      <span class="h-go">Commencer</span></button>
+    <button class="h-tile" type="button" data-mode="smi">
+      <span class="h-ico" aria-hidden="true">🗂</span>
+      <b>Partie 2 — Ajouter le SM400 dans SMI Server</b>
+      <span class="h-sub">Déclarer la carte dans l’architecture, puis mettre son firmware à jour jusqu’en 2.07.003.</span>
+      <span class="h-go">Commencer</span></button>
+    <button class="h-tile" type="button" data-mode="both">
+      <span class="h-ico" aria-hidden="true">🔗</span>
+      <b>Les deux à la suite</b>
+      <span class="h-sub">Le parcours complet. Les valeurs saisies dans la page Web sont celles qu’il faudra retrouver dans SMI Server : une erreur se paie à l’étape suivante.</span>
+      <span class="h-go">Commencer</span></button>
+  </div>
+  <p class="h-note">Simulation pédagogique hors ligne : ce ne sont ni la vraie page Web du SM400, ni le vrai SMI Server. Les écrans reprennent ceux de la formation.</p>
+</div>
+
+<dialog id="aide" aria-labelledby="aide-t">
+  <div class="a-head"><b id="aide-t">Aide de l’atelier</b>
+    <button type="button" id="aide-print">Imprimer l’aide</button>
+    <button type="button" id="aide-all">Tout déplier</button>
+    <button type="button" id="aide-close">Fermer</button></div>
+  <div class="a-body"><h2 class="aide-h">Pour l’apprenant</h2><p class="aide-intro">Comment se servir de l’atelier, écran par écran.</p>
+<details class="aide-sec"><summary>Démarrer l’atelier</summary><p class="aide-i">L’atelier s’ouvre sur un écran de choix : vous décidez de ce que vous voulez travailler.</p><dl><dt>Partie 1 — La page Web du SM400</dt><dd>Vous donnez au SM400 son adresse sur le réseau : adresse IP, masque, adresse SOP, puis vous vérifiez qu’il répond.</dd><dt>Partie 2 — Ajouter le SM400 dans SMI Server</dt><dd>Vous déclarez la carte dans l’architecture de SMI Server, puis vous mettez son firmware à jour.</dd><dt>Les deux à la suite</dt><dd>Le parcours complet. Attention : les valeurs que vous saisissez dans la page Web sont celles que vous devrez retrouver dans SMI Server. Une erreur en partie 1 se paie en partie 2, exactement comme chez un client.</dd><dt>Revenir au choix</dt><dd>Le bouton « ◀ Choix de l’atelier », en haut à gauche du bandeau. La partie choisie repart alors de zéro.</dd><dt>Recommencer</dt><dd>Le bouton « Recommencer », en haut à droite, remet la partie en cours à son point de départ. Vous pouvez vous tromper autant de fois que vous voulez : rien n’est noté, rien n’est cassé.</dd></dl></details>
+<details class="aide-sec"><summary>La feuille de mission</summary><p class="aide-i">Chaque partie a sa feuille de mission : c’est la demande du client, avec toutes les valeurs à utiliser.</p><dl><dt>L’ouvrir</dt><dd>Bouton « Voir la feuille de mission », dans le bandeau. Elle s’ouvre par-dessus l’atelier, autant de fois que vous le souhaitez, sans rien perdre de ce que vous avez saisi.</dd><dt>Les consignes</dt><dd>Cliquez sur une consigne pour la déplier. « Tout déplier » les ouvre toutes.</dd><dt>L’imprimer</dt><dd>Bouton « Imprimer la mission » : seule la fiche est imprimée, consignes dépliées, sans l’atelier autour.</dd><dt>Le panneau de droite</dt><dd>Il reprend les valeurs de la mission et coche les étapes au fur et à mesure. Un message y explique ce qu’il faut faire ensuite.</dd></dl></details>
+<details class="aide-sec"><summary>Partie 1 — La page Web du SM400</summary><p class="aide-i">Un navigateur simulé, dans lequel vous ouvrez la page Web de la carte pour la configurer.</p><dl><dt>La barre d’adresse</dt><dd>Saisissez l’adresse du SM400, puis « Aller ». Au départ, la carte est à son adresse d’usine : 192.168.3.1. Une adresse inconnue donne « Ce site est inaccessible ».</dd><dt>Les quatre onglets</dt><dd>About (ce que la carte affiche d’elle-même), Board Configuration (la carte), Host Configuration (le serveur SMI), Commands (l’envoi de la configuration).</dd><dt>Board Configuration</dt><dd>Adresse SOP, Address IP (l’adresse du SM400), Mask (le masque), Gateway (la passerelle, vide sur ce réseau). Les champs où NE PAS MODIFIER est écrit en rouge, à l’intérieur, sont réglés en usine : on n’y touche pas. Si vous y tapez quelque chose, une explication s’affiche dessous.</dd><dt>Le double clic sur save</dt><dd>Comme sur la vraie carte : un premier clic prépare, un second valide. La ligne verte « New board configuration to be applied » confirme l’enregistrement.</dd><dt>Host Configuration</dt><dd>Seule l’adresse IP du serveur SMI se renseigne ici.</dd><dt>Commands</dt><dd>« 1 — Board and Host » envoie tout. Vous pouvez aussi faire « 2 — Board » puis « 3 — Host ». Si une seule partie est envoyée, l’atelier vous le rappelle.</dd><dt>Le redémarrage</dt><dd>La page verte « Restart by new configuration » s’affiche, puis la carte redémarre à sa nouvelle adresse : l’ancienne ne répond plus, c’est normal.</dd><dt>L’invite de commandes</dt><dd>La fenêtre noire sert à vérifier qu’un équipement répond : tapez « ping » suivi de l’adresse. Le bouton « J’ai besoin d’aide » explique la commande.</dd><dt>La fin</dt><dd>Rouvrez la page Web à la nouvelle adresse : la page About affiche vos valeurs et l’atelier vous félicite.</dd></dl></details>
+<details class="aide-sec"><summary>Partie 2 — SMI Server</summary><p class="aide-i">La fenêtre de SMI Server, de la connexion jusqu’à la mise à jour du firmware de la carte.</p><dl><dt>Se connecter</dt><dd>Identifiant et mot de passe sont dans la feuille de mission. Le mot de passe respecte les majuscules.</dd><dt>Le menu</dt><dd>Les trois barres en haut à gauche ouvrent le menu. Pour cet atelier, seul Équipements → Architecture, puis Équipements → Téléchargement, sont ouverts.</dd><dt>L’arborescence</dt><dd>Sélectionnez « Carte IP des familles SM400 » : c’est la famille qui accueille les cartes SM400. Puis clic droit → Ajouter → SM400.</dd><dt>Ajouter un coffret</dt><dd>Le nom du circuit est obligatoire : respectez la règle de nommage de l’installation (SM400-1, SM400-2… donc SM400-4). La description est libre.</dd><dt>L’onglet Configuration</dt><dd>Renseignez l’adresse IP, le masque et l’adresse SOP, exactement comme dans la page Web. Les pastilles rouges « Adresse incorrecte ! » disparaissent dès que la valeur est bonne. Validez avec la coche verte, en bas à droite.</dd><dt>L’onglet Exploitation</dt><dd>Il clignote après la validation : c’est là qu’on lit l’état de la carte. « Inhibé par incompatibilité logicielle » n’est pas une panne : la carte est vue, mais son firmware est trop ancien. « Défaut communication » veut dire que SMI Server ne joint pas la carte : reprenez toute votre configuration.</dd><dt>Le téléchargement</dt><dd>Menu → Équipements → Téléchargement. Sélectionnez la ligne de votre carte, choisissez l’application, cochez la case Configuration, puis validez avec la coche verte.</dd><dt>Lancer et suivre</dt><dd>La coche verte ne lance rien : cliquez sur « Lancement des téléchargements », le premier des deux bonshommes en bas à droite. Ensuite, utilisez « Actualiser » ou cochez « Actualisation auto » : l’écran ne se rafraîchit pas tout seul. Le second bonhomme arrête les téléchargements.</dd><dt>Le chemin des versions</dt><dd>La montée de version se fait par paliers : 1.90, puis 2.03.005, puis 2.07.003. Choisir une autre version est refusé, avec l’explication.</dd><dt>La fin</dt><dd>Dans Exploitation, l’état affiche « Défaut autoprotection » et le statut « Correct » : la carte est à jour. Le défaut d’autoprotection est normal ici, le capot du SM400 n’est pas encore posé.</dd></dl></details>
+<details class="aide-sec"><summary>Quand ça bloque</summary><p class="aide-i">L’atelier vous guide plutôt que de vous laisser chercher.</p><dl><dt>Les fenêtres d’erreur</dt><dd>Toute erreur s’affiche au milieu de l’écran, avec l’explication et ce qu’il faut faire. Le détail reste ensuite affiché sous le champ concerné.</dd><dt>« Pas par là »</dt><dd>Ce message signale un chemin qui n’est pas ouvert dans l’atelier. Ce n’est pas une panne : la feuille de mission indique le chemin à suivre.</dd><dt>Rien n’est perdu</dt><dd>Ce que vous tapez reste affiché : vous pouvez changer d’onglet, revenir, corriger et revalider.</dd></dl></details>
+<h2 class="aide-h">Pour le formateur</h2><p class="aide-intro">Ce que fait l’atelier, ce qui est simulé, ce qui reste à vérifier.</p>
+<details class="aide-sec"><summary>À quoi sert cet atelier</summary><p class="aide-i">Mettre un SM400 neuf en service, de l’adressage réseau jusqu’à la carte vue et à jour dans SMI Server.</p><dl><dt>Durée</dt><dd>Environ 15 minutes pour la partie 1, 25 à 30 minutes pour la partie 2 (les deux mises à jour de firmware durent 30 secondes chacune), 45 minutes pour le parcours complet.</dd><dt>Prérequis</dt><dd>Aucun. Le vocabulaire réseau nécessaire est expliqué au fil de l’eau.</dd><dt>Matériel</dt><dd>Aucun : tout est simulé, hors ligne, dans un seul fichier HTML. Firefox, Edge ou Chrome, peu importe.</dd><dt>Évaluation</dt><dd>L’atelier n’est pas noté. Il guide, explique et laisse se tromper. Les étapes se cochent dans le panneau de droite : c’est le repère de progression.</dd></dl></details>
+<details class="aide-sec"><summary>Ce qui est simulé, et ce qui ne l’est pas</summary><p class="aide-i">À dire aux apprenants pour éviter tout malentendu.</p><dl><dt>Les écrans</dt><dd>Ils reprennent les planches de formation et les copies d’écran de SMI Server. Ce ne sont ni la vraie page Web du SM400, ni le vrai SMI Server : des écarts de libellés sont possibles.</dd><dt>Les valeurs</dt><dd>SM400 192.168.3.127, masque 255.255.255.0, SOP 17.56, serveur SMI 192.168.3.124, PC 192.168.3.12. Nom du circuit : SM400-4 – Local technique. Connexion SMI Server : adm / Fichet.</dd><dt>Les durées</dt><dd>Les 30 secondes de mise à jour sont respectées, pour que l’apprenant prenne l’habitude d’attendre et d’actualiser. Le redémarrage du SM400, lui, est raccourci à 3 secondes.</dd><dt>Ce qui n’est pas couvert</dt><dd>Le bus de terrain, les SM100+, les Wave IO, les portes et les lecteurs : ils feront l’objet d’un autre atelier, à partir d’un SM400 déjà en service.</dd></dl></details>
+<details class="aide-sec"><summary>Les garde-fous</summary><p class="aide-i">L’atelier empêche de sortir du chemin, sans jamais faire croire à une panne.</p><dl><dt>« Pas par là »</dt><dd>Tout ce qui ne fait pas partie de la mission (autres menus, autres lignes de l’arborescence, SM200 et SM220, onglets MIBs/Bus/Évènements) affiche ce message. C’est un garde-fou de l’atelier, pas un message réel de SMI Server.</dd><dt>Les champs protégés</dt><dd>Port d’émission, temps d’acquittement, intervalle de présence, et les champs NE PAS MODIFIER de la page Web : la valeur d’origine est rétablie, avec une explication.</dd><dt>Le chemin des versions</dt><dd>1.90 → 2.03.005 → 2.07.003 est imposé. Une autre version est refusée avec l’explication du palier.</dd><dt>La cohérence réseau</dt><dd>Si le SM400 et le serveur SMI ne sont pas sur le même réseau et qu’aucune passerelle n’est indiquée, l’atelier prévient sous le champ Gateway, laisse envoyer, puis montre les conséquences.</dd></dl></details>
+<details class="aide-sec"><summary>Le mode « les deux à la suite »</summary><p class="aide-i">C’est le mode le plus formateur, et celui qui ressemble le plus à une mise en service réelle.</p><dl><dt>Le report des valeurs</dt><dd>À la fin de la partie 1, une fenêtre récapitule les valeurs réellement saisies par l’apprenant, puis SMI Server s’ouvre. Le panneau des valeurs et la feuille de mission SM-02 affichent alors SES adresses, pas celles de la formation.</dd><dt>L’erreur qui se paie</dt><dd>S’il recopie les valeurs de la fiche au lieu des siennes, il obtient un « Défaut communication ». C’est exactement ce qui arrive sur site quand la carte et le serveur ne se parlent pas.</dd><dt>À faire faire</dt><dd>Demandez-lui volontairement de choisir d’autres adresses que celles de la mission en partie 1 : la leçon est bien plus marquante.</dd></dl></details>
+<details class="aide-sec"><summary>Les erreurs à faire commettre</summary><p class="aide-i">Chacune est prévue, expliquée, et rattrapable. À utiliser en démonstration.</p><dl><dt>Partie 1</dt><dd>SOP à 0 ou hors de 1.1–127.127 · masque oublié · passerelle inutile · une seule partie envoyée dans Commands · ping sur l’ancienne adresse · SM400 placé hors du réseau du PC.</dd><dt>Partie 2</dt><dd>Mot de passe en minuscules · mauvaise ligne de l’arborescence · clic droit au mauvais endroit · SM200 au lieu de SM400 · nom hors règle de nommage · adresse IP ou SOP fausse · 2.07.003 avant 2.03.005 · lancement sans validation · écran jamais actualisé · téléchargement arrêté en cours de route.</dd></dl></details>
+<details class="aide-sec"><summary>Mettre l’atelier dans LabHub</summary><p class="aide-i">L’atelier est un fichier HTML unique : il s’importe comme n’importe quel module.</p><dl><dt>Importer</dt><dd>Placez atelier-sm400.html dans un dossier, ajoutez-y un fichier index.html si LabHub le demande, compressez en .zip et importez-le depuis Modules → Importer.</dd><dt>Trois modules, un seul fichier</dt><dd>Pour proposer les trois parcours séparément dans un parcours LabHub, importez le même fichier plusieurs fois : l’apprenant choisit sa partie sur l’écran d’accueil.</dd><dt>Durée prévue et description</dt><dd>Pensez à les renseigner dans la page du module : ce sont elles que l’apprenant lit avant de commencer.</dd></dl></details>
+<details class="aide-sec"><summary>Ce qui reste à vérifier sur du vrai matériel</summary><p class="aide-i">L’atelier a été construit à partir de planches et de copies d’écran, pas d’une installation réelle.</p><dl><dt>Page Web du SM400</dt><dd>Libellés exacts des champs, textes des pages About et Restart, durée réelle du redémarrage, messages d’erreur réels de la carte, comportement quand le serveur SMI est hors de son réseau.</dd><dt>SMI Server</dt><dd>Message réel en cas de version de firmware non autorisée, affichage exact pendant la mise à jour, contenu des colonnes Matériel, Nb Sm100 et Nb Mib après la montée de version.</dd><dt>Signaler un écart</dt><dd>Notez-le et demandez la correction : l’atelier est régénéré à partir de ses fichiers source, il n’y a pas de double saisie.</dd></dl></details></div>
+</dialog>
+
+<dialog id="pass" aria-labelledby="pass-t"><div class="p-dlg">
+  <h3 id="pass-t"><span class="p-ico" aria-hidden="true">✓</span> Partie 1 terminée</h3>
+  <p>Le SM400 est joignable sur le réseau. Il faut maintenant le déclarer dans SMI Server.</p>
+  <p><b>Attention :</b> dans SMI Server, vous devrez saisir exactement ce que vous venez de mettre dans la page Web :</p>
+  <ul><li>Adresse IP : <b id="pass-ip"></b></li><li>Masque : <b id="pass-mask"></b></li><li>Adresse SOP : <b id="pass-sop"></b></li></ul>
+  <p><button type="button" id="pass-go">Passer à SMI Server</button></p>
+</div></dialog>
+
+<div id="part1" hidden>
+
+
+<div class="top">
+  <div><b>Atelier — Ajout d’un SM400</b> <span class="sub">Partie 1/3 · Mission SM-01 · simulation de la page Web</span></div>
+  <div><button class="back" type="button">◀ Choix de l’atelier</button> <button class="helpbtn" type="button" data-aide>?</button> <button type="button" id="a1-open-mission">📋 Voir la feuille de mission</button> <button type="button" id="a1-reset">Recommencer</button></div>
+</div>
+
+<div class="wrap">
+  <div>
+    <div class="browser">
+      <div class="chrome">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <div class="urlbar"><span>http://</span><input id="a1-url" value="" autocomplete="off" aria-label="Adresse à ouvrir" placeholder="saisissez une adresse"></div>
+        <button class="go" type="button" id="a1-go">Aller</button>
+      </div>
+      <div class="view" id="a1-view"></div>
+    </div>
+    <div class="panel" style="margin-top:16px" id="a1-toolbox">
+      <h2>Invite de commandes (cmd)</h2>
+      <p style="margin:0;font-size:14.5px">Pour vérifier qu’un équipement répond sur le réseau.</p>
+      <div class="term"><div class="line" id="a1-termout">Microsoft Windows [version 10.0]
+(c) Microsoft Corporation. Tous droits réservés.
+</div><div class="line"><span class="prompt">C:\Formation&gt;</span> <input id="a1-cmd" autocomplete="off" aria-label="Commande à taper"></div></div>
+      <button class="help" type="button" id="a1-helpping">J’ai besoin d’aide</button>
+      <div class="msg info" id="a1-helpmsg"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Votre mission</h2>
+    <ul class="steps" id="a1-steps">
+      <li data-k="open"><span class="box"></span><span>Ouvrir la page Web du SM400 (adresse d’usine)</span></li>
+      <li data-k="board"><span class="box"></span><span>Board Configuration : SOP, adresse IP, masque</span></li>
+      <li data-k="host"><span class="box"></span><span>Host Configuration : adresse du serveur SMI</span></li>
+      <li data-k="cmd"><span class="box"></span><span>Commands : envoyer la nouvelle configuration</span></li>
+      <li data-k="ping"><span class="box"></span><span>Vérifier au ping que le SM400 répond</span></li>
+      <li data-k="final"><span class="box"></span><span>Rouvrir la page Web à la nouvelle adresse</span></li>
+    </ul>
+    <h2 style="margin-top:16px">Les valeurs</h2>
+    <table class="vals">
+      <tr><th>SM400 (usine)</th><td><code>192.168.3.1</code></td></tr>
+      <tr><th>Nouvelle IP</th><td><code>192.168.3.127</code></td></tr>
+      <tr><th>Masque</th><td><code>255.255.255.0</code></td></tr>
+      <tr><th>Passerelle</th><td>aucune</td></tr>
+      <tr><th>Serveur SMI</th><td><code>192.168.3.124</code></td></tr>
+      <tr><th>SOP</th><td><code>17.56</code></td></tr>
+      <tr><th>Roue codeuse</th><td><code>0</code></td></tr>
+    </table>
+    <div class="msg" id="a1-msg"></div>
+    <p class="note">Simulation pédagogique : aucune vraie carte n’est jointe. Les écrans reprennent les planches de formation et restent à vérifier sur un SM400 réel.</p>
+  </div>
+</div>
+
+<dialog id="a1-mission" aria-label="Feuille de mission SM-01">
+  <div class="m-head"><b>Feuille de mission SM-01</b>
+    <button type="button" id="a1-m-print">Imprimer la mission</button>
+    <button type="button" id="a1-m-close">Fermer</button></div>
+  <div class="m-body">
+  <p class="kicker">Mission SM-01</p>
+  <h1>Configurez le nouveau SM400 depuis sa page Web.</h1>
+  <p class="lead">Le client vient d’installer un nouveau SM400. Avant de le déclarer dans SMI Server, vous devez le paramétrer sur son réseau depuis sa page Web.</p>
+  <p class="lead" style="font-size:16px">Gardez cette fiche sous les yeux : le bouton « Voir la feuille de mission » la rouvre à tout moment.</p>
+
+  <section class="card">
+    <h2>Le réseau de la mission</h2>
+    <svg class="schema" viewBox="0 0 760 210" role="img" aria-label="Schéma : PC du technicien, serveur SMI et SM400 reliés au même réseau 192.168.3.x">
+      <line x1="120" y1="150" x2="640" y2="150" stroke="#0f5fa6" stroke-width="4"/>
+      <text x="380" y="190" text-anchor="middle" class="lan">Réseau 192.168.3.x · masque 255.255.255.0</text>
+      <g><line x1="120" y1="105" x2="120" y2="150" stroke="#0f5fa6" stroke-width="3"/><rect x="30" y="20" width="180" height="85" rx="10" class="box"/><text x="120" y="52" class="t">PC du technicien</text><text x="120" y="80" class="ip">192.168.3.12</text></g>
+      <g><line x1="380" y1="105" x2="380" y2="150" stroke="#0f5fa6" stroke-width="3"/><rect x="290" y="20" width="180" height="85" rx="10" class="box"/><text x="380" y="52" class="t">Serveur SMI (Host)</text><text x="380" y="80" class="ip">192.168.3.124</text></g>
+      <g><line x1="640" y1="105" x2="640" y2="150" stroke="#0f5fa6" stroke-width="3"/><rect x="530" y="20" width="220" height="85" rx="10" class="box sm"/><text x="640" y="47" class="t">SM400 (Board)</text><text x="640" y="70" class="ip old">par défaut : 192.168.3.1</text><text x="640" y="93" class="ip">→ 192.168.3.127</text></g>
+    </svg>
+  </section>
+
+  <section class="card">
+    <h2>Avant de commencer</h2>
+    <ul class="prereq">
+      <li>Un <b>câble réseau</b> relie votre PC au SM400.</li>
+      <li>Votre PC est dans la même plage : <span class="val">192.168.3.12</span> conseillée, ou une autre adresse en 192.168.3.x si vous savez la changer, <b>sauf</b> .1, .124 et .127, déjà prises.</li>
+      <li>Un <b>navigateur</b> : Chrome, Edge, peu importe.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Demande du client</h2>
+    <div class="req-tools"><span>Cliquez sur une consigne pour la déplier.</span><button type="button" id="a1-m-reqAll" class="linkbtn">Tout déplier</button></div>
+    <div class="req-list" id="a1-m-reqList">
+      <details class="req-item"><summary><span><span class="n">1.</span>Roue codeuse</span></summary><div class="req-body">Vérifiez que la roue codeuse du SM400 est sur <span class="val">0</span> (et non sur 4).</div></details>
+      <details class="req-item"><summary><span><span class="n">2.</span>Connexion à la page Web</span></summary><div class="req-body">Ouvrez un navigateur (Chrome, Edge…) et tapez <span class="val">http://192.168.3.1</span><br>Vous arrivez sur la page <b>About</b> (écran d’information) : elle se consulte, on n’y modifie rien.</div></details>
+      <details class="req-item"><summary><span><span class="n">3.</span>Si le SM400 ne répond pas à 192.168.3.1 : reset total</span></summary><div class="req-body"><p style="margin:0 0 6px">Le SM400 n’est plus à son adresse d’usine : remettez-le à zéro.</p>
+        <div class="warn">⚠ Le SM400 doit être ouvert.</div>
+        <ol class="steps">
+          <li><span class="t">Mettez la roue codeuse en position <span class="val">4</span></span><span class="led on"><i></i>LED rouge allumée</span></li>
+          <li><span class="t">Appuyez <b>une fois</b> sur le bouton <b>RESET</b> (le bouton du bas)</span><span class="led"><i></i>LED éteinte</span></li>
+          <li><span class="t">Patientez <b>2 minutes</b></span><span class="led"><i></i>LED éteinte</span></li>
+          <li><span class="t">Attendez que la LED rouge soit de nouveau <b>allumée fixe</b></span><span class="led on"><i></i>LED rouge fixe</span></li>
+          <li><span class="t">Remettez la roue codeuse en position <span class="val">0</span></span><span class="led on"><i></i>LED rouge allumée</span></li>
+        </ol>
+        <p style="margin:8px 0 0">Le SM400 répond de nouveau à <span class="val">192.168.3.1</span> : reprenez à la consigne 2.</p>
+      </div></details>
+      <details class="req-item"><summary><span><span class="n">4.</span>Board Configuration — le SM400</span></summary><div class="req-body"><p class="def">« <b>Board</b> » = le <b>SM400</b>.</p>Cliquez sur l’onglet <b>Board Configuration</b> et saisissez :
+<table class="mini"><tr><th>Sop address</th><td><span class="val">17.56</span></td></tr><tr><th>IP Address</th><td><span class="val">192.168.3.127</span></td></tr><tr><th>Mask</th><td><span class="val">255.255.255.0</span></td></tr><tr><th>Gateway</th><td>à laisser vide</td></tr></table>
+Ne touchez pas à Ident, Listening Port ni Time out IP.<br>Cliquez <b>2 fois sur save</b> : une ligne verte confirme l’enregistrement.</div></details>
+      <details class="req-item"><summary><span><span class="n">5.</span>Host Configuration — le serveur SMI</span></summary><div class="req-body"><p class="def">« <b>Host</b> » = le <b>serveur SMI</b>.</p>Cliquez sur l’onglet <b>Host Configuration</b> et saisissez uniquement l’adresse du serveur :
+<table class="mini"><tr><th>IP Address</th><td><span class="val">192.168.3.124</span></td></tr></table>
+Ne modifiez aucun autre champ.<br>Cliquez <b>2 fois sur save</b> : une ligne verte confirme l’enregistrement.</div></details>
+      <details class="req-item"><summary><span><span class="n">6.</span>Commands — appliquer la configuration</span></summary><div class="req-body">Cliquez sur l’onglet <b>Commands</b> et choisissez la configuration à appliquer.<br>Vous avez modifié le SM400 <b>et</b> le serveur : les deux doivent être envoyés.<br>Le SM400 redémarre avec sa nouvelle configuration : laissez-le redémarrer.</div></details>
+      <details class="req-item"><summary><span><span class="n">7.</span>Vérification par ping</span></summary><div class="req-body">Ouvrez une invite de commandes (tapez <b>cmd</b>), puis lancez :<br><span class="val">ping 192.168.3.127</span><br>Le SM400 doit répondre.</div></details>
+      <details class="req-item"><summary><span><span class="n">8.</span>Retour sur la page Web</span></summary><div class="req-body">Dans le navigateur, tapez <span class="val">http://192.168.3.127</span><br>Si la page <b>About</b> s’affiche, votre SM400 est configuré.</div></details>
+    </div>
+    <p class="note"><b>Bon à savoir :</b> le SOP du SM400 doit être <b>unique</b> sur toute l’installation. Il s’écrit sous la forme x.y, de 1.1 à 127.127, sans 0.</p>
+    <p class="note"><b>Périmètre :</b> seule la page Web du SM400 est concernée. La déclaration dans SMI Server (mission SM-02) et la mise à jour du firmware (mission SM-03) font l’objet des ateliers suivants.</p>
+  </section>
+
+  <section class="card recap">
+    <h2>Récapitulatif des valeurs</h2>
+    <table>
+      <tr><th>Adresse par défaut du SM400</th><td><span class="val">192.168.3.1</span></td></tr>
+      <tr><th>Nouvelle adresse IP du SM400</th><td><span class="val">192.168.3.127</span></td></tr>
+      <tr><th>Masque de sous-réseau</th><td><span class="val">255.255.255.0</span></td></tr>
+      <tr><th>Passerelle</th><td>aucune</td></tr>
+      <tr><th>Adresse du serveur SMI (Host)</th><td><span class="val">192.168.3.124</span></td></tr>
+      <tr><th>SOP du SM400</th><td><span class="val">17.56</span></td></tr>
+      <tr><th>PC du technicien</th><td><span class="val">192.168.3.12</span></td></tr>
+      <tr><th>Roue codeuse</th><td><span class="val">0</span></td></tr>
+      <tr><th>Si l’adresse par défaut ne répond pas</th><td>Reset total (consigne 3)</td></tr>
+    </table>
+  </section>
+  <div class="actions"><button class="btn" type="button" id="a1-m-print2">🖨 Imprimer la mission</button></div>
+</div>
+</dialog>
+
+
+<dialog id="a1-alert" aria-labelledby="alert-t"><div class="dlg">
+  <h3 id="a1-alert-t"><span class="ico" aria-hidden="true">!</span> <span id="a1-alert-title">À corriger</span></h3>
+  <div id="a1-alert-body"></div>
+  <p style="margin:14px 0 0"><button type="button" id="a1-alert-ok">J’ai compris</button></p>
+</div></dialog>
+
+<dialog id="a1-win"><div class="dlg">
+  <h3>Bravo, le SM400 est en ligne</h3>
+  <p>Le SM400 répond à l’adresse <b>192.168.3.127</b>, avec le SOP <b>17.56</b> et le serveur SMI <b>192.168.3.124</b>.</p>
+  <p>La partie 1 est terminée : la carte est joignable sur le réseau. La partie 2 consistera à la déclarer dans SMI Server.</p>
+  <p><button type="button" id="a1-winok">Continuer</button></p>
+</div></dialog>
+
+
+</div>
+<div id="part2" hidden>
+
+
+<div class="top">
+  <b>Atelier — Ajout d’un SM400</b><span class="sub">Partie 2 · Mission SM-02 · déclaration dans SMI Server et mise à jour</span>
+  <button class="back" type="button">◀ Choix de l’atelier</button> <button class="helpbtn" type="button" data-aide>?</button> <button type="button" id="a2-open-mission">📋 Voir la feuille de mission</button>
+  <button type="button" id="a2-reset">Recommencer</button>
+</div>
+
+<div class="wrap">
+  <div class="smi">
+    <div class="smi-title" id="a2-smi-title">SMI Server - Fichet &lt;SMI Server 'Small' SERVEUR&gt;</div>
+    <div class="smi-bar" id="a2-smi-bar" hidden>
+      <button class="burger" type="button" id="a2-burger" aria-label="Menu"><i></i><i></i><i></i></button>
+      <span class="pill p-home" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-5v-6H11v6H6v-9H3z"/></svg></span>
+      <span class="pill p-red" id="a2-c1">000</span><span class="pill p-or" id="a2-c2">006</span>
+      <span class="pill p-gr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l10 18H2z"/><path d="M11 9h2v6h-2zM11 16h2v2h-2z" fill="#2fa84f"/></svg></span>
+      <span class="smi-name">SMI Server</span>
+      <span class="pill p-or badged" data-badge="2" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v9l3-3 1.4 1.4L11 16 5.6 10.4 7 9l3 3V3z"/><path d="M4 18h14v2H4z"/></svg></span>
+      <span class="pill p-or badged" id="a2-c3-wrap" data-badge="1" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v9l3-3 1.4 1.4L11 16 5.6 10.4 7 9l3 3V3z"/><path d="M4 18h14v2H4z"/></svg></span>
+      <span class="pill p-red" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 20h6v1H9z"/></svg></span>
+      <span class="pill p-grey" aria-hidden="true">?</span>
+      <span class="pill p-gr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M9 10V7a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+      <span class="sr-only" id="a2-c3">1</span>
+    </div>
+    <div class="smi-page" id="a2-smi-page" hidden>Architecture</div>
+    <div class="smi-view" id="a2-view"></div>
+    <div class="btn-row" id="a2-btnrow" hidden>
+      <div class="dl-tools" id="a2-dltools" hidden>
+        <button type="button" id="a2-refresh">Actualiser</button>
+        <label><input type="checkbox" id="a2-autorefresh"> Actualisation auto</label>
+      </div>
+      <button class="run-btn" type="button" id="a2-dl-start" title="Lancement des téléchargements" aria-label="Lancement des téléchargements" hidden>🏃</button>
+      <button class="run-btn stop" type="button" id="a2-dl-stop" title="Arrêt des téléchargements" aria-label="Arrêt des téléchargements" hidden>🏃</button>
+      <button class="ok-btn" type="button" id="a2-valider" title="Valider" aria-label="Valider">✔</button>
+      <button class="ko-btn" type="button" id="a2-annuler" title="Annuler" aria-label="Annuler">✖</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Votre mission</h2>
+    <ul class="steps" id="a2-steps">
+      <li data-k="login"><span class="box"></span><span>Se connecter à SMI Server</span></li>
+      <li data-k="archi"><span class="box"></span><span>Ouvrir Équipements → Architecture</span></li>
+      <li data-k="add"><span class="box"></span><span>Ajouter un SM400 à la famille</span></li>
+      <li data-k="conf"><span class="box"></span><span>Saisir IP, masque et SOP</span></li>
+      <li data-k="expl"><span class="box"></span><span>Vérifier l’état dans Exploitation</span></li>
+      <li data-k="maj1"><span class="box"></span><span>Firmware : passer en 2.03.005</span></li>
+      <li data-k="maj2"><span class="box"></span><span>Firmware : passer en 2.07.003</span></li>
+      <li data-k="fin"><span class="box"></span><span>Contrôler le résultat final</span></li>
+    </ul>
+    <h2 style="margin-top:16px">Les valeurs</h2>
+    <table class="vals">
+      <tr><th>Identifiant</th><td><code>adm</code></td></tr>
+      <tr><th>Mot de passe</th><td><code>Fichet</code></td></tr>
+      <tr><th>Nom du circuit</th><td><code>SM400-4 – Local technique</code></td></tr>
+      <tr><th>Adresse IP</th><td><code id="a2-v-ip">192.168.3.127</code></td></tr>
+      <tr><th>Masque</th><td><code id="a2-v-mask">255.255.255.0</code></td></tr>
+      <tr><th>Passerelle</th><td>laisser à 0.0.0.0</td></tr>
+      <tr><th>Adresse SOP</th><td><code id="a2-v-sop">17.56</code></td></tr>
+      <tr><th>Firmware</th><td>1.90 → 2.03.005 → 2.07.003</td></tr>
+    </table>
+    <div class="msg" id="a2-msg"></div>
+    <p class="note">Simulation pédagogique : ce n’est pas le vrai SMI Server. Les écrans reprennent ceux de la formation et restent à vérifier sur une installation réelle.</p>
+  </div>
+</div>
+
+<dialog id="a2-alert" aria-labelledby="alert-t"><div class="dlg">
+  <h3 id="a2-alert-t"><span class="ico" aria-hidden="true">!</span> <span id="a2-alert-title">À corriger</span></h3>
+  <div id="a2-alert-body"></div>
+  <p style="margin:12px 0 0"><button type="button" id="a2-alert-ok">J’ai compris</button></p>
+</div></dialog>
+
+<dialog id="a2-win" aria-labelledby="win-t"><div class="dlg good">
+  <h3 id="a2-win-t"><span class="ico" aria-hidden="true">✓</span> <span id="a2-win-title">Bien joué</span></h3>
+  <div id="a2-win-body"></div>
+  <p style="margin:12px 0 0"><button type="button" id="a2-win-ok">Continuer</button></p>
+</div></dialog>
+
+<dialog id="a2-mission" aria-label="Feuille de mission SM-02">
+  <div class="m-head"><b>Feuille de mission SM-02</b>
+    <button type="button" id="a2-m-print">Imprimer la mission</button>
+    <button type="button" id="a2-m-close">Fermer</button></div>
+  <div class="m-body">
+    <p class="kicker">Mission SM-02</p>
+    <h1>Déclarez le nouveau SM400 dans SMI Server.</h1>
+    <p>Le SM400 est désormais joignable sur le réseau : c’était la mission SM-01. Il faut maintenant le déclarer dans SMI Server, puis mettre son firmware à jour pour qu’il soit pleinement exploitable.</p>
+    <p>Gardez cette fiche sous les yeux : le bouton « Voir la feuille de mission » la rouvre à tout moment.</p>
+
+    <div class="card"><h2>Avant de commencer</h2>
+      <ul>
+        <li>Le SM400 répond à l’adresse <code class="v">192.168.3.127</code>, avec le SOP <code class="v">17.56</code>.</li>
+        <li>Le serveur SMI est en <code class="v">192.168.3.124</code>.</li>
+        <li>Trois SM400 existent déjà dans l’installation : SM400-1, SM400-2 et SM400-3.</li>
+      </ul>
+    </div>
+
+    <div class="card"><h2>Demande du client</h2>
+      <ol>
+        <li><b>Connectez-vous</b> à SMI Server avec l’identifiant <code class="v">adm</code> et le mot de passe <code class="v">Fichet</code>.</li>
+        <li><b>Ouvrez le menu</b> (les trois barres en haut à gauche), puis <b>Équipements → Architecture</b>.</li>
+        <li><b>Sélectionnez</b> la ligne <b>Carte IP des familles SM400</b> : c’est la famille qui regroupe les cartes SM400.</li>
+        <li><b>Clic droit</b> sur cette ligne, puis <b>Ajouter → SM400</b>.</li>
+        <li><b>Nommez le circuit</b> <code class="v">SM400-4 – Local technique</code>, pour respecter la règle de nommage de l’installation. La description est libre.</li>
+        <li><b>Dans l’onglet Configuration</b>, renseignez exactement ce qui a été saisi dans la page Web du SM400 :
+          <ul><li>Adresse IP : <code class="v" id="a2-m-ip">192.168.3.127</code></li>
+              <li>Masque de sous-réseau : <code class="v" id="a2-m-mask">255.255.255.0</code></li>
+              <li>Adresse SOP : <code class="v" id="a2-m-sop">17.56</code></li>
+              <li>Passerelle par défaut : laissez <code class="v">0.0.0.0</code></li></ul>
+          Ne touchez pas au port d’émission, au temps d’acquittement ni à l’intervalle de présence.</li>
+        <li><b>Validez</b> avec la coche verte, en bas à droite.</li>
+        <li><b>Ouvrez l’onglet Exploitation</b> et lisez l’état et le statut de la carte.</li>
+        <li><b>Menu → Équipements → Téléchargement.</b> Sélectionnez la ligne du nouveau SM400, choisissez l’application <code class="v">IMGKERN_V2_03_0005</code>, cochez la case <b>Configuration</b>, puis validez avec la <b>coche verte</b>.</li>
+        <li><b>Lancez le téléchargement</b> avec le premier des deux bonshommes, en bas à droite (« Lancement des téléchargements »). Le second les arrête.</li>
+        <li><b>Suivez l’avancement</b> avec le bouton <b>Actualiser</b>, ou en cochant <b>Actualisation auto</b> : l’écran ne se rafraîchit pas tout seul.</li>
+        <li><b>Recommencez</b> avec <code class="v">IMGKERN_V2_07_0003</code> : le passage par la 2.03.005 est obligatoire avant d’aller plus loin.</li>
+        <li><b>Revenez dans Exploitation</b> pour contrôler le résultat.</li>
+      </ol>
+    </div>
+
+    <div class="card"><h2>Bon à savoir</h2>
+      <ul>
+        <li>La mise à jour dure environ <b>30 secondes</b> par version : la ligne est grisée et l’état affiche « Application ». Laissez faire, et actualisez pour voir où ça en est.</li>
+        <li>« Inhibé par incompatibilité logicielle » n’est pas une panne : la carte est vue par SMI Server, mais son firmware est trop ancien. C’est justement ce que la mise à jour corrige.</li>
+        <li>« Défaut communication » veut dire que SMI Server ne joint pas la carte : reprenez toute votre configuration, valeur par valeur.</li>
+        <li>À la fin, l’état affiche « Défaut autoprotection » : c’est normal tant que le <b>capot du SM400 n’est pas posé</b>. Refermez le coffret et le défaut disparaît.</li>
+      </ul>
+    </div>
+  </div>
+</dialog>
+
+
+</div>
+<script>
+
+(function () {
+  'use strict';
+  var IP_NEW = '192.168.3.127', IP_FACT = '192.168.3.1', SRV = '192.168.3.124', MASK = '255.255.255.0', SOP = '17.56';
+  var PC = '192.168.3.12';                                   // le PC du technicien, d'où l'on ouvre la page et d'où l'on pingue
+  var S, view = document.getElementById('a1-view'), url = document.getElementById('a1-url'), msg = document.getElementById('a1-msg');
+
+  function start() {
+    S = { ip: IP_FACT, sop: '', mask: '', gw: '', host: '', page: 'about', open: false, draft: {},
+          boardSaved: false, hostSaved: false, boardClicks: 0, hostClicks: 0, sent: { board: false, host: false },
+          restarting: false, done: {}, pinged: false };
+    url.value = '';
+    document.getElementById('a1-termout').textContent = 'Microsoft Windows [version 10.0]\n(c) Microsoft Corporation. Tous droits réservés.\n';
+    document.getElementById('a1-helpmsg').className = 'msg info';
+    render(); tell('', '');
+  }
+
+  function tell(text, kind) {
+    msg.textContent = text;
+    msg.className = 'a1-msg' + (text ? ' show ' + (kind || 'info') : '');
+    if (kind === 'warn' && text) popup('À corriger', '<p>' + text + '</p>');
+  }
+  function tellOnly(text, kind) {
+    msg.textContent = text;
+    msg.className = 'msg show ' + (kind || 'info');
+  }
+  function popup(title, html) {
+    // toute erreur s'affiche au milieu de l'écran : sans cela, elle passe inaperçue
+    var d = document.getElementById('a1-alert');
+    if (!d || d.open) return;                       // une explication déjà affichée n'est pas remplacée par un message plus court
+    document.getElementById('a1-alert-title').textContent = title;
+    document.getElementById('a1-alert-body').innerHTML = html;
+    d.showModal();
+  }
+  function mark(k) {
+    if (S.done[k]) return;
+    S.done[k] = true;
+    var li = document.querySelector('#a1-steps li[data-k="' + k + '"]');
+    if (li) li.classList.add('done');
+  }
+
+  // ------------------------------------------------------------------ écrans
+  function nav(current) {
+    var tabs = [['about', 'About'], ['board', 'Board Configuration'], ['host', 'Host Configuration'], ['cmd', 'Commands']];
+    return '<div class="navtabs"><span class="logo">FICHET</span>' + tabs.map(function (t) {
+      return '<button type="button" data-page="' + t[0] + '"' + (t[0] === current ? ' aria-current="page"' : '') + '>' + t[1] + '</button>';
+    }).join('') + '</div>';
+  }
+  function field(label, id, value, placeholder) {
+    // ce que l'apprenant a tapé est conservé : on peut changer d'onglet et revenir sans rien perdre
+    var v = (id in S.draft) ? S.draft[id] : (value || '');
+    return '<div class="frow"><label for="' + id + '">' + label + '</label>' +
+      '<input id="' + id + '" value="' + v.replace(/"/g, '&quot;') + '" placeholder="' + (placeholder || '') + '" autocomplete="off">' +
+      '<div class="err" id="e-' + id + '"></div><div class="hintline" id="h-' + id + '"></div></div>';
+  }
+  function locked(label, id) {
+    var v = S.draft[id] || '';
+    // le repère « NE PAS MODIFIER » est écrit DANS le champ, pour que l'œil le voie à l'endroit exact où l'on tape
+    return '<div class="frow"><label for="' + id + '">' + label + '</label>' +
+      '<input class="nomod-in" id="' + id + '" value="' + v.replace(/"/g, '&quot;') + '" placeholder="NE PAS MODIFIER" autocomplete="off">' +
+      '<div class="hintline" id="h-' + id + '"></div></div>';
+  }
+
+  function render() {
+    var typed = url.value.trim().replace(/^https?:\/\//, '').replace(/\/$/, '');
+    if (!S.open) {
+      view.innerHTML = '<div class="offline"><b>Aucune page ouverte</b>Saisissez l’adresse du SM400 dans la barre, puis « Aller ».</div>';
+      return;
+    }
+    if (S.restarting) {
+      view.innerHTML = '<p class="restart">Restart by new configuration</p>' +
+        '<p style="color:#5b6b7a">Le SM400 redémarre avec sa nouvelle configuration. Patientez…</p>';
+      return;
+    }
+    if (S.page === 'about') {
+      view.innerHTML = '<h3>About</h3><p class="applied"></p>' +
+        '<table class="vals" style="max-width:420px"><tr><th>Carte</th><td>SM400</td></tr>' +
+        '<tr><th>Version</th><td>3.5.7</td></tr>' +
+        '<tr><th>Sop address</th><td><code>' + (S.sop || '—') + '</code></td></tr>' +
+        '<tr><th>IP address</th><td><code>' + S.ip + '</code></td></tr>' +
+        '<tr><th>Mask</th><td><code>' + (S.mask || '—') + '</code></td></tr>' +
+        '<tr><th>Host (serveur SMI)</th><td><code>' + (S.host || '—') + '</code></td></tr>' +
+        (S.sent.host && S.host ? '<tr><th>Liaison serveur SMI</th><td>' + (srvUnreachable()
+            ? '<b style="color:#b3261e">pas de réponse</b> — réseau différent, aucune passerelle'
+            : '<b style="color:#1b7a3d">établie</b>') + '</td></tr>' : '') + '</table>' + nav('about');
+    } else if (S.page === 'board') {
+      view.innerHTML = '<h3>Board Configuration</h3><p class="applied">' + (S.boardSaved ? 'New board configuration to be applied' : '') + '</p>' +
+        '<div class="fields">' + locked('Ident :', 'a1-b-ident') +
+        field('Sop address :', 'a1-b-sop', S.sop, '') + locked('Listening Port :', 'a1-b-port') + locked('Time out IP (in sec.) :', 'a1-b-timeout') +
+        '<hr class="sep">' + field('Address IP', 'a1-b-ip', S.newIp || (S.ip === IP_FACT ? '' : S.ip), '') +
+        field('Mask :', 'a1-b-mask', S.mask, '') + field('Gateway :', 'a1-b-gw', S.gw, '') +
+        '</div><button class="save" type="button" id="a1-b-save">save</button>' + nav('board');
+      if (srvUnreachable()) {
+        var g = document.getElementById('a1-h-b-gw');
+        g.innerHTML = 'Attention : le SM400 (<b>' + (S.newIp || S.ip) + '</b>) et le serveur SMI (<b>' + S.host + '</b>) ne sont pas sur le même réseau. ' +
+          'Avec le masque ' + (S.mask || MASK) + ', ils ne peuvent se parler que par une passerelle. Indiquez-en une ici, ou corrigez une des deux adresses.';
+        g.className = 'hintline show';
+      }
+    } else if (S.page === 'host') {
+      view.innerHTML = '<h3>Host Configuration</h3><p class="applied">' + (S.hostSaved ? 'New board configuration to be applied' : '') + '</p>' +
+        '<div class="fields">' + locked('Ident :', 'a1-h-ident') + locked('Sop address :', 'a1-h-sop') +
+        locked('Listening Port :', 'a1-h-port') + locked('Time out IP (in sec.) :', 'a1-h-timeout') +
+        '<hr class="sep">' + field('IP Address :', 'a1-h-ip', S.host, '') +
+        locked('Mask :', 'a1-h-mask') + locked('Gateway :', 'a1-h-gw') +
+        '</div><button class="save" type="button" id="a1-h-save">save</button>' + nav('host');
+    } else {
+      view.innerHTML = '<h3>Commands</h3><p class="applied"></p>' +
+        '<p>Choisissez ce qui doit être envoyé au SM400 :</p>' +
+        '<div class="cmd">' +
+        '<button type="button" data-send="1"><b>1 — Board and Host</b><small>la carte et le serveur</small></button>' +
+        '<button type="button" data-send="2"><b>2 — Board</b><small>la carte seulement</small></button>' +
+        '<button type="button" data-send="3"><b>3 — Host</b><small>le serveur seulement</small></button></div>' + nav('cmd');
+    }
+  }
+
+  // ------------------------------------------------------------------ barre d’adresse
+  function goTo() {
+    var typed = url.value.trim().replace(/^https?:\/\//, '').replace(/\/$/, '');
+    if (!typed) { tell('Saisissez l’adresse du SM400 dans la barre, puis « Aller ».', 'info'); return; }
+    if (typed === S.ip && pcUnreachable(S.ip)) {
+      S.open = false; render();
+      view.innerHTML = '<div class="offline"><b>Ce site est inaccessible</b>' + typed + ' ne répond pas depuis ce poste.</div>';
+      tell('Votre PC est en ' + PC + ' avec le masque ' + (S.mask || MASK) + ' : il ne peut pas joindre une adresse située sur un autre réseau. ' +
+           'Le SM400 a bien redémarré, mais il n’est plus joignable depuis ici.', 'warn');
+      return;
+    }
+    if (typed === S.ip) {
+      S.open = true; S.page = 'about';
+      if (typed === IP_FACT) { mark('open'); tell('La page du SM400 s’ouvre sur l’onglet About. Passez à Board Configuration.', 'ok'); }
+      else if (S.sent.board && S.sent.host && !srvUnreachable()) { mark('final'); tell('Le SM400 répond à sa nouvelle adresse.', 'ok');
+        if (window.__p1done) window.__p1done({ ip: S.newIp || S.ip, mask: S.mask, sop: S.sop });
+        setTimeout(function () { var a = document.getElementById('a1-alert'); if (a.open) a.close(); document.getElementById('a1-win').showModal(); }, 350); }
+      else if (S.sent.board && S.sent.host) { tell('Le SM400 répond, mais il ne joint pas le serveur SMI : les deux ne sont pas sur le même réseau. Corrigez dans Board Configuration, puis renvoyez la configuration.', 'warn'); }
+      render(); return;
+    }
+    S.open = false; render();
+    if (typed === IP_FACT && S.ip !== IP_FACT) {
+      view.innerHTML = '<div class="offline"><b>Ce site est inaccessible</b>' + IP_FACT + ' ne répond plus : le SM400 a changé d’adresse.</div>';
+      tell('Normal : après le redémarrage, le SM400 n’est plus sur son adresse d’usine. Essayez sa nouvelle adresse.', 'warn');
+    } else {
+      view.innerHTML = '<div class="offline"><b>Ce site est inaccessible</b>Aucun équipement ne répond à ' + typed + '.</div>';
+      tell('Aucun équipement ne répond à cette adresse. Vérifiez votre saisie dans la feuille de mission.', 'warn');
+    }
+  }
+  document.getElementById('a1-go').addEventListener('click', goTo);
+  url.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); goTo(); } });
+
+  // ------------------------------------------------------------------ saisies, save, commands
+  function hint(id, text) {
+    var h = document.getElementById('h-' + id);
+    if (!h) return;
+    h.textContent = text; h.className = 'hintline show';
+  }
+  function err(id, text) {
+    var e = document.getElementById('e-' + id);
+    if (!e) return;
+    e.textContent = text || ''; e.className = 'err' + (text ? ' show' : '');
+    return !text;
+  }
+  var LOCKED = {
+    'a1-b-ident': 'Ident est défini en usine : laissez-le tel quel.',
+    'a1-b-port': 'Listening Port est défini en usine : laissez-le tel quel.',
+    'a1-b-timeout': 'Time out IP est défini en usine : laissez-le tel quel.',
+    'a1-h-ident': 'Sur Host, seule l’adresse IP du serveur SMI se renseigne. Laissez ce champ vide.',
+    'a1-h-sop': 'Sur Host, seule l’adresse IP du serveur SMI se renseigne. Laissez ce champ vide.',
+    'a1-h-port': 'Sur Host, seule l’adresse IP du serveur SMI se renseigne. Laissez ce champ vide.',
+    'a1-h-timeout': 'Sur Host, seule l’adresse IP du serveur SMI se renseigne. Laissez ce champ vide.',
+    'a1-h-mask': 'Le masque du serveur ne se modifie pas ici.',
+    'a1-h-gw': 'La passerelle du serveur ne se modifie pas ici.'
+  };
+  view.addEventListener('input', function (e) {
+    var id = e.target.id;
+    if (id) S.draft[id] = e.target.value;
+    if (LOCKED[id] && e.target.value.trim()) hint(id, LOCKED[id]);
+    else if (LOCKED[id]) { var h = document.getElementById('h-' + id); if (h) h.className = 'hintline'; }
+  });
+
+  // deux adresses sont sur le même réseau si, une fois le masque appliqué, elles donnent le même début d'adresse
+  function net(ip, mask) {
+    var a = ip.split('.'), m = (mask || MASK).split('.');
+    if (a.length !== 4 || m.length !== 4) return null;
+    return a.map(function (x, i) { return (+x) & (+m[i]); }).join('.');
+  }
+  function sameNet(a, b, mask) {
+    var na = net(a, mask), nb = net(b, mask);
+    return na !== null && na === nb;
+  }
+  function netPopup() {
+    popup('Les deux adresses ne sont pas sur le même réseau',
+      '<p>Le SM400 est en <b>' + (S.newIp || S.ip) + '</b> et le serveur SMI en <b>' + S.host + '</b>.</p>' +
+      '<p>Avec le masque <b>' + (S.mask || MASK) + '</b>, deux adresses doivent commencer pareil pour se parler directement. Ici ce n’est pas le cas.</p>' +
+      '<p>Deux solutions : corriger une des deux adresses, ou indiquer une passerelle dans le champ <b>Gateway</b> de Board Configuration.</p>');
+  }
+  function srvUnreachable() {
+    // le SM400 ne joindra pas le serveur SMI : réseaux différents et aucune passerelle indiquée
+    var ip = S.newIp || S.ip;
+    return !!(S.host && ip && !sameNet(ip, S.host, S.mask) && !S.gw);
+  }
+  function pcUnreachable(ip) {
+    // le PC du technicien ne joindra pas cette adresse : elle n'est pas sur son réseau
+    return !sameNet(ip, PC, S.mask || MASK);
+  }
+
+  function okSop(v) { return /^\d{1,3}\.\d{1,3}$/.test(v) && v.split('.').every(function (n) { return +n >= 1 && +n <= 127; }); }
+  function okIp(v) { return /^\d{1,3}(\.\d{1,3}){3}$/.test(v) && v.split('.').every(function (n) { return +n >= 0 && +n <= 255; }); }
+
+  view.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('button') : null;
+    if (!t) return;
+    if (t.dataset.page) { S.page = t.dataset.page; render(); return; }
+
+    if (t.id === 'a1-b-save') {
+      var sop = document.getElementById('a1-b-sop').value.trim(),
+          ip = document.getElementById('a1-b-ip').value.trim(),
+          mk = document.getElementById('a1-b-mask').value.trim(),
+          gw = document.getElementById('a1-b-gw').value.trim();
+      var bad = [];
+      function v(id, text) { err(id, text); if (text) bad.push(text); }
+      v('a1-b-sop', !sop ? 'Sop address : le SOP est obligatoire.' : (!okSop(sop) ? 'Sop address : SOP invalide. Deux nombres séparés d’un point, de 1.1 à 127.127, sans jamais de 0.' : ''));
+      v('a1-b-ip', !ip ? 'Address IP : indiquez la nouvelle adresse du SM400.' : (!okIp(ip) ? 'Address IP : adresse invalide.' : ''));
+      v('a1-b-mask', !mk ? 'Mask : indiquez le masque de sous-réseau.' : (!okIp(mk) ? 'Mask : masque invalide.' : ''));
+      v('a1-b-gw', gw && !okIp(gw) ? 'Gateway : passerelle invalide. Sur ce réseau, laissez le champ vide.' : '');
+      if (bad.length) {
+        S.boardClicks = 0;
+        tellOnly('Corrigez les champs signalés, puis cliquez de nouveau sur save.', 'warn');
+        popup('À corriger avant d’enregistrer', '<ul><li>' + bad.join('</li><li>') + '</li></ul>');
+        return;
+      }
+      S.boardClicks++;
+      if (S.boardClicks === 1) { tell('Cliquez une seconde fois sur « save » pour valider la configuration de la carte.', 'info'); return; }
+      S.sop = sop; S.mask = mk; S.gw = gw; S.newIp = ip; S.boardSaved = true; S.boardClicks = 0;
+      mark('board');
+      var exact = ip === IP_NEW && mk === MASK && sop === SOP;
+      if (srvUnreachable()) netPopup();
+      tell(srvUnreachable()
+        ? 'Enregistré. Attention : le SM400 et le serveur SMI ne sont pas sur le même réseau (voir l’explication sous Gateway).'
+        : (exact ? 'Configuration de la carte enregistrée. Passez à Host Configuration.'
+                 : 'Configuration enregistrée, mais vérifiez vos valeurs avec la feuille de mission avant d’envoyer.'),
+        srvUnreachable() || !exact ? 'warn' : 'ok');
+      render(); return;
+    }
+
+    if (t.id === 'a1-h-save') {
+      var hip = document.getElementById('a1-h-ip').value.trim();
+      var hbad = !hip ? 'IP Address : indiquez l’adresse du serveur SMI.' : (!okIp(hip) ? 'IP Address : adresse invalide.' : '');
+      if (hbad) {
+        err('a1-h-ip', hbad); S.hostClicks = 0;
+        tellOnly('Corrigez le champ signalé, puis cliquez de nouveau sur save.', 'warn');
+        popup('À corriger avant d’enregistrer', '<ul><li>' + hbad + '</li></ul>');
+        return;
+      }
+      err('a1-h-ip', '');
+      S.hostClicks++;
+      if (S.hostClicks === 1) { tell('Cliquez une seconde fois sur « save » pour valider la configuration de l’hôte.', 'info'); return; }
+      S.host = hip; S.hostSaved = true; S.hostClicks = 0;
+      mark('host');
+      if (srvUnreachable()) netPopup();
+      tell(srvUnreachable()
+        ? 'Enregistré. Attention : cette adresse n’est pas sur le même réseau que le SM400 — voyez l’explication sous Gateway, dans Board Configuration.'
+        : (hip === SRV ? 'Adresse du serveur SMI enregistrée. Passez à Commands.'
+                       : 'Enregistré, mais cette adresse n’est pas celle du serveur SMI de la mission.'),
+        srvUnreachable() || hip !== SRV ? 'warn' : 'ok');
+      render(); return;
+    }
+
+    if (t.dataset.send) {
+      if (!S.boardSaved && !S.hostSaved) { tell('Rien à envoyer : renseignez d’abord Board Configuration et Host Configuration.', 'warn'); return; }
+      var k = t.dataset.send;
+      S.newIp = S.newIp || null;
+      if (k === '1') { S.sent.board = S.boardSaved; S.sent.host = S.hostSaved; }
+      if (k === '2') S.sent.board = S.boardSaved;
+      if (k === '3') S.sent.host = S.hostSaved;
+      if (!S.sent.board || !S.sent.host) {
+        tellOnly('Une seule partie est envoyée pour le moment. Envoyez aussi l’autre (' + (S.sent.board ? '3 — Host' : '2 — Board') + '), ou utilisez « 1 — Board and Host ».', 'warn');
+        popup('Il manque une partie de la configuration',
+          '<p>Vous venez d’envoyer ' + (S.sent.board ? 'la configuration de la carte (Board)' : 'la configuration de l’hôte (Host)') + ' seulement.</p>' +
+          '<p>Envoyez aussi <b>' + (S.sent.board ? '3 — Host' : '2 — Board') + '</b>, ou recommencez avec <b>1 — Board and Host</b>.</p>');
+        return;
+      }
+      mark('cmd');
+      S.restarting = true; S.page = 'restart'; render();
+      tell('Le SM400 redémarre avec sa nouvelle configuration. Il ne répondra plus à son adresse d’usine.', 'info');
+      setTimeout(function () {
+        S.ip = S.newIp || IP_NEW; S.restarting = false; S.open = false; url.value = '';
+        render();
+        tell('Redémarrage terminé. Vérifiez au ping que le SM400 répond à sa nouvelle adresse.', 'info');
+      }, 3200);
+    }
+  });
+
+  // ------------------------------------------------------------------ invite de commandes
+  var out = document.getElementById('a1-termout'), cmd = document.getElementById('a1-cmd');
+  function print(text) { out.textContent += text + '\n'; }
+  cmd.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    var line = cmd.value.trim(); cmd.value = '';
+    if (!line) return;
+    print('C:\\Formation> ' + line);
+    var m = line.match(/^ping\s+(\S+)$/i);
+    if (!m) { print("'" + line.split(/\s+/)[0] + "' n'est pas reconnu comme une commande interne ou externe.\n"); return; }
+    var target = m[1];
+    if (target === S.ip && pcUnreachable(S.ip)) {
+      print('\nEnvoi d’une requête \'ping\' sur ' + target + ' avec 32 octets de données :');
+      print('Délai d’attente de la demande dépassé.');
+      print('Délai d’attente de la demande dépassé.\n');
+      print('Statistiques Ping pour ' + target + ' : Paquets : envoyés = 4, reçus = 0, perdus = 4 (perte 100%).\n');
+      tell('Pas de réponse : votre PC (' + PC + ') et le SM400 ne sont pas sur le même réseau. Revenez sur Board Configuration pour corriger l’adresse.', 'warn');
+      out.scrollTop = out.scrollHeight; return;
+    }
+    if (target === S.ip) {
+      print('\nEnvoi d’une requête \'ping\' sur ' + target + ' avec 32 octets de données :');
+      print('Réponse de ' + target + ' : octets=32 temps<1 ms TTL=64');
+      print('Réponse de ' + target + ' : octets=32 temps<1 ms TTL=64');
+      print('Réponse de ' + target + ' : octets=32 temps<1 ms TTL=64');
+      print('Réponse de ' + target + ' : octets=32 temps<1 ms TTL=64\n');
+      print('Statistiques Ping pour ' + target + ' : Paquets : envoyés = 4, reçus = 4, perdus = 0 (perte 0%).\n');
+      if (S.sent.board && S.sent.host && target === (S.newIp || IP_NEW)) {
+        mark('ping'); S.pinged = true;
+        tell('Le SM400 répond. Ouvrez maintenant sa page Web à cette adresse.', 'ok');
+      }
+    } else {
+      print('\nEnvoi d’une requête \'ping\' sur ' + target + ' avec 32 octets de données :');
+      print('Délai d’attente de la demande dépassé.');
+      print('Délai d’attente de la demande dépassé.\n');
+      print('Statistiques Ping pour ' + target + ' : Paquets : envoyés = 4, reçus = 0, perdus = 4 (perte 100%).\n');
+      tell('Aucune réponse à cette adresse. Vérifiez l’adresse demandée dans la feuille de mission.', 'warn');
+    }
+    out.scrollTop = out.scrollHeight;
+  });
+  document.getElementById('a1-helpping').addEventListener('click', function () {
+    var h = document.getElementById('a1-helpmsg');
+    h.innerHTML = 'Dans la fenêtre noire ci-dessus, tapez la commande <b>ping</b>, un espace, puis l’adresse à tester, et appuyez sur <b>Entrée</b>.<br>Pour ce SM400 : <b>ping ' + IP_NEW + '</b><br>« Réponse de… » : l’équipement est joignable. « Délai d’attente dépassé » : il ne répond pas.';
+    h.className = 'msg info show';
+    cmd.focus();
+  });
+
+  // --- feuille de mission : s'ouvre autant de fois qu'on veut, sans quitter la simulation
+  var mission = document.getElementById('a1-mission');
+  document.getElementById('a1-open-mission').addEventListener('click', function () { if (!mission.open) mission.showModal(); });
+  document.getElementById('a1-m-close').addEventListener('click', function () { mission.close(); });
+  ['a1-m-print', 'a1-m-print2'].forEach(function (id) {
+    var b = document.getElementById(id);
+    if (b) b.addEventListener('click', function () { window.print(); });
+  });
+  (function () {
+    var all = document.getElementById('a1-m-reqAll'), items = [].slice.call(document.querySelectorAll('#a1-m-reqList .req-item'));
+    if (!all) return;
+    function label() { all.textContent = items.every(function (d) { return d.open; }) ? 'Tout replier' : 'Tout déplier'; }
+    all.addEventListener('click', function () { var open = !items.every(function (d) { return d.open; }); items.forEach(function (d) { d.open = open; }); label(); });
+    items.forEach(function (d) { d.addEventListener('toggle', label); });
+    window.addEventListener('beforeprint', function () { items.forEach(function (d) { d.open = true; }); });
+  })();
+
+  document.getElementById('a1-alert-ok').addEventListener('click', function () { document.getElementById('a1-alert').close(); });
+  document.getElementById('a1-winok').addEventListener('click', function () { document.getElementById('a1-win').close(); });
+  document.getElementById('a1-reset').addEventListener('click', function () {
+    document.querySelectorAll('#a1-steps li').forEach(function (li) { li.classList.remove('done'); });
+    start();
+  });
+  start();
+})();
+
+</script>
+<script>
+
+(function () {
+  'use strict';
+  var IP = '192.168.3.127', MASK = '255.255.255.0', SOP = '17.56', NAME = 'SM400-4 – Local technique';
+  var APPS = ['IMGKERN_V2_03_0005', 'IMGKERN_V2_06_0007', 'IMGKERN_V2_07_0001', 'IMGKERN_V2_07_0003', 'IMGKERN_V2_08_0006'];
+  var PATH = ['IMGKERN_V2_03_0005', 'IMGKERN_V2_07_0003'];               // 1.90 → 2.03.005 → 2.07.003, dans cet ordre
+  var VER = { 'IMGKERN_V2_03_0005': '2.03.05', 'IMGKERN_V2_07_0003': '2.07.003' };
+  var DELAY = 30000;                                                      // durée d'une mise à jour, comme sur l'installation
+  var S, view = document.getElementById('a2-view'), msg = document.getElementById('a2-msg');
+  window.__p2set = function (v) {                      // en mode « les deux à la suite », on attend CE que l'apprenant a saisi
+    IP = v.ip; MASK = v.mask; SOP = v.sop;
+    [['a2-v-ip', IP], ['a2-v-mask', MASK], ['a2-v-sop', SOP], ['a2-m-ip', IP], ['a2-m-mask', MASK], ['a2-m-sop', SOP]].forEach(function (x) {
+      var e = document.getElementById(x[0]); if (e) e.textContent = x[1];
+    });
+  };
+
+  function start() {
+    S = { screen: 'login', menu: false, ctx: null, sel: null, coffret: false, created: false, name: '',
+          desc: '', tab: 'conf', blink: false, ip: '', mask: '', gw: '0.0.0.0', sop: '', valid: false,
+          comOk: false, dlRow: null, dlApp: 'Aucun', dlCheck: false, busy: false, fw: '1.90', done: {}, step: 0,
+          pick: false, ready: false, realBusy: false, realFw: '1.90', timer: null, hint: null, announced: 0, started: 0, app: '' };
+    stopAuto();
+    if (S.timer) { clearTimeout(S.timer); S.timer = null; }
+    var cb = document.getElementById('a2-autorefresh'); if (cb) cb.checked = false;
+    document.querySelectorAll('#a2-steps li').forEach(function (li) { li.classList.remove('done'); });
+    document.getElementById('a2-c2').textContent = '006';
+    document.getElementById('a2-c3').textContent = '1';
+    tell('', '');
+    render();
+  }
+  function tell(text, kind) {
+    msg.textContent = text;
+    msg.className = 'a2-msg' + (text ? ' show ' + (kind || 'info') : '');
+    if (kind === 'warn' && text) popup('À corriger', '<p>' + text + '</p>');
+  }
+  function tellOnly(text, kind) { msg.textContent = text; msg.className = 'msg show ' + (kind || 'info'); }
+  function popup(title, html) {
+    var d = document.getElementById('a2-alert');
+    if (!d || d.open) return;
+    document.getElementById('a2-alert-title').textContent = title;
+    document.getElementById('a2-alert-body').innerHTML = html;
+    d.showModal();
+  }
+  function win(title, html) {
+    var a = document.getElementById('a2-alert'); if (a.open) a.close();
+    document.getElementById('a2-win-title').textContent = title;
+    document.getElementById('a2-win-body').innerHTML = html;
+    document.getElementById('a2-win').showModal();
+  }
+  function blocked(what) {
+    popup('Pas par là', '<p>' + what + ' n’est pas ouvert dans cet atelier.</p><p>Pour cette mission, suivez la feuille de mission : c’est le chemin que vous utiliserez chez le client.</p>');
+  }
+  function mark(k) {
+    if (S.done[k]) return;
+    S.done[k] = true;
+    var li = document.querySelector('#a2-steps li[data-k="' + k + '"]');
+    if (li) li.classList.add('done');
+  }
+
+  // ------------------------------------------------------------------ écrans
+  function render() {
+    document.getElementById('a2-smi-bar').hidden = S.screen === 'login';
+    var page = document.getElementById('a2-smi-page');
+    page.hidden = !(S.screen === 'archi' || S.screen === 'dl');
+    page.textContent = S.screen === 'dl' ? 'Téléchargement' : 'Architecture';
+    document.getElementById('a2-smi-title').textContent = 'SMI Server - Fichet <SMI Server \'Small\' SERVEUR>' + (S.screen === 'login' ? '' : ' : ADM');
+    document.getElementById('a2-btnrow').hidden = !(S.screen === 'archi' || S.screen === 'dl');
+    ['a2-dltools', 'a2-dl-start', 'a2-dl-stop'].forEach(function (id) { document.getElementById(id).hidden = S.screen !== 'dl'; });
+    if (S.screen === 'login') return renderLogin();
+    if (S.screen === 'home') return renderHome();
+    if (S.screen === 'archi') return renderArchi();
+    if (S.screen === 'dl') return renderDl();
+  }
+
+  function renderLogin() {
+    var d = new Date();
+    var jour = d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    var heure = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    view.innerHTML = '<div class="login-screen">' +
+      '<div class="login-rows">' +
+      '<div class="lrow"><span class="lico user" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z"/></svg></span>' +
+      '<input id="a2-log-user" aria-label="Identifiant" autocomplete="off"></div>' +
+      '<div class="lrow"><span class="lico lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor" stroke="none"/><path d="M8 11V8a4 4 0 0 1 7-2.6"/></svg></span>' +
+      '<input id="a2-log-pw" type="password" placeholder="password" aria-label="Mot de passe"></div>' +
+      '<div class="lrow"><span class="lico arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9h10V4l8 8-8 8v-5H3z"/></svg></span>' +
+      '<button type="button" id="a2-log-go">Login</button></div>' +
+      '</div>' +
+      '<div class="login-date"><div>' + jour + '</div><div>' + heure + '</div></div>' +
+      '<div class="login-logo"><span class="fmark" aria-hidden="true">F</span>FICHET</div></div>';
+  }
+
+  var ICO = {
+    user: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="7" r="4"/><path d="M1 21c0-4 3.6-7 8-7 1 0 2 .2 2.9.5A6 6 0 0 0 12 21z"/><path d="M18 12v3h-3v2h3v3h2v-3h3v-2h-3v-3z"/></svg>',
+    find: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7" stroke-linecap="round"/><circle cx="10" cy="8" r="2.4" fill="currentColor" stroke="none"/><path d="M6.2 14c.6-2 2-3 3.8-3s3.2 1 3.8 3" fill="currentColor" stroke="none"/></svg>',
+    badge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7" stroke-linecap="round"/><rect x="5.5" y="7" width="9" height="6" rx="1"/><circle cx="8" cy="10" r="1.3" fill="currentColor"/><path d="M11 9h2.5M11 11h2.5" stroke-linecap="round"/></svg>',
+    map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/><path d="M15 2.5a3.5 3.5 0 0 1 3.5 3.5c0 2.6-3.5 6-3.5 6s-3.5-3.4-3.5-6A3.5 3.5 0 0 1 15 2.5z" fill="currentColor" stroke="none"/></svg>',
+    hist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h8l5 5v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M7 8h7M7 11h7M7 14h5" stroke-linecap="round"/><circle cx="16" cy="16" r="4"/><path d="M19 19l3 3" stroke-linecap="round"/></svg>',
+    zones: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3h8v7H3zM13 3h8v10h-8zM3 12h8v9H3zM13 15h8v6h-8z"/></svg>',
+    video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="5" width="15" height="11" rx="2"/><path d="M17 9l5-3v11l-5-3z"/><path d="M8 19h6M11 16v3" stroke-linecap="round"/></svg>'
+  };
+  function renderHome() {
+    var tiles = [[ICO.user, 'Créer un usager'], [ICO.find, 'Rechercher un usager'], [ICO.badge, 'Rechercher par badge'],
+                 [ICO.map, 'Plan Vue 1'], [ICO.hist, 'Historique'], [ICO.zones, 'Zones'], [ICO.map, 'Plan Vue 2'], [ICO.video, 'Video']];
+    var html = '';
+    if (S.menu) {
+      var m = [['Equipements', '🛠'], ['Usagers', '👤'], ['Zones', '🧩'], ['Horaires', '📅'], ['Autres', '⚙'],
+               ['Encodages', '0101'], ['Historique', '📄'], ['Base de don…', '🗄'], ['Editions', '📰'], ['Traitements', '⚙⚙']];
+      html += '<div class="menu-tiles">' + m.map(function (t, i) {
+        return '<button class="tile" type="button" data-menu="' + i + '"><span class="ic">' + t[1] + '</span>' + t[0] + '</button>';
+      }).join('') + '</div>';
+      if (S.menu === 'equip') {
+        var items = ['Architecture', 'Recherche de circuits', 'Câblage', 'Groupes d\'éléments', 'Téléchargement',
+                     'Téléchargement base complète', 'Téléchargement dernières modifications', 'Arrêt téléchargement'];
+        html += '<div class="submenu">' + items.map(function (x) {
+          return '<button type="button" data-sub="' + x + '">' + x + '</button>';
+        }).join('') + '</div>';
+      }
+    }
+    var d = new Date();
+    var jour = d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    var heure = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    function card(t, cls) {
+      return '<button class="hcard ' + (cls || '') + '" type="button" data-tile="1"><span class="ic" aria-hidden="true">' + t[0] + '</span><span class="lb">' + t[1] + '</span></button>';
+    }
+    html += '<div class="home">' +
+      card(tiles[0], 'c1 r1') + card(tiles[1], 'c2 r1') + card(tiles[2], 'c3 r1') +
+      '<div class="hrefus"><b>0</b><span>Refus</span><small>0 demandes d’accès sur 24h</small></div>' +
+      card(tiles[3], 'c1 r2') + card(tiles[4], 'c2 r23') + card(tiles[5], 'c3 r2') +
+      '<div class="hdate"><div>' + jour + '</div><div>' + heure + '</div></div>' +
+      card(tiles[6], 'c1 r3') + card(tiles[7], 'c3 r3') +
+      '<div class="hlogo"><span class="fmark">F</span>FICHET</div></div>';
+    view.innerHTML = html;
+  }
+
+  function node(label, indent, key, icon) {
+    return '<div class="tnode ' + indent + (S.sel === key ? ' sel' : '') + '" data-node="' + key + '">' +
+      '<span class="exp">' + (key === 'fam' || key === 'poste' ? '−' : '+') + '</span>' +
+      '<span class="ico">' + (icon || '▦') + '</span>' + label + '</div>';
+  }
+  function renderArchi() {
+    var t = '<div class="tree">' + node('Poste', '', 'poste', '🖥') +
+      node('Carte SM-IT IP - Connexion SM-IT', 't-ind', 'smit', '▤') +
+      node('Carte IP des familles SM400', 't-ind', 'fam', '▤') +
+      node('SM400-1 - Local Technique', 't-ind2', 'sm1') +
+      node('SM400-2 - Local Technique', 't-ind2', 'sm2') +
+      node('SM400-3 - Local Technique', 't-ind2', 'sm3') +
+      (S.created ? node(S.name, 't-ind2', 'sm4') : '') + '</div>';
+    t += '<div class="fiche">' + (S.created && S.sel === 'sm4' ? fiche() : '') + '</div>';
+    if (S.ctx) {
+      t += '<div class="ctx" style="left:' + S.ctx.x + 'px;top:' + S.ctx.y + 'px"><button type="button" id="a2-ctx-add">Ajouter ▸</button>' +
+        '<div class="sub" style="top:0"><button type="button" data-add="SM400">SM400</button>' +
+        '<button type="button" data-add="SM200">SM200</button><button type="button" data-add="SM220">SM220</button></div></div>';
+    }
+    if (S.coffret) {
+      t += '<div class="coffret"><div class="cap"><b>Ajouter un coffret</b><span>✕</span></div><div class="body">' +
+        '<div class="f"><label for="c-nom">Nom du circuit :</label><input id="a2-c-nom" value="' + S.name.replace(/"/g, '&quot;') + '" autocomplete="off"></div>' +
+        '<div class="hintline" id="a2-c-hint"></div>' +
+        '<div class="f" style="margin-top:6px"><label for="c-desc">Description :</label><input id="a2-c-desc" value="' + S.desc.replace(/"/g, '&quot;') + '" autocomplete="off"></div>' +
+        '</div><div class="btn-row"><button class="ok-btn" type="button" id="a2-c-ok" title="Valider">✔</button>' +
+        '<button class="ko-btn" type="button" id="a2-c-ko" title="Annuler">✖</button></div></div>';
+    }
+    view.innerHTML = t;
+  }
+
+  function fiche() {
+    var h = '<h3>SM400</h3><div class="tabs">' +
+      '<button type="button" data-tab="conf" aria-selected="' + (S.tab === 'conf') + '">Configuration</button>' +
+      '<button type="button" data-tab="expl" class="' + (S.blink ? 'blink' : '') + '" aria-selected="' + (S.tab === 'expl') + '">Exploitation</button></div>';
+    if (S.tab === 'conf') {
+      h += '<div class="gen-row">' +
+        '<fieldset class="gen-box"><legend>Général</legend>' +
+        '<p class="gen-nom">Nom du circuit : ' + S.name + '</p>' +
+        '<div class="f"><label for="f-desc">Description :</label><input id="a2-f-desc" value="' + S.desc.replace(/"/g, '&quot;') + '" style="width:200px"></div></fieldset>' +
+        '<fieldset class="info-box"><legend>Informations</legend><div class="info-zone"></div></fieldset></div>' +
+        '<div class="tabs" style="margin-bottom:8px">' +
+        ['Général', 'MIBs/Alim.', 'Bus', 'Evènements', 'Eléments Virtuels'].map(function (x, i) {
+          return '<button type="button" data-sub2="' + x + '" aria-selected="' + (i === 0) + '">' + x + '</button>';
+        }).join('') + '</div>' +
+        '<fieldset><legend>Référence IP</legend><div class="grid2">' +
+        '<div><div class="f"><label for="f-ip">Adresse IP :</label><input id="a2-f-ip" value="' + (S.ip || '0 . 0 . 0 . 0') + '">' +
+        '<span class="badge-bad" id="a2-bad-ip" title="Adresse incorrecte !"' + (okIp(S.ip) ? ' hidden' : '') + '>!</span></div>' +
+        '<div class="f"><label for="f-mask">Masque de sous-réseau :</label><input id="a2-f-mask" value="' + (S.mask || '0 . 0 . 0 . 0') + '"></div>' +
+        '<div class="f"><label for="f-gw">Passerelle par défaut :</label><input id="a2-f-gw" value="' + S.gw + '"></div>' +
+        '<div class="f"><label for="f-sop">Adresse SOP :</label><input id="a2-f-sop" value="' + (S.sop || '0 . 0') + '" style="width:70px">' +
+        '<span class="badge-bad" id="a2-bad-sop" title="Adresse incorrecte !"' + (okSop(S.sop) ? ' hidden' : '') + '>!</span></div></div>' +
+        '<div><div class="f"><label for="f-port">Port d’émission :</label><input id="a2-f-port" class="ro" value="6000" style="width:70px"></div>' +
+        '<div class="f"><label for="f-ack">Temps d’acquittement (sec.) :</label><input id="a2-f-ack" class="ro" value="5" style="width:70px"></div>' +
+        '<div class="f"><label for="f-pres">Intervalle de signal de présence (sec.) :</label><input id="a2-f-pres" class="ro" value="10" style="width:70px"></div>' +
+        '<div class="f"><label for="f-chif">Chiffrement (SOP) :</label><input id="a2-f-chif" type="checkbox" style="width:auto"></div></div>' +
+        '</div></fieldset>' +
+        '<fieldset><legend>Détails</legend>' +
+        '<div class="f"><label>Code d’édition alarme/défaut :</label><select id="a2-f-cod1"><option>Aucun</option></select></div>' +
+        '<div class="f"><label>Code d’action alarme/défaut :</label><select id="a2-f-cod2"><option>Aucun</option></select></div></fieldset>' +
+        '<div class="gen-row">' +
+        '<fieldset class="pup-box"><legend>Pupitre</legend>' +
+        '<div class="f"><label>Langue 1 :</label><select id="a2-f-l1"><option>English</option><option>Français</option></select></div>' +
+        '<div class="f"><label>Langue 2 :</label><select id="a2-f-l2"><option>Aucune</option><option>Français</option></select></div></fieldset>' +
+        '<fieldset class="det-box"><legend>Détection matériel</legend>' +
+        '<button type="button" class="auto-btn" data-auto="1">Autodétection</button></fieldset></div>' +
+        '<fieldset><legend>Fuseau horaire</legend><div class="f"><label>Fuseau horaire :</label>' +
+        '<select id="a2-f-tz" style="width:330px"><option>(UTC+01:00) Bruxelles, Copenhague, Madrid, Paris</option></select></div></fieldset>' +
+        '<fieldset><legend>Autosurveillance vibration</legend><div class="f"><label>Redéfinition de profil :</label>' +
+        '<select id="a2-f-vib" style="width:330px"><option>Désactivé (Non redéfini)</option></select></div></fieldset>';
+    } else {
+      var etat = S.comOk ? (S.fw === '2.07.003' ? 'Défaut autoprotection' : 'Inconnu') : 'Défaut communication';
+      var statut = S.comOk ? (S.fw === '2.07.003' ? 'Correct' : 'À télécharger\nUsagers à télécharger\nInhibé par incompatibilité logicielle') : '';
+      h += '<div class="grid2" style="gap:14px"><div><div class="state-lab">Etat :</div><div class="state-box">' + etat + '</div></div>' +
+        '<div><div class="state-lab">Statut :</div><div class="state-box">' + statut + '</div></div></div>' +
+        '<fieldset style="margin-top:12px;max-width:220px"><legend>Inhibition &nbsp; Off</legend>' +
+        '<button type="button" class="tabs" style="padding:3px 14px;border:1px solid #9aa7b4;background:#e9eef3" data-inhib="1">On</button> ' +
+        '<button type="button" style="padding:3px 14px;border:1px solid #9aa7b4;background:#f6f6f6;color:#999" disabled>Off</button></fieldset>' +
+        '<fieldset style="max-width:320px"><legend>Chiffrement</legend>' +
+        '<button type="button" style="width:100%;padding:4px;background:#f6f6f6;color:#999;border:1px solid #c9d2da" disabled>Authentification</button></fieldset>';
+    }
+    return h;
+  }
+
+  function renderDl() {
+    var rows = [['SM400-1', 'V3.0.1', 'OK', 'V2.8.6', '16', '3'], ['SM400-2', 'V3.0.1', 'OK', 'V2.8.6', '16', '3'],
+                ['SM400-3', 'V3.0.1', 'OK', 'V2.8.6', '16', '3']];
+    var h = '<div class="dl"><div class="tabs2">' + ['SM400', 'SM100/SM100Plus', 'Pupitre', 'Wave IO', 'ProStyl'].map(function (x, i) {
+      return '<button type="button" data-dltab="' + x + '" aria-selected="' + (i === 0) + '">' + x + '</button>';
+    }).join('') + '</div><table class="dlt"><tr><th></th><th>Nom</th><th>Matériel</th><th>Etat</th><th>Logiciel</th><th>Nb Sm100</th><th>Nb Mib</th><th>Appli à télécharger</th><th>Configuration</th></tr>';
+    rows.forEach(function (r, i) {
+      h += '<tr><td>' + (i + 1) + '</td><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td>' + r[5] + '</td><td>Aucun</td><td></td></tr>';
+    });
+    var etat = S.busy ? 'Application' : (S.fw === '1.90' ? 'Non défini' : 'OK');
+    var logiciel = S.fw === '1.90' ? '' : S.fw;
+    var cls = S.busy ? 'busy' : (S.dlRow ? 'sel' : '');
+    h += '<tr class="' + cls + '" data-row="4"><td>4</td><td>' + S.name + '</td><td>' + (S.fw === '1.90' ? '' : 'V3.0.1') + '</td><td>' + etat + '</td><td>' + logiciel + '</td><td></td><td></td><td>';
+    if (S.dlRow && !S.busy) {
+      h += '<div class="pick"><button type="button" id="a2-dl-app" aria-haspopup="listbox" aria-expanded="' + (S.pick ? 'true' : 'false') + '">' +
+        '<span>' + S.dlApp + '</span><i aria-hidden="true">▾</i></button>' +
+        (S.pick ? '<div class="pick-list" role="listbox">' + ['Aucun'].concat(APPS).map(function (a) {
+          return '<button type="button" role="option" aria-selected="' + (S.dlApp === a) + '" data-app="' + a + '">' + a + '</button>';
+        }).join('') + '</div>' : '') + '</div>';
+    } else { h += S.busy ? S.dlApp : 'Aucun'; }
+    h += '</td><td><input type="checkbox" id="a2-dl-check"' + (S.dlCheck ? ' checked' : '') + (S.busy ? ' disabled' : '') + '></td></tr>';
+    h += '</table>';
+    if (S.busy) {
+      var left = Math.max(0, Math.round((DELAY - (Date.now() - S.started)) / 1000));
+      h += '<p style="font-size:13px;color:#5b6b7a;margin:10px 2px">Mise à jour en cours : environ <b id="a2-count">' + left + '</b> s restantes. Actualisez pour suivre.</p>';
+    }
+    h += '<p style="font-size:13px;color:#5b6b7a;margin:10px 2px">Firmware actuel du SM400-4 : <b>' + S.fw + '</b></p></div>';
+    view.innerHTML = h;
+  }
+
+  // ------------------------------------------------------------------ contrôles
+  function clean(v) { return (v || '').replace(/\s/g, ''); }
+  function okIp(v) { v = clean(v); return /^\d{1,3}(\.\d{1,3}){3}$/.test(v) && v !== '0.0.0.0' && v.split('.').every(function (n) { return +n <= 255; }); }
+  function okSop(v) { v = clean(v); return /^\d{1,3}\.\d{1,3}$/.test(v) && v.split('.').every(function (n) { return +n >= 1 && +n <= 127; }); }
+
+  // ------------------------------------------------------------------ clics
+  view.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('button, .tnode') : null;
+    if (!t) return;
+
+    if (t.id === 'a2-log-go') {
+      var u = (document.getElementById('a2-log-user').value || '').trim(), p = document.getElementById('a2-log-pw').value || '';
+      if (u.toLowerCase() !== 'adm' || p !== 'Fichet') {
+        popup('Connexion refusée', '<p>L’identifiant ou le mot de passe ne convient pas.</p><p>Ils sont écrits dans la feuille de mission : identifiant <b>adm</b>, mot de passe <b>Fichet</b> (avec un F majuscule).</p>');
+        return;
+      }
+      mark('login'); S.screen = 'home'; render();
+      tell('Vous êtes connecté. Ouvrez le menu, en haut à gauche.', 'ok'); return;
+    }
+    if (t.dataset.tile) { blocked('Cette tuile'); return; }
+    if (t.dataset.menu !== undefined) {
+      if (t.dataset.menu === '0') { S.menu = 'equip'; render(); }
+      else blocked('Ce menu');
+      return;
+    }
+    if (t.dataset.sub) {
+      var x = t.dataset.sub;
+      if (x === 'Architecture') { mark('archi'); S.menu = false; S.screen = 'archi'; render(); tell('Sélectionnez la famille qui regroupe les cartes SM400.', 'info'); }
+      else if (x === 'Téléchargement') {
+        if (!S.valid) { blocked('Le téléchargement'); return; }
+        S.menu = false; S.screen = 'dl'; document.getElementById('a2-c2').textContent = '007'; document.getElementById('a2-c3').textContent = '2';
+        render(); tell('Sélectionnez la ligne du nouveau SM400 pour choisir son application.', 'info');
+      } else blocked('« ' + x + ' »');
+      return;
+    }
+    if (t.classList && t.classList.contains('tnode')) {
+      var k = t.dataset.node;
+      if (k === 'fam' || k === 'sm4') { S.sel = k; S.ctx = null; render(); if (k === 'fam') tell('Faites un clic droit sur cette ligne, puis Ajouter → SM400.', 'info'); }
+      else blocked('Cette ligne de l’arborescence');
+      return;
+    }
+    if (t.id === 'a2-ctx-add') return;
+    if (t.dataset.add) {
+      if (t.dataset.add !== 'SM400') { S.ctx = null; render(); blocked('« ' + t.dataset.add + ' »'); return; }
+      S.ctx = null; S.coffret = true; S.name = ''; render();
+      tell('Donnez un nom au circuit, en respectant la règle de nommage.', 'info'); return;
+    }
+    if (t.id === 'a2-c-ko') { S.coffret = false; render(); return; }
+    if (t.id === 'a2-c-ok') {
+      var nom = (document.getElementById('a2-c-nom').value || '').trim();
+      S.desc = document.getElementById('a2-c-desc').value || '';
+      if (!nom) { popup('Nom obligatoire', '<p>Le <b>nom du circuit</b> ne peut pas être vide : c’est lui qui identifiera la carte dans toute l’installation.</p><p>Pour cette mission : <b>' + NAME + '</b></p>'); return; }
+      S.name = nom; S.created = true; S.coffret = false; S.sel = 'sm4'; S.tab = 'conf'; mark('add'); render();
+      if (nom.replace(/\s|–|-/g, '').toLowerCase() !== NAME.replace(/\s|–|-/g, '').toLowerCase()) {
+        popup('Attention au nommage', '<p>Vous avez saisi « ' + nom + ' ».</p><p>La règle de l’installation veut <b>' + NAME + '</b>, dans la suite de SM400-1, SM400-2 et SM400-3. Chez un client, un nom hors règle se paie au moment de l’exploitation.</p>');
+      }
+      tell('La carte est créée. Renseignez maintenant l’onglet Configuration.', 'ok'); return;
+    }
+    if (t.dataset.tab) {
+      S.tab = t.dataset.tab;
+      if (S.tab === 'expl') {
+        S.blink = false;
+        if (S.valid) {
+          mark('expl');
+          if (!S.comOk) popup('Défaut communication', '<p>SMI Server ne joint pas la carte.</p><p>Reprenez <b>toute votre configuration</b>, valeur par valeur, en la comparant à ce qui a été saisi dans la page Web du SM400 : adresse IP, masque et adresse SOP.</p>');
+          else if (S.fw === '1.90') popup('« Inhibé » n’est pas une panne', '<p>Le SM400 est bien vu par SMI Server : c’est déjà l’essentiel.</p><p>Il est inhibé parce que son firmware est en <b>1.90</b>, trop ancien pour cette version de SMI Server.</p><p>C’est exactement ce que la suite de la mission corrige : Menu → Équipements → Téléchargement.</p>');
+        }
+      }
+      render(); return;
+    }
+    if (t.dataset.sub2 && t.dataset.sub2 !== 'Général') { blocked('L’onglet « ' + t.dataset.sub2 + ' »'); return; }
+    if (t.dataset.inhib) { blocked('L’inhibition'); return; }
+    if (t.dataset.auto) { blocked('L’autodétection'); return; }
+    if (t.dataset.dltab && t.dataset.dltab !== 'SM400') { blocked('L’onglet « ' + t.dataset.dltab + ' »'); return; }
+    if (t.id === 'a2-dl-app') { S.pick = !S.pick; render(); return; }
+    if (t.dataset.app) { S.dlApp = t.dataset.app; S.pick = false; S.ready = false; render(); return; }
+    if (t.dataset.row) return;
+  });
+
+  // un clic ailleurs referme le menu contextuel
+  document.addEventListener('mousedown', function (e) {
+    if (!S || !S.ctx) return;
+    if (e.target.closest && e.target.closest('.ctx')) return;
+    S.ctx = null; render();
+  }, true);
+
+  // sélection de la ligne 4 du tableau de téléchargement
+  view.addEventListener('mousedown', function (e) {
+    var tr = e.target.closest ? e.target.closest('tr[data-row]') : null;
+    if (!tr || S.busy) return;
+    if ((e.target.closest && e.target.closest('.pick')) || e.target.id === 'a2-dl-check') return;
+    if (S.pick) { S.pick = false; render(); }
+    S.dlRow = true; render();
+    tell('Choisissez l’application à télécharger, puis cochez la case Configuration.', 'info');
+  });
+  view.addEventListener('change', function (e) {
+    if (e.target.id === 'a2-dl-check') { S.dlCheck = e.target.checked; S.ready = false; }
+  });
+
+  // clic droit dans l'arborescence
+  view.addEventListener('contextmenu', function (e) {
+    var n = e.target.closest ? e.target.closest('.tnode') : null;
+    if (S.screen !== 'archi') return;
+    e.preventDefault();
+    if (!n || n.dataset.node !== 'fam') {
+      popup('Pas au bon endroit', '<p>Le clic droit doit se faire sur la ligne <b>Carte IP des familles SM400</b> : c’est elle qui accueille les nouvelles cartes.</p>');
+      return;
+    }
+    S.sel = 'fam';
+    var r = view.getBoundingClientRect();
+    S.ctx = { x: Math.round(e.clientX - r.left), y: Math.round(e.clientY - r.top) };
+    render();
+  });
+
+  // saisies
+  view.addEventListener('input', function (e) {
+    var id = e.target.id;
+    if (id === 'a2-c-nom') {
+      var h = document.getElementById('a2-c-hint');
+      if (h) { h.textContent = 'Beaucoup de clients ont leur propre règle de nommage. Si c’est le cas, respectez-la à la lettre : ce nom servira ensuite dans l’exploitation, les historiques et les plans.'; h.className = 'hintline show'; }
+    }
+    if (id === 'a2-f-ip' || id === 'a2-f-sop') {                       // la pastille rouge disparaît dès que la valeur est correcte
+      var b = document.getElementById(id === 'a2-f-ip' ? 'a2-bad-ip' : 'a2-bad-sop');
+      if (b) b.hidden = (id === 'a2-f-ip' ? okIp(e.target.value) : okSop(e.target.value));
+    }
+    if (id === 'a2-f-port' || id === 'a2-f-ack' || id === 'a2-f-pres') {
+      popup('À ne pas modifier', '<p>Le port d’émission, le temps d’acquittement et l’intervalle de signal de présence sont réglés par défaut.</p><p>Les modifier peut empêcher la carte de dialoguer avec le serveur. Laissez ces valeurs telles quelles.</p>');
+      e.target.value = id === 'a2-f-port' ? '6000' : (id === 'a2-f-ack' ? '5' : '10');
+    }
+  });
+
+  // ------------------------------------------------------------------ valider / annuler
+  document.getElementById('a2-refresh').addEventListener('click', function () { if (S.screen === 'dl') refresh(); });
+  document.getElementById('a2-autorefresh').addEventListener('change', function () {
+    stopAuto();
+    if (this.checked) { refresh(); autoTimer = setInterval(function () { if (S.screen === 'dl') refresh(); }, 2000); }
+  });
+  document.getElementById('a2-dl-start').addEventListener('click', function () {
+    if (S.realBusy) { popup('Déjà en cours', '<p>Un téléchargement est déjà en cours sur cette carte. Attendez qu’il se termine.</p>'); return; }
+    if (!S.ready) {
+      popup('Rien à lancer', '<p>Choisissez l’application, cochez la case <b>Configuration</b>, puis validez avec la <b>coche verte</b>.</p>' +
+        '<p>Le bonhomme ne fait que lancer ce qui a été validé.</p>');
+      return;
+    }
+    runUpdate();
+  });
+  document.getElementById('a2-dl-stop').addEventListener('click', function () {
+    if (!S.realBusy) { popup('Rien à arrêter', '<p>Aucun téléchargement n’est en cours.</p>'); return; }
+    clearTimeout(S.timer); S.timer = null; S.realBusy = false;
+    refresh();
+    popup('Téléchargement arrêté', '<p>Vous avez interrompu le téléchargement : le firmware de la carte n’a pas changé.</p>' +
+      '<p>Reprenez depuis le début : choix de l’application, case Configuration, coche verte, puis lancement.</p>');
+  });
+  document.getElementById('a2-annuler').addEventListener('click', function () {
+    if (S.screen === 'dl') { S.dlRow = null; S.dlApp = 'Aucun'; S.dlCheck = false; render(); return; }
+    tell('Annulé.', 'info');
+  });
+  document.getElementById('a2-valider').addEventListener('click', function () {
+    if (S.screen === 'archi') {
+      if (!S.created || S.sel !== 'sm4') { popup('Rien à valider', '<p>Créez d’abord la carte, puis renseignez son onglet Configuration.</p>'); return; }
+      if (S.tab !== 'conf') { S.tab = 'conf'; render(); }
+      var ip = clean(document.getElementById('a2-f-ip').value), mk = clean(document.getElementById('a2-f-mask').value),
+          sp = clean(document.getElementById('a2-f-sop').value), gw = clean(document.getElementById('a2-f-gw').value);
+      var bad = [];
+      if (!okIp(ip)) bad.push('Adresse IP : adresse incorrecte. Reprenez celle de la page Web du SM400.');
+      if (!okIp(mk)) bad.push('Masque de sous-réseau : valeur incorrecte.');
+      if (!okSop(sp)) bad.push('Adresse SOP : deux nombres séparés d’un point, de 1.1 à 127.127, sans jamais de 0.');
+      if (bad.length) {
+        tellOnly('Corrigez les champs signalés, puis validez de nouveau.', 'warn');
+        popup('À corriger avant de valider', '<ul><li>' + bad.join('</li><li>') + '</li></ul>');
+        return;
+      }
+      S.ip = ip; S.mask = mk; S.sop = sp; S.gw = gw || '0.0.0.0'; S.desc = document.getElementById('a2-f-desc').value || S.desc;
+      S.valid = true;
+      S.comOk = (ip === IP && mk === MASK && sp === SOP);
+      mark('conf'); S.blink = true; render();
+      tell('Configuration enregistrée. L’onglet Exploitation clignote : c’est là qu’on lit l’état de la carte.', 'ok');
+      return;
+    }
+    if (S.screen === 'dl') {
+      if (!S.dlRow) { popup('Aucune ligne choisie', '<p>Sélectionnez d’abord la ligne du nouveau SM400, en cliquant dessus.</p>'); return; }
+      if (S.dlApp === 'Aucun') { popup('Aucune application choisie', '<p>Dans la colonne « Appli à télécharger », choisissez la version à envoyer à la carte.</p><p>Prochaine étape pour cette carte : <b>' + PATH[S.step] + '</b></p>'); return; }
+      if (!S.dlCheck) { popup('Case Configuration', '<p>Cochez la case de la colonne <b>Configuration</b> : c’est elle qui envoie la configuration de la carte en même temps que l’application.</p>'); return; }
+      if (S.dlApp !== PATH[S.step]) {
+        popup('Mauvaise version', '<p>Le passage de version ne se fait pas d’un bloc : il faut suivre le chemin <b>1.90 → 2.03.005 → 2.07.003</b>.</p>' +
+          '<p>À cette étape, choisissez <b>' + PATH[S.step] + '</b>. Une autre version refusera de s’installer sur une carte trop ancienne.</p>');
+        return;
+      }
+      S.ready = true;
+      tellOnly('Configuration validée. Cliquez maintenant sur « Lancement des téléchargements », le premier bonhomme en bas à droite.', 'ok');
+      popup('Prêt à télécharger', '<p>La configuration est validée, mais rien n’est encore parti vers la carte.</p>' +
+        '<p>Cliquez sur <b>Lancement des téléchargements</b>, le premier des deux bonshommes, en bas à droite.</p>' +
+        '<p>Ensuite, pour suivre l’avancement, utilisez <b>Actualiser</b> ou cochez <b>Actualisation auto</b> : l’écran ne se rafraîchit pas tout seul.</p>');
+    }
+  });
+
+  function runUpdate() {
+    // la carte travaille de son côté : l'écran ne montrera rien tant qu'on ne l'actualise pas
+    S.realBusy = true; S.ready = false; S.started = Date.now(); S.app = S.dlApp;
+    tellOnly('Téléchargement lancé. Cliquez sur « Actualiser », ou cochez « Actualisation auto », pour suivre l’avancement.', 'info');
+    S.timer = setTimeout(function () {
+      S.timer = null; S.realBusy = false; S.realFw = VER[S.app]; S.step++;
+      mark(S.step === 1 ? 'maj1' : 'maj2');
+      S.hint = setTimeout(function () {
+        if (S.fw !== S.realFw) tellOnly('La carte a fini de travailler. Actualisez l’écran pour voir le résultat.', 'warn');
+      }, 6000);
+    }, DELAY);
+  }
+  function refresh() {
+    // « Actualiser » ne fait que recopier l'état réel de la carte vers l'écran
+    var was = S.fw;
+    S.busy = S.realBusy; S.fw = S.realFw;
+    render();
+    if (S.fw !== was && S.announced < S.step) {
+      // une mise à jour vient de se terminer : on repart d'une ligne vierge pour la suivante.
+      // Attention : ne JAMAIS faire ce ménage à chaque actualisation, sinon le choix de l'apprenant s'efface tout seul.
+      S.dlApp = 'Aucun'; S.dlCheck = false; S.ready = false;
+      S.announced = S.step;
+      render();
+      if (S.hint) { clearTimeout(S.hint); S.hint = null; }
+      if (S.step < PATH.length) {
+        win('Première version installée', '<p>La colonne <b>Logiciel</b> affiche maintenant <b>' + S.fw + '</b> : la mise à jour est terminée.</p>' +
+          '<p>Recommencez avec <b>' + PATH[S.step] + '</b> pour atteindre la version attendue.</p>');
+      } else {
+        win('Firmware à jour', '<p>Le SM400 est en <b>' + S.fw + '</b>.</p><p>Retournez dans <b>Architecture</b>, sur votre carte, onglet <b>Exploitation</b>, pour contrôler le résultat.</p>');
+        tell('Retournez dans Architecture → votre carte → onglet Exploitation.', 'ok');
+      }
+    }
+  }
+  var autoTimer = null;
+  function stopAuto() { if (autoTimer) { clearInterval(autoTimer); autoTimer = null; } }
+
+  // ------------------------------------------------------------------ fin de mission
+  var oldRender = render;
+  render = function () {
+    oldRender();
+    if (S.screen === 'archi' && S.tab === 'expl' && S.fw === '2.07.003' && S.comOk && !S.done.fin) {
+      mark('fin');
+      setTimeout(function () {
+        win('Mission SM-02 terminée', '<p>Le SM400 est déclaré, il communique avec SMI Server et son firmware est en <b>2.07.003</b>.</p>' +
+          '<p>Le statut est passé à <b>Correct</b> : la carte n’est plus inhibée.</p>' +
+          '<p>Il reste un <b>défaut d’autoprotection</b> : c’est normal ici, le <b>capot du SM400 n’est pas posé</b>. Le coffret est encore ouvert. Refermez-le et le défaut disparaîtra.</p>');
+      }, 300);
+    }
+  };
+
+  document.getElementById('a2-burger').addEventListener('click', function () {
+    if (S.screen === 'login') return;
+    if (S.screen !== 'home') { S.screen = 'home'; }
+    S.menu = S.menu ? false : true; render();
+  });
+  document.getElementById('a2-alert-ok').addEventListener('click', function () { document.getElementById('a2-alert').close(); });
+  document.getElementById('a2-win-ok').addEventListener('click', function () { document.getElementById('a2-win').close(); });
+  var mission = document.getElementById('a2-mission');
+  document.getElementById('a2-open-mission').addEventListener('click', function () { if (!mission.open) mission.showModal(); });
+  document.getElementById('a2-m-close').addEventListener('click', function () { mission.close(); });
+  document.getElementById('a2-m-print').addEventListener('click', function () { window.print(); });
+  document.getElementById('a2-reset').addEventListener('click', start);
+  start();
+})();
+
+</script>
+<script>
+
+(function () {
+  'use strict';
+  var home = document.getElementById('home'), p1 = document.getElementById('part1'), p2 = document.getElementById('part2');
+  var mode = 'home';
+  function show(which) {
+    home.hidden = which !== 'home';
+    p1.hidden = which !== 'p1';
+    p2.hidden = which !== 'p2';
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('.h-tile').forEach(function (b) {
+    b.addEventListener('click', function () {
+      mode = b.dataset.mode;
+      if (mode === 'smi') { document.getElementById('a2-reset').click(); show('p2'); }
+      else { document.getElementById('a1-reset').click(); show('p1'); }
+    });
+  });
+  document.querySelectorAll('.back').forEach(function (b) {
+    b.addEventListener('click', function () { mode = 'home'; show('home'); });
+  });
+  // fin de la partie 1 : en mode « les deux à la suite », on enchaîne avec les valeurs saisies
+  window.__p1done = function (v) {
+    if (mode !== 'both') return;
+    document.getElementById('pass-ip').textContent = v.ip;
+    document.getElementById('pass-mask').textContent = v.mask;
+    document.getElementById('pass-sop').textContent = v.sop;
+    if (window.__p2set) window.__p2set(v);
+    setTimeout(function () {
+      var w = document.getElementById('a1-win'); if (w && w.open) w.close();
+      document.getElementById('pass').showModal();
+    }, 900);
+  };
+  document.getElementById('pass-go').addEventListener('click', function () {
+    document.getElementById('pass').close();
+    document.getElementById('a2-reset').click();
+    show('p2');
+  });
+  // aide : une seule fenêtre pour tout l'atelier
+  var aide = document.getElementById('aide');
+  document.querySelectorAll('[data-aide]').forEach(function (b) {
+    b.addEventListener('click', function () { if (!aide.open) aide.showModal(); });
+  });
+  document.getElementById('aide-close').addEventListener('click', function () { aide.close(); });
+  document.getElementById('aide-print').addEventListener('click', function () { window.print(); });
+  var secs = aide.querySelectorAll('details.aide-sec'), all = document.getElementById('aide-all');
+  function label() { all.textContent = [].every.call(secs, function (d) { return d.open; }) ? 'Tout replier' : 'Tout déplier'; }
+  all.addEventListener('click', function () {
+    var open = ![].every.call(secs, function (d) { return d.open; });
+    [].forEach.call(secs, function (d) { d.open = open; }); label();
+  });
+  [].forEach.call(secs, function (d) { d.addEventListener('toggle', label); });
+  window.addEventListener('beforeprint', function () { if (aide.open) [].forEach.call(secs, function (d) { d.open = true; }); });
+  label();
+
+  show('home');
+})();
+
+</script>
+</body></html>

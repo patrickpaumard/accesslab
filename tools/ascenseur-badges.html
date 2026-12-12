@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ascenseur : étages autorisés par badge</title>
+<style>
+
+:root{
+  color-scheme:dark;
+  --bg:#0b1524;--text:#eff5ff;--text2:#a9c0df;--card:#1a304b;
+  --border:#355371;--accent-border:#7eabf4;--ok:#72e0ad;--ko:#ff8798;--stage:#132339;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:28px 24px 44px;background:radial-gradient(ellipse at 0 0,#1b3551,transparent 47%),radial-gradient(ellipse at 100% 10%,#10333b,transparent 38%),var(--bg);color:var(--text);font-family:Arial,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:1380px;margin:auto}
+.eyebrow{font-size:11px;letter-spacing:.16em;color:#70dfce;font-weight:800;margin:0 0 9px}
+h1{font-size:clamp(26px,2.5vw,38px);letter-spacing:-.035em;margin:0 0 8px}
+.lead{margin:0 0 22px;font-size:15px;line-height:1.5;color:var(--text2)}
+.shell{border:1px solid #2c4968;background:#14243a;border-radius:20px;padding:18px;box-shadow:0 20px 60px #00000020}
+.workspace{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(315px,.8fr);gap:18px;align-items:start}
+.scene-panel{min-width:0;border:1px solid var(--border);background:#102139;border-radius:14px;overflow:hidden}
+.scene-head{display:flex;justify-content:space-between;align-items:baseline;padding:16px 18px 12px;gap:12px}
+.scene-head h2,.side h2{font-size:17px;margin:0}
+.scene-head span{font-size:12px;color:var(--text2)}
+#stage{position:relative;width:100%;height:min(72vh,750px);min-height:500px;overflow:hidden;background:var(--stage);touch-action:none}
+#stage canvas{display:block;width:100%;height:100%;cursor:grab}
+#stage canvas.grabbing{cursor:grabbing}
+#journey-indicator{position:absolute;top:18px;left:18px;z-index:2;background:rgba(9,23,40,.88);border:1px solid #54779b;border-radius:10px;padding:9px 14px;color:#d4e8ff;font-weight:700;font-size:13px;pointer-events:none;box-shadow:0 6px 20px #0005;max-width:calc(100% - 36px)}
+#journey-indicator[hidden]{display:none}
+.scene-foot{font-size:12px;color:#a6bfdc;padding:11px 16px;border-top:1px solid #2c4968;line-height:1.45}
+.side{display:grid;gap:12px;min-width:0}
+.card{background:#1a2e48;border:1px solid #335270;border-radius:13px;padding:17px}
+.card h3{font-size:15px;margin:0 0 13px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.controls label{width:100%;font-size:13px;color:var(--text2)}
+select,button{font:inherit;font-size:14px;padding:10px 14px;border-radius:9px;border:1px solid #456587;background:#12253e;color:var(--text);cursor:pointer}
+select{min-width:145px;flex:1}
+button{background:#345f99;border-color:#5989c7;font-weight:700}
+button:hover{background:#4273b3}
+select:focus-visible,button:focus-visible,.badge-card:focus-visible{outline:2px solid #88baff;outline-offset:3px}
+.hint{font-size:13px;color:var(--text2);line-height:1.65;margin:0}
+.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.steps li{display:flex;gap:11px;align-items:flex-start;color:#c5d8ef;font-size:13px;line-height:1.5}
+.steps strong{flex:0 0 25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#25546c;color:#8cf0e3;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.stat{background:#213a59;border:1px solid #355574;border-radius:11px;padding:13px;min-height:96px}
+.stat .k{font-size:12px;color:var(--text2);margin-bottom:10px}
+.stat .v{font-size:18px;line-height:1.3;font-weight:700;overflow-wrap:anywhere}
+.note{margin:0;font-size:12px;line-height:1.5;color:#a1b7d2}
+/* Badges physiques présentés en permanence, indépendants de la sélection */
+.badge-tray{position:absolute;bottom:16px;left:16px;right:16px;z-index:5;display:flex;gap:10px;align-items:flex-end;pointer-events:none;flex-wrap:wrap}
+.badge-card{width:104px;height:68px;border-radius:9px;color:white;font-size:12px;font-weight:800;display:flex;flex-direction:column;justify-content:flex-end;padding:8px 9px;cursor:grab;touch-action:none;user-select:none;box-shadow:0 8px 18px rgba(0,0,0,.4);pointer-events:auto;position:relative;border:1px solid rgba(255,255,255,.35);transition:box-shadow .14s ease}
+.badge-card::before{content:"";position:absolute;left:9px;top:9px;width:15px;height:11px;border-radius:2px;background:#f4cc79;box-shadow:0 1px 4px #0005}
+.badge-card[data-profile="visiteur"]{background:linear-gradient(135deg,#378add,#16578e)}
+.badge-card[data-profile="employe"]{background:linear-gradient(135deg,#248f96,#165961)}
+.badge-card[data-profile="direction"]{background:linear-gradient(135deg,#8871bd,#514080)}
+.badge-card.dragging{cursor:grabbing;z-index:20;box-shadow:0 14px 30px rgba(0,0,0,.6);transition:none}
+.badge-card:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.badge-card .who{font-size:11px;font-weight:800}
+.badge-card .kind{font-size:9px;font-weight:500;opacity:.84;margin-top:2px}
+.badge-tray-label{align-self:center;color:#b7cfe8;font-size:11px;font-weight:700;padding:7px 9px;background:rgba(13,29,46,.83);border:1px solid #3b5d7c;border-radius:8px}
+.timer-panel{border:1px solid #3f6487;background:#10243d;border-radius:11px;padding:12px 14px;margin-top:13px}
+.timer-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.timer-title{font-size:12px;color:#aec6e4;font-weight:700}
+.timer-number{font-size:27px;line-height:1.1;font-weight:800;color:#8ce9b7;font-variant-numeric:tabular-nums}
+.timer-number.expiring{color:#ffc477}
+.timer-number.expired{color:#ff98a4}
+.timer-track{height:8px;border-radius:12px;background:#0b192c;margin-top:10px;overflow:hidden;border:1px solid #35516f}
+.timer-fill{height:100%;width:0%;background:linear-gradient(90deg,#279d82,#8ce9b7);transition:width .08s linear}
+.timer-fill.expiring{background:linear-gradient(90deg,#c77b32,#ffc477)}
+.timer-caption{margin:8px 0 0;font-size:12px;line-height:1.4;color:#b6cee9}
+#loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--text2);text-align:center;padding:20px}
+.footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:15px;font-size:11px;color:#839dbd}
+@media(max-width:930px){.workspace{grid-template-columns:1fr}.side{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:1fr 1fr}.card{min-width:0}#stage{height:67vh;min-height:430px}}
+@media(max-width:610px){body{padding:16px 10px}.shell{padding:10px;border-radius:12px}.side{grid-template-columns:1fr}.scene-head{padding:12px}#stage{height:65vh;min-height:385px}.stats{grid-template-columns:1fr 1fr}.stat{padding:11px;min-height:90px}.stat .v{font-size:15px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">LABORATOIRE INTERACTIF · CONTRÔLE D’ACCÈS</p>
+    <h1>Ascenseur · Contrôle des étages par badge</h1>
+    <p class="lead">Explore la cabine en 3D, présente un badge et observe les autorisations d’étages selon le profil choisi.</p>
+  </header>
+  <div class="shell">
+    <div class="workspace">
+      <section class="scene-panel" aria-label="Scène 3D interactive">
+        <div class="scene-head"><h2>Cabine d’ascenseur</h2><span>Rotation à la souris · zoom à la molette</span></div>
+        <div id="stage">
+          <div id="loading">Chargement de la vue 3D…</div>
+          <div id="journey-indicator" role="status" aria-live="polite" hidden></div>
+          <div class="badge-tray" aria-label="Trois badges à glisser sur le lecteur">
+            <div class="badge-card" data-profile="visiteur" tabindex="0" role="button" aria-label="Présenter le badge Visiteur"><span class="who">VISITEUR</span><span class="kind">Badge d'accès</span></div>
+            <div class="badge-card" data-profile="employe" tabindex="0" role="button" aria-label="Présenter le badge Employé"><span class="who">EMPLOYÉ</span><span class="kind">Badge d'accès</span></div>
+            <div class="badge-card" data-profile="direction" tabindex="0" role="button" aria-label="Présenter le badge Direction"><span class="who">DIRECTION</span><span class="kind">Badge d'accès</span></div>
+            <div class="badge-tray-label">Glisse un badge sur le lecteur</div>
+          </div>
+        </div>
+        <div class="scene-foot">Boutons de la platine : −1, 0, 1, 2, 3, 4 · Le RDC (0) est toujours accessible sans badge et prioritaire.</div>
+      </section>
+      <aside class="side" aria-label="Commandes et informations pédagogiques">
+        <section class="card"><h3>Badges et délai d'autorisation</h3>
+          <p class="hint">Les trois badges sont disponibles côte à côte, en bas de la vue 3D. Glisse celui de ton choix sur le lecteur : ses droits seront activés pendant 10 secondes.</p>
+          <div class="timer-panel" role="timer" aria-label="Temps restant pour sélectionner un étage">
+            <div class="timer-top"><span class="timer-title">Délai pour sélectionner l'étage</span><span id="timer-number" class="timer-number">—</span></div>
+            <div class="timer-track"><div id="timer-fill" class="timer-fill"></div></div>
+            <p id="timer-caption" class="timer-caption" aria-live="polite">En attente d'une lecture de badge.</p>
+          </div>
+        </section>
+        <section class="card"><h3>État de l’installation</h3>
+          <div class="stats" aria-live="polite">
+            <div class="stat"><div class="k">Badge lu</div><div class="v" id="s-badge">Aucun</div></div>
+            <div class="stat"><div class="k">Étages autorisés</div><div class="v" id="s-rights">0 seulement</div></div>
+            <div class="stat"><div class="k">Étage actuel</div><div class="v" id="s-floor">0</div></div>
+            <div class="stat"><div class="k">Dernière demande</div><div class="v" id="s-last">Aucune</div></div>
+          </div>
+        </section>
+        <section class="card"><h3>Manipulation pédagogique</h3><ol class="steps">
+          <li><strong>1</strong><span>Choisis un des trois badges visibles sous la cabine 3D.</span></li>
+          <li><strong>2</strong><span>Glisse le badge sur le lecteur de la platine : le chronomètre démarre à 10 secondes.</span></li>
+          <li><strong>3</strong><span>Avant la fin du décompte, clique sur un étage autorisé. Observe la fermeture des portes puis le départ.</span></li>
+        </ol></section>
+        <section class="card"><h3>À retenir</h3><p class="hint">Après la lecture du badge, les droits sont actifs pendant <strong>10 secondes</strong>. Le RDC (0) est toujours libre, sans badge, et sa demande est prioritaire même pendant un trajet. Les autres étages sont contrôlés selon le profil. Les portes se ferment seulement après une sélection autorisée.</p></section>
+      </aside>
+    </div>
+    <div class="footer"><span>© 2026 Patrick Paumard · Support pédagogique</span><span>Maquette 3D illustrative · lecteur non contractuel · nécessite Three.js via Internet</span></div>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const $ = id => document.getElementById(id);
+if (typeof THREE === 'undefined') {
+  $('loading').textContent = 'La vue 3D n\'a pas pu se charger : ce module a besoin d\'un accès à Internet pour récupérer la bibliothèque three.js.';
+  return;
+}
+$('loading').remove();
+
+/* ---------- Données ---------- */
+const FLOORS = [-1, 0, 1, 2, 3, 4];
+const NAMES = {'-1': 'Parking', '0': 'Accueil', '1': 'Bureaux', '2': 'Bureaux', '3': 'Informatique', '4': 'Direction'};
+const PROFILES = {
+  visiteur:  {label: 'Visiteur',  floors: [0, 1]},
+  employe:   {label: 'Employé',   floors: [-1, 0, 1, 2, 3]},
+  direction: {label: 'Direction', floors: [-1, 0, 1, 2, 3, 4]}
+};
+const FREE = [0]; // RDC libre en permanence, quel que soit le profil
+const RIGHTS_MS = 10000;
+
+let rights = null, rightsTimer = null, rightsTicker = null, rightsExpiresAt = 0, current = 0, moving = false, msgTimer = null, message = '';
+let travelTimer = null, activeRequest = null;
+let journeyPhase = 'idle', journeyId = 0, sequenceTimer = null;
+let doorProgress = 0, cabinOffset = 0;
+let doorMotion = null, cabinMotion = null;
+const notice = $('journey-indicator');
+function journeyNotice(label){notice.textContent=label;notice.hidden=!label;}
+function tweenPart(name, from, to, ms, done){
+  const started=performance.now();
+  const id=journeyId;
+  const state={from,to,ms,started,done,id};
+  if(name==='door') doorMotion=state; else cabinMotion=state;
+}
+function updateMotion(now){
+  for(const name of ['door','cabin']){
+    const m=name==='door'?doorMotion:cabinMotion;
+    if(!m || m.id!==journeyId) continue;
+    const k=Math.min(1,(now-m.started)/m.ms);
+    const eased=k*k*(3-2*k);
+    const v=m.from+(m.to-m.from)*eased;
+    if(name==='door') doorProgress=v; else cabinOffset=v;
+    if(k===1){
+      if(name==='door')doorMotion=null;else cabinMotion=null;
+      if(m.done)m.done();
+    }
+  }
+  leftDoor.position.x=-1.06+0.71*doorProgress;
+  rightDoor.position.x=1.06-0.71*doorProgress;
+  cabinGroup.position.y=cabinOffset;
+}
+
+
+/* ---------- Scène ---------- */
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({antialias: true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.shadowMap.enabled = true;
+stage.insertBefore(renderer.domElement, stage.firstChild);
+
+const scene = new THREE.Scene();
+const dark = true; // Cohérence visuelle avec la DA Dark SMI
+scene.background = new THREE.Color(dark ? 0x151514 : 0xE9E7E1);
+
+const camera = new THREE.PerspectiveCamera(45, 16 / 10, 0.05, 50);
+const target = new THREE.Vector3(0.55, 1.2, 0.2);
+let orbit = {theta: -0.62, phi: 1.45, r: 3.0};
+function placeCamera(){
+  const {theta, phi, r} = orbit;
+  camera.position.set(
+    target.x + r * Math.sin(phi) * Math.sin(theta),
+    target.y + r * Math.cos(phi),
+    target.z + r * Math.sin(phi) * Math.cos(theta)
+  );
+  camera.lookAt(target);
+}
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 0.55));
+const ceilingLight = new THREE.PointLight(0xfff4e0, 1.1, 8);
+ceilingLight.position.set(0, 2.3, 0);
+ceilingLight.castShadow = true;
+scene.add(ceilingLight);
+const key = new THREE.DirectionalLight(0xffffff, 0.45);
+key.position.set(-2, 3, 4);
+scene.add(key);
+
+const steel = new THREE.MeshStandardMaterial({color: 0xc4c6c8, metalness: 0.75, roughness: 0.32});
+const steelDark = new THREE.MeshStandardMaterial({color: 0x5f6163, metalness: 0.7, roughness: 0.35});
+const floorMat = new THREE.MeshStandardMaterial({color: 0x3d3b39, metalness: 0.1, roughness: 0.7});
+
+function box(w, h, d, mat, x, y, z){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z); m.receiveShadow = true; m.castShadow = true;
+  scene.add(m); return m;
+}
+
+// Cabine : sol, plafond, murs, montants de porte
+box(2.1, 0.06, 2.1, floorMat, 0, -0.03, 0);
+box(2.1, 0.06, 2.1, steelDark, 0, 2.43, 0);
+box(2.1, 2.4, 0.05, steel, 0, 1.2, -1.03);
+box(0.05, 2.4, 2.1, steel, -1.03, 1.2, 0);
+box(0.05, 2.4, 2.1, steel, 1.03, 1.2, 0);
+box(0.35, 2.4, 0.05, steelDark, -0.88, 1.2, 1.03);
+box(0.35, 2.4, 0.05, steelDark, 0.88, 1.2, 1.03);
+box(2.1, 0.25, 0.05, steelDark, 0, 2.28, 1.03);
+
+// Panneaux verticaux décoratifs sur le mur du fond
+[-0.66, 0, 0.66].forEach(x => box(0.6, 2.1, 0.01, new THREE.MeshStandardMaterial({color: 0xd2d4d6, metalness: 0.6, roughness: 0.25}), x, 1.2, -1.0));
+
+// Plafonnier lumineux
+const lamp = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.02, 1.2), new THREE.MeshStandardMaterial({color: 0xffffff, emissive: 0xfff4e0, emissiveIntensity: 0.9}));
+lamp.position.set(0, 2.39, 0); scene.add(lamp);
+
+// Main courante
+const railMat = new THREE.MeshStandardMaterial({color: 0xe8e8e8, metalness: 0.9, roughness: 0.15});
+const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.7, 16), railMat);
+rail.rotation.z = Math.PI / 2; rail.position.set(0, 0.95, -0.92); scene.add(rail);
+[-0.8, 0.8].forEach(x => { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.1, 10), railMat); s.rotation.x = Math.PI / 2; s.position.set(x, 0.95, -0.96); scene.add(s); });
+
+/* ---------- Platine ---------- */
+const PX = 1.0;  // face intérieure du mur droit
+box(0.03, 1.0, 0.4, steelDark, PX - 0.005, 1.15, 0.45);
+
+function labelTexture(text, size = 128, color = '#1E1E1D', bg = null, font = 'bold 70px Segoe UI, Arial'){
+  const c = document.createElement('canvas'); c.width = size; c.height = size;
+  const g = c.getContext('2d');
+  if (bg) { g.fillStyle = bg; g.fillRect(0, 0, size, size); }
+  g.fillStyle = color; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(text, size / 2, size / 2 + 4);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+}
+
+// Afficheur
+const dispCanvas = document.createElement('canvas'); dispCanvas.width = 256; dispCanvas.height = 128;
+const dispTex = new THREE.CanvasTexture(dispCanvas); dispTex.encoding = THREE.sRGBEncoding;
+const disp = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.15), new THREE.MeshBasicMaterial({map: dispTex}));
+disp.rotation.y = -Math.PI / 2; disp.position.set(PX - 0.022, 1.52, 0.45); scene.add(disp);
+
+// Lecteur de badge
+const readerMat = new THREE.MeshStandardMaterial({color: 0x2C2C2A, metalness: 0.3, roughness: 0.5});
+const reader = box(0.03, 0.14, 0.22, readerMat, PX - 0.03, 1.33, 0.45);
+const readerLogo = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.1), new THREE.MeshBasicMaterial({map: labelTexture('))) Badge', 256, '#B4B2A9', null, '34px Segoe UI, Arial'), transparent: true}));
+readerLogo.rotation.y = -Math.PI / 2; readerLogo.position.set(PX - 0.047, 1.32, 0.45); scene.add(readerLogo);
+const ledMat = new THREE.MeshStandardMaterial({color: 0x555555, emissive: 0x000000});
+const led = new THREE.Mesh(new THREE.SphereGeometry(0.012, 12, 12), ledMat);
+led.position.set(PX - 0.047, 1.385, 0.45); scene.add(led);
+const readerHit = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.3, 0.4), new THREE.MeshBasicMaterial({visible: false}));
+readerHit.position.set(PX - 0.1, 1.33, 0.45); scene.add(readerHit);
+
+// Boutons d'étage
+const buttons = [];
+const layout = [[3, 4], [1, 2], [-1, 0]];
+layout.forEach((row, ri) => row.forEach((floor, ci) => {
+  const y = 1.12 - ri * 0.17, z = 0.37 + ci * 0.16;
+  const mat = new THREE.MeshStandardMaterial({color: 0xd8d8d8, metalness: 0.85, roughness: 0.2, emissive: 0x000000});
+  const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.025, 32), mat);
+  btn.rotation.z = Math.PI / 2; btn.position.set(PX - 0.03, y, z);
+  btn.userData.floor = floor; scene.add(btn);
+  const lbl = new THREE.Mesh(new THREE.PlaneGeometry(0.085, 0.085), new THREE.MeshBasicMaterial({map: labelTexture(String(floor)), transparent: true}));
+  lbl.rotation.y = -Math.PI / 2; lbl.position.set(PX - 0.0435, y, z); lbl.userData.floor = floor; scene.add(lbl);
+  buttons.push({floor, btn, lbl, mat});
+}));
+
+/* ---------- Portes coulissantes et déplacement visuel de la cabine ---------- */
+// Regroupe seulement les maillages, sans toucher à la lumière ni à la caméra.
+// Les boutons et le lecteur gardent leurs objets 3D d'origine.
+const cabinGroup = new THREE.Group();
+scene.add(cabinGroup);
+[...scene.children].filter(obj => obj !== cabinGroup && obj.isMesh).forEach(obj => cabinGroup.add(obj));
+const leafMat = new THREE.MeshStandardMaterial({color:0xa3b0ba,metalness:.72,roughness:.3,side:THREE.DoubleSide});
+const leftDoor = new THREE.Mesh(new THREE.BoxGeometry(.69,2.12,.035),leafMat);
+const rightDoor = new THREE.Mesh(new THREE.BoxGeometry(.69,2.12,.035),leafMat);
+for(const leaf of [leftDoor,rightDoor]){leaf.position.set(0,1.075,1.065);leaf.castShadow=true;cabinGroup.add(leaf);}
+// Relief et poignée optique, chaque vantail se déplace avec son montant.
+const doorInsetMat = new THREE.MeshStandardMaterial({color:0x647887,metalness:.8,roughness:.26});
+for(const [leaf,edge] of [[leftDoor,1],[rightDoor,-1]]){
+ const rib=new THREE.Mesh(new THREE.BoxGeometry(.018,2.05,.045),doorInsetMat);
+ rib.position.set(edge*.319,0,.012);leaf.add(rib);
+ const line=new THREE.Mesh(new THREE.BoxGeometry(.012,1.85,.04),steelDark);
+ line.position.set(-edge*.20,0,.016);leaf.add(line);
+}
+/* ---------- Afficheur et états ---------- */
+function drawDisplay(){
+  const g = dispCanvas.getContext('2d');
+  g.fillStyle = '#0b0b0a'; g.fillRect(0, 0, 256, 128);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (message) {
+    g.fillStyle = message.startsWith('REFUS') ? '#F09595' : '#C0DD97';
+    g.font = 'bold 30px Consolas, monospace'; g.fillText(message, 128, 64);
+  } else {
+    g.fillStyle = '#EF9F27'; g.font = 'bold 72px Consolas, monospace';
+    const arrow = moving ? (moving > 0 ? '▲' : '▼') : '';
+    g.fillText(arrow + current, 128, 70);
+  }
+  dispTex.needsUpdate = true;
+}
+
+function flash(text, ms = 1600){
+  message = text; drawDisplay();
+  clearTimeout(msgTimer); msgTimer = setTimeout(() => { message = ''; drawDisplay(); }, ms);
+}
+
+function allowed(){ return [...new Set([0, ...(rights ? rights.floors : [])])]; }
+
+function paintButtons(){
+  const ok = allowed();
+  buttons.forEach(b => {
+    if (b.state === 'busy' || b.state === 'refused') return;
+    // Le RDC reste accessible et identifiable, même sans lecture de badge.
+    const can = b.floor === 0 || (rights && ok.includes(b.floor));
+    b.mat.emissive.setHex(can ? 0x2f6b10 : 0x000000);
+    b.mat.emissiveIntensity = can ? (b.floor === 0 ? 0.85 : 0.6) : 0;
+  });
+  $('s-rights').textContent = rights ? ok.map(f => f).join(', ') : '0 seulement';
+}
+
+function updateRightsTimer(){
+  const remainingMs = rights ? Math.max(0, rightsExpiresAt - performance.now()) : 0;
+  const seconds = Math.ceil(remainingMs / 1000);
+  const timer = $('timer-number'), bar = $('timer-fill'), caption = $('timer-caption');
+  if(!rights){
+    if(!timer.classList.contains('expired')) timer.textContent='—';
+    bar.style.width='0%';bar.classList.remove('expiring');
+    return;
+  }
+  timer.textContent=String(seconds)+' s';
+  timer.classList.toggle('expiring',seconds<=3);
+  timer.classList.remove('expired');
+  bar.style.width=(remainingMs/RIGHTS_MS*100)+'%';
+  bar.classList.toggle('expiring',seconds<=3);
+  caption.textContent='Choisis un étage autorisé avant la fin du décompte.';
+}
+function clearRights(reason='idle'){
+  clearTimeout(rightsTimer); clearInterval(rightsTicker);
+  rightsTimer=null;rightsTicker=null;rights=null;rightsExpiresAt=0;
+  const timer=$('timer-number'),caption=$('timer-caption'),bar=$('timer-fill');
+  timer.classList.remove('expiring','expired');bar.classList.remove('expiring');
+  if(reason==='expired'){
+    timer.textContent='0 s';timer.classList.add('expired');
+    caption.textContent='Temps écoulé : présente à nouveau un badge.';
+    $('s-badge').textContent='Aucun (délai écoulé)';
+    flash('TEMPS ECOULE',1300);
+  } else if(reason==='selected'){
+    timer.textContent='✓';caption.textContent='Étage sélectionné dans le délai : demande enregistrée.';
+    $('s-badge').textContent='Autorisation utilisée';
+  } else {
+    timer.textContent='—';caption.textContent='En attente d’une lecture de badge.';
+    $('s-badge').textContent='Aucun';
+  }
+  bar.style.width='0%';paintButtons();
+}
+function readBadge(profile){
+  const p=PROFILES[profile];
+  if(!p) return;
+  clearTimeout(rightsTimer);clearInterval(rightsTicker);
+  rights=p;rightsExpiresAt=performance.now()+RIGHTS_MS;
+  ledMat.emissive.setHex(0x3B8C2A);ledMat.emissiveIntensity=1.5;
+  setTimeout(()=>ledMat.emissive.setHex(0x000000),900);
+  flash('BADGE OK',1200);
+  $('s-badge').textContent=p.label;
+  updateRightsTimer();
+  rightsTicker=setInterval(updateRightsTimer,80);
+  rightsTimer=setTimeout(()=>clearRights('expired'),RIGHTS_MS);
+  paintButtons();
+}
+
+function press(b){
+  const isRdc=b.floor===0;
+  const ok=isRdc || allowed().includes(b.floor);
+  const last=$('s-last');
+  if(!ok){
+    b.state='refused';b.mat.emissive.setHex(0xA32D2D);b.mat.emissiveIntensity=1;
+    flash(rights?'REFUSE':'REFUSE - BADGE ?',1600);
+    last.textContent=`Étage ${b.floor} refusé`;last.style.color='var(--ko)';
+    setTimeout(()=>{b.state=null;paintButtons();},900);return;
+  }
+  if(journeyPhase!=='idle' && !isRdc){
+    flash('DEPLACEMENT EN COURS',1200);
+    last.textContent=`Étage ${b.floor} : attendre la fin du trajet`;return;
+  }
+  if(isRdc && journeyPhase!=='idle') cancelTravel();
+  if(!isRdc && rights) clearRights('selected');
+  last.textContent=isRdc?'RDC (0) : accès libre, prioritaire':`Étage ${b.floor} accepté`;
+  last.style.color='var(--ok)';
+  if(b.floor===current){
+    if(journeyPhase==='idle')flash('ETAGE ACTUEL',1200);
+    return;
+  }
+  b.state='busy';b.mat.emissive.setHex(0xEF9F27);b.mat.emissiveIntensity=1;
+  activeRequest=b;
+  goTo(b.floor,()=>{
+    if(activeRequest===b)activeRequest=null;
+    b.state=null;paintButtons();
+  });
+}
+
+function cancelTravel(){
+  journeyId++;
+  clearTimeout(travelTimer);clearTimeout(sequenceTimer);
+  travelTimer=null;sequenceTimer=null;
+  moving=0;doorMotion=null;cabinMotion=null;
+  // La cabine reprend une position visible avant la nouvelle course prioritaire.
+  cabinOffset=0;doorProgress=0;
+  leftDoor.position.x=-1.06;rightDoor.position.x=1.06;cabinGroup.position.y=0;
+  journeyPhase='idle';journeyNotice('');
+  if(activeRequest){activeRequest.state=null;activeRequest=null;}
+  paintButtons();drawDisplay();
+}
+
+function goTo(floor,done){
+  if(floor===current){done();return;}
+  const id=++journeyId;
+  journeyPhase='closing';
+  journeyNotice(`Étage ${floor} accepté · Fermeture des portes`);
+  flash('PORTES',1300);
+  tweenPart('door',doorProgress,1,1450,()=>{
+    if(id!==journeyId)return;
+    journeyPhase='travelling';
+    moving=floor>current?1:-1;
+    drawDisplay();
+    journeyNotice(`Cabine en déplacement · Destination ${floor}`);
+    tweenPart('cabin',cabinOffset,moving*3.4,1400);
+    const step=()=>{
+      if(id!==journeyId)return;
+      current+=moving;
+      $('s-floor').textContent=`${current} (${NAMES[current]})`;
+      drawDisplay();
+      if(current===floor){
+        moving=0;travelTimer=null;drawDisplay();
+        journeyPhase='arriving';
+        journeyNotice(`Arrivée à l’étage ${floor} · Retour de la cabine`);
+        tweenPart('cabin',cabinOffset,0,1200,()=>{
+          if(id!==journeyId)return;
+          journeyPhase='opening';
+          journeyNotice(`Étage ${floor} · Ouverture des portes`);
+          tweenPart('door',doorProgress,0,1300,()=>{
+            if(id!==journeyId)return;
+            journeyPhase='idle';journeyNotice('');
+            flash('ARRIVEE',1100);done();
+          });
+        });
+      }else travelTimer=setTimeout(step,900);
+    };
+    travelTimer=setTimeout(step,900);
+  });
+}
+
+/* ---------- Interactions 3D ---------- */
+const raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function hit(clientX, clientY, objects){
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.x = ((clientX - r.left) / r.width) * 2 - 1;
+  ndc.y = -((clientY - r.top) / r.height) * 2 + 1;
+  raycaster.setFromCamera(ndc, camera);
+  return raycaster.intersectObjects(objects, false)[0];
+}
+
+const canvas = renderer.domElement;
+let drag = null;
+canvas.addEventListener('pointerdown', e => {
+  drag = {x: e.clientX, y: e.clientY, theta: orbit.theta, phi: orbit.phi, moved: false};
+  canvas.setPointerCapture(e.pointerId); canvas.classList.add('grabbing');
+});
+canvas.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+  orbit.theta = Math.max(-1.25, Math.min(1.1, drag.theta - dx * 0.006));
+  orbit.phi = Math.max(0.95, Math.min(1.85, drag.phi - dy * 0.006));
+  placeCamera();
+});
+canvas.addEventListener('pointerup', e => {
+  canvas.classList.remove('grabbing');
+  if (drag && !drag.moved) {
+    const h = hit(e.clientX, e.clientY, buttons.flatMap(b => [b.btn, b.lbl]));
+    if (h) press(buttons.find(b => b.floor === h.object.userData.floor));
+  }
+  drag = null;
+});
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  orbit.r = Math.max(2.2, Math.min(5.5, orbit.r + e.deltaY * 0.002));
+  placeCamera();
+}, {passive: false});
+
+/* ---------- Trois badges indépendants et déplaçables ---------- */
+const badgeCards=[...document.querySelectorAll('.badge-card')];
+for(const badge of badgeCards){
+  let dragBadge=null;
+  badge.addEventListener('pointerdown',e=>{
+    if(e.button!==0)return;
+    e.preventDefault();e.stopPropagation();
+    const rect=badge.getBoundingClientRect();
+    dragBadge={id:e.pointerId,ox:e.clientX-rect.left,oy:e.clientY-rect.top};
+    badge.style.position='fixed';badge.style.left=rect.left+'px';badge.style.top=rect.top+'px';
+    badge.style.bottom='auto';badge.style.margin='0';
+    badge.classList.add('dragging');
+    badge.setPointerCapture(e.pointerId);
+  });
+  badge.addEventListener('pointermove',e=>{
+    if(!dragBadge||e.pointerId!==dragBadge.id)return;
+    badge.style.left=(e.clientX-dragBadge.ox)+'px';
+    badge.style.top=(e.clientY-dragBadge.oy)+'px';
+  });
+  const finish=e=>{
+    if(!dragBadge||e.pointerId!==dragBadge.id)return;
+    const r=badge.getBoundingClientRect();
+    const h=hit(r.left+r.width/2,r.top+r.height/2,[readerHit]);
+    if(h) readBadge(badge.dataset.profile);
+    else flash('PRESENTER AU LECTEUR',1200);
+    dragBadge=null;badge.classList.remove('dragging');
+    badge.style.position='';badge.style.left='';badge.style.top='';
+    badge.style.bottom='';badge.style.margin='';
+  };
+  badge.addEventListener('pointerup',finish);
+  badge.addEventListener('pointercancel',e=>{
+    if(!dragBadge||e.pointerId!==dragBadge.id)return;
+    dragBadge=null;badge.classList.remove('dragging');
+    badge.style.position='';badge.style.left='';badge.style.top='';badge.style.bottom='';badge.style.margin='';
+  });
+  badge.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();readBadge(badge.dataset.profile);}
+  });
+}
+
+/* ---------- Rendu ---------- */
+function resize(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+resize(); placeCamera(); drawDisplay(); paintButtons();
+$('s-floor').textContent = `0 (${NAMES[0]})`;
+(function loop(now){ updateMotion(now || performance.now()); renderer.render(scene, camera); requestAnimationFrame(loop); })();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Porte ouverte trop longtemps (POTL)</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#ffffff; --text:#2C2C2A; --text2:#5F5E5A; --card:#F1EFE8; --border:#D3D1C7;
+  --accent-border:#378ADD; --ok:#3B6D11; --ko:#A32D2D; --warn:#854F0B; --stage:#E9E7E1;
+  --seg1:#B5D4F4; --seg2:#FAC775; --seg3:#F09595;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --bg:#1E1E1D; --text:#F1EFE8; --text2:#B4B2A9; --card:#2C2C2A; --border:#444441;
+    --accent-border:#85B7EB; --ok:#97C459; --ko:#F09595; --warn:#EF9F27; --stage:#151514;
+    --seg1:#185FA5; --seg2:#854F0B; --seg3:#A32D2D;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+main{max-width:760px;margin:0 auto}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px}
+button{font:inherit;font-size:14px;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer}
+button:hover{background:var(--card)}
+button:focus-visible{outline:2px solid var(--accent-border);outline-offset:2px}
+.hint{font-size:13px;color:var(--text2);margin:0 0 8px;line-height:1.5}
+#stage{position:relative;width:100%;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:var(--stage);touch-action:none}
+#stage canvas{display:block;width:100%;height:100%;cursor:grab}
+#stage canvas.grabbing{cursor:grabbing}
+#badge{position:absolute;left:16px;bottom:16px;width:86px;height:54px;border-radius:7px;background:#378ADD;border:1px solid #185FA5;color:#fff;font-size:12px;display:flex;align-items:flex-end;padding:6px 8px;cursor:grab;touch-action:none;user-select:none;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#badge::before{content:"";position:absolute;left:8px;top:8px;width:14px;height:10px;border-radius:2px;background:#FAC775}
+#badge.dragging{cursor:grabbing;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+#badge:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--text2);text-align:center;padding:20px}
+.timeline{margin-top:14px}
+.timeline .bar{position:relative;display:flex;height:26px;border-radius:6px;overflow:hidden;font-size:12px}
+.timeline .seg{display:flex;align-items:center;justify-content:center;color:var(--text)}
+.timeline .s1{flex:10;background:var(--seg1)} .timeline .s2{flex:10;background:var(--seg2)} .timeline .s3{flex:3;background:var(--seg3)}
+.timeline .marker{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--text);border-radius:2px;left:0;transition:left .25s linear}
+.timeline .scale{position:relative;height:16px;font-size:11px;color:var(--text2);margin-top:4px}
+.timeline .scale span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.timeline .scale span:first-child{transform:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
+.stat{background:var(--card);border-radius:8px;padding:12px 14px}
+.stat .k{font-size:13px;color:var(--text2)}
+.stat .v{font-size:17px;font-weight:500}
+#msg{font-size:14px;margin:10px 0 0;min-height:1.4em}
+</style>
+</head>
+<body>
+<main>
+<div class="controls">
+  <button id="b-badge">Présenter le badge</button>
+  <button id="b-close">Fermer la porte</button>
+</div>
+<p class="hint">Glisse le badge sur le lecteur : la porte s'ouvre et reste ouverte. Observe les deux temporisations s'enchaîner. Pour refermer, clique sur la porte ou utilise le bouton. Tu peux faire tourner la vue en glissant la souris.</p>
+
+<div id="stage">
+  <div id="loading">Chargement de la vue 3D…</div>
+  <div id="badge" tabindex="0" role="button" aria-label="Badge : glisser jusqu'au lecteur">Badge</div>
+</div>
+
+<div class="timeline" aria-hidden="true">
+  <div class="bar">
+    <div class="seg s1">Surveillance 10 s</div>
+    <div class="seg s2">Préalarme 10 s</div>
+    <div class="seg s3">POTL</div>
+    <div class="marker" id="marker"></div>
+  </div>
+  <div class="scale"><span style="left:0">Ouverture</span><span style="left:43.5%">10 s</span><span style="left:87%">20 s</span></div>
+</div>
+
+<p id="msg" role="status"></p>
+
+<div class="stats" aria-live="polite">
+  <div class="stat"><div class="k">Porte</div><div class="v" id="s-door">Fermée</div></div>
+  <div class="stat"><div class="k">Temporisation</div><div class="v" id="s-tempo">Aucune</div></div>
+  <div class="stat"><div class="k">État</div><div class="v" id="s-state">Normal</div></div>
+  <div class="stat"><div class="k">Remonté au poste</div><div class="v" id="s-event">Rien</div></div>
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const $ = id => document.getElementById(id);
+if (typeof THREE === 'undefined') {
+  $('loading').textContent = 'La vue 3D n\'a pas pu se charger : ce module a besoin d\'un accès à Internet pour récupérer la bibliothèque three.js.';
+  return;
+}
+$('loading').remove();
+
+const T1 = 10, T2 = 10;
+let state = 'closed';   // closed, surveillance, prealarm, alarm
+let doorOpen = false, elapsed = 0, tick = null, accepted = 0, msgTimer = null;
+
+/* ---------- Scène ---------- */
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({antialias: true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.shadowMap.enabled = true;
+stage.insertBefore(renderer.domElement, stage.firstChild);
+
+const scene = new THREE.Scene();
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+scene.background = new THREE.Color(dark ? 0x151514 : 0xE9E7E1);
+
+const camera = new THREE.PerspectiveCamera(45, 16 / 10, 0.05, 60);
+const target = new THREE.Vector3(0.15, 1.1, 0);
+let orbit = {theta: 0.42, phi: 1.42, r: 4.6};
+function placeCamera(){
+  const {theta, phi, r} = orbit;
+  camera.position.set(target.x + r * Math.sin(phi) * Math.sin(theta), target.y + r * Math.cos(phi), target.z + r * Math.sin(phi) * Math.cos(theta));
+  camera.lookAt(target);
+}
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x555555, 0.6));
+const sun = new THREE.DirectionalLight(0xffffff, 0.75);
+sun.position.set(2.5, 4, 4); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, {left: -4, right: 4, top: 4, bottom: -2});
+scene.add(sun);
+
+function box(w, h, d, mat, x, y, z, parent = scene){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+  parent.add(m); return m;
+}
+
+const wallMat = new THREE.MeshStandardMaterial({color: 0xE8E2D6, roughness: 0.9});
+const frameMat = new THREE.MeshStandardMaterial({color: 0x6b6d70, metalness: 0.5, roughness: 0.4});
+const doorMat = new THREE.MeshStandardMaterial({color: 0xB98A55, roughness: 0.6});
+const floorMat = new THREE.MeshStandardMaterial({color: 0x9a968d, roughness: 0.85});
+const metal = new THREE.MeshStandardMaterial({color: 0xdedede, metalness: 0.9, roughness: 0.2});
+
+// Sol
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 8), floorMat);
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+// Mur avec ouverture de porte (1,0 m x 2,1 m)
+box(2.5, 2.8, 0.2, wallMat, -1.75, 1.4, 0);
+box(2.5, 2.8, 0.2, wallMat, 1.75, 1.4, 0);
+box(1.0, 0.7, 0.2, wallMat, 0, 2.45, 0);
+// Huisserie
+box(0.06, 2.1, 0.24, frameMat, -0.53, 1.05, 0);
+box(0.06, 2.1, 0.24, frameMat, 0.53, 1.05, 0);
+box(1.12, 0.06, 0.24, frameMat, 0, 2.13, 0);
+
+// Contact de porte (en haut de l'huisserie, côté serrure)
+const contactMat = new THREE.MeshStandardMaterial({color: 0xf1efe8, emissive: 0x000000});
+box(0.12, 0.03, 0.04, contactMat, 0.38, 2.085, 0.1);
+
+// Battant : groupe pivotant sur les paumelles (côté gauche)
+const hinge = new THREE.Group(); hinge.position.set(-0.49, 0, 0.06); scene.add(hinge);
+const leaf = box(0.97, 2.08, 0.05, doorMat, 0.485, 1.04, 0, hinge);
+box(0.12, 0.03, 0.04, contactMat, 0.87, 2.05, 0.04, hinge);  // aimant
+const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.14, 12), metal);
+handle.rotation.z = Math.PI / 2; handle.position.set(0.85, 1.02, 0.07); hinge.add(handle);
+const rose = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.01, 16), metal);
+rose.rotation.x = Math.PI / 2; rose.position.set(0.9, 1.02, 0.03); hinge.add(rose);
+[0.3, 1.8].forEach(y => box(0.02, 0.1, 0.03, metal, 0.0, y, 0.0, hinge));
+
+// Lecteur de badge à droite de la porte
+const readerMat = new THREE.MeshStandardMaterial({color: 0x2C2C2A, roughness: 0.5});
+box(0.11, 0.17, 0.03, readerMat, 0.85, 1.25, 0.115);
+const ledMat = new THREE.MeshStandardMaterial({color: 0x333333, emissive: 0x000000});
+const led = new THREE.Mesh(new THREE.SphereGeometry(0.014, 12, 12), ledMat);
+led.position.set(0.85, 1.31, 0.135); scene.add(led);
+const ring = new THREE.Mesh(new THREE.RingGeometry(0.025, 0.035, 24), new THREE.MeshBasicMaterial({color: 0x888780}));
+ring.position.set(0.85, 1.22, 0.131); scene.add(ring);
+const readerHit = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.45, 0.3), new THREE.MeshBasicMaterial({visible: false}));
+readerHit.position.set(0.85, 1.25, 0.2); scene.add(readerHit);
+
+// Ondes sonores du bip de préalarme, devant le lecteur
+const beepWaves = [0, 1, 2].map(() => {
+  const m = new THREE.Mesh(new THREE.RingGeometry(0.06, 0.075, 40), new THREE.MeshBasicMaterial({color: 0xFF9F1A, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false}));
+  m.position.set(0.85, 1.25, 0.14); scene.add(m); return m;
+});
+
+// Sirène flash au-dessus de la porte
+const sirenGroup = new THREE.Group(); sirenGroup.position.set(0.0, 2.5, 0.12); scene.add(sirenGroup);
+const sirenBase = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.08), new THREE.MeshStandardMaterial({color: 0xf1efe8, roughness: 0.5}));
+sirenBase.castShadow = true; sirenGroup.add(sirenBase);
+const sirenDomeMat = new THREE.MeshStandardMaterial({color: 0xb22a2a, emissive: 0x000000, transparent: true, opacity: 0.92, roughness: 0.25});
+const sirenDome = new THREE.Mesh(new THREE.SphereGeometry(0.075, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), sirenDomeMat);
+sirenDome.rotation.x = Math.PI / 2; sirenDome.position.set(0, 0, 0.04); sirenGroup.add(sirenDome);
+const sirenHalo = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), new THREE.MeshBasicMaterial({color: 0xff3b30, transparent: true, opacity: 0, depthWrite: false}));
+sirenHalo.position.set(0, 0, 0.05); sirenGroup.add(sirenHalo);
+const sirenLight = new THREE.PointLight(0xff2a1a, 0, 4.5);
+sirenLight.position.set(0, -0.05, 0.35); sirenGroup.add(sirenLight);
+
+/* ---------- Logique POTL ---------- */
+function msg(text, color){ const m = $('msg'); m.textContent = text; m.style.color = color || 'var(--text)'; }
+
+function setState(s){
+  state = s;
+  const st = $('s-state'), tp = $('s-tempo'), ev = $('s-event');
+  const map = {
+    closed: ['Normal', 'var(--text)'],
+    surveillance: ['Surveillance', 'var(--text)'],
+    prealarm: ['Préalarme', 'var(--warn)'],
+    alarm: ['ALARME POTL', 'var(--ko)']
+  };
+  st.textContent = map[s][0]; st.style.color = map[s][1];
+  if (s === 'alarm') { ev.textContent = 'Alarme POTL'; ev.style.color = 'var(--ko)'; }
+  if (s === 'surveillance' || s === 'prealarm') {
+    const left = s === 'surveillance' ? T1 - elapsed : T1 + T2 - elapsed;
+    tp.textContent = `${s === 'surveillance' ? 'Surveillance' : 'Préalarme'} : ${left} s`;
+    tp.style.color = s === 'prealarm' ? 'var(--warn)' : 'var(--text)';
+  } else { tp.textContent = 'Aucune'; tp.style.color = 'var(--text)'; }
+}
+
+function updateMarker(){
+  const total = T1 + T2 + 3;
+  const pct = Math.min(elapsed, T1 + T2 + 1.5) / total * 100;
+  $('marker').style.left = `calc(${pct}% - 1px)`;
+}
+
+function startTimers(){
+  clearInterval(tick); elapsed = 0; updateMarker(); setState('surveillance');
+  msg('Tempo de surveillance : le lecteur s\'est éteint dès l\'ouverture de la porte, et le système attend qu\'elle se referme, sans rien signaler.');
+  tick = setInterval(() => {
+    elapsed++;
+    if (elapsed === T1) { setState('prealarm'); msg('La porte est toujours ouverte : préalarme. Le lecteur reste éteint, mais il se met à biper pour prévenir les personnes sur place.', 'var(--warn)'); }
+    else if (elapsed === T1 + T2) { clearInterval(tick); setState('alarm'); msg('Fin de la préalarme et porte toujours ouverte : alarme POTL. La sirène se déclenche et l\'alarme est transmise au poste de supervision.', 'var(--ko)'); }
+    else setState(state);
+    updateMarker();
+  }, 1000);
+}
+
+function openDoor(){
+  if (doorOpen) return;
+  doorOpen = true; $('s-door').textContent = 'Ouverte';
+  contactMat.emissive.setHex(0xA32D2D);
+  startTimers();
+}
+
+function closeDoor(){
+  if (!doorOpen) return;
+  doorOpen = false; $('s-door').textContent = 'Fermée';
+  contactMat.emissive.setHex(0x000000);
+  clearInterval(tick);
+  const was = state;
+  setState('closed');
+  if (was === 'surveillance') msg('Porte refermée pendant la surveillance : aucun événement, tout est normal.', 'var(--ok)');
+  else if (was === 'prealarm') msg('Porte refermée pendant la préalarme : l\'alarme est évitée, rien n\'est remonté au poste.', 'var(--ok)');
+  else if (was === 'alarm') { msg('Porte refermée : fin d\'alarme POTL, la sirène s\'arrête. L\'événement reste dans l\'historique du poste.', 'var(--text)'); $('s-event').textContent = 'Fin d\'alarme POTL'; $('s-event').style.color = 'var(--text)'; }
+  elapsed = 0; updateMarker();
+}
+
+function readBadge(){
+  if (doorOpen) { msg('La porte est déjà ouverte.'); return; }
+  accepted = performance.now();
+  $('s-event').textContent = 'Rien'; $('s-event').style.color = 'var(--text)';
+  setTimeout(openDoor, 500);
+}
+
+/* ---------- Interactions ---------- */
+const raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function hit(cx, cy, objs){
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.x = ((cx - r.left) / r.width) * 2 - 1; ndc.y = -((cy - r.top) / r.height) * 2 + 1;
+  raycaster.setFromCamera(ndc, camera);
+  return raycaster.intersectObjects(objs, false)[0];
+}
+
+const canvas = renderer.domElement;
+let drag = null;
+canvas.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, theta: orbit.theta, phi: orbit.phi, moved: false}; canvas.setPointerCapture(e.pointerId); canvas.classList.add('grabbing'); });
+canvas.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+  orbit.theta = Math.max(-1.2, Math.min(1.2, drag.theta - dx * 0.006));
+  orbit.phi = Math.max(0.95, Math.min(1.75, drag.phi - dy * 0.006));
+  placeCamera();
+});
+canvas.addEventListener('pointerup', e => {
+  canvas.classList.remove('grabbing');
+  if (drag && !drag.moved && hit(e.clientX, e.clientY, [leaf])) {
+    if (doorOpen) closeDoor(); else msg('Porte verrouillée : présente d\'abord le badge.');
+  }
+  drag = null;
+});
+canvas.addEventListener('wheel', e => { e.preventDefault(); orbit.r = Math.max(2.6, Math.min(7, orbit.r + e.deltaY * 0.003)); placeCamera(); }, {passive: false});
+
+const badge = $('badge');
+let bd = null;
+badge.addEventListener('pointerdown', e => {
+  e.preventDefault(); e.stopPropagation();
+  const r = badge.getBoundingClientRect(), s = stage.getBoundingClientRect();
+  bd = {ox: e.clientX - r.left, oy: e.clientY - r.top, s};
+  badge.setPointerCapture(e.pointerId); badge.classList.add('dragging');
+});
+badge.addEventListener('pointermove', e => {
+  if (!bd) return;
+  badge.style.left = (e.clientX - bd.s.left - bd.ox) + 'px';
+  badge.style.top = (e.clientY - bd.s.top - bd.oy) + 'px';
+  badge.style.bottom = 'auto';
+});
+badge.addEventListener('pointerup', () => {
+  if (!bd) return;
+  badge.classList.remove('dragging');
+  const r = badge.getBoundingClientRect();
+  if (hit(r.left + r.width / 2, r.top + r.height / 2, [readerHit])) readBadge();
+  else msg('Présente le badge sur le lecteur, à droite de la porte.');
+  bd = null;
+  badge.style.left = '16px'; badge.style.top = 'auto'; badge.style.bottom = '16px';
+});
+badge.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); readBadge(); } });
+$('b-badge').addEventListener('click', readBadge);
+$('b-close').addEventListener('click', () => { if (doorOpen) closeDoor(); else msg('La porte est déjà fermée.'); });
+
+/* ---------- Rendu ---------- */
+function resize(){ const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(stage);
+resize(); placeCamera(); setState('closed'); updateMarker();
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let angle = 0;
+(function loop(now){
+  const goal = doorOpen ? -1.55 : 0;
+  angle = reduce ? goal : angle + (goal - angle) * 0.08;
+  hinge.rotation.y = angle;
+
+  // Voyant du lecteur : vert à l'acceptation, éteint dès que la porte est ouverte
+  const sinceBadge = now - accepted;
+  if (doorOpen) ledMat.emissive.setHex(0x000000);
+  else if (sinceBadge < 1500) ledMat.emissive.setHex(0x3B8C2A);
+  else ledMat.emissive.setHex(0x5a1010);
+  ledMat.emissiveIntensity = 2.2;
+
+  // Bip de préalarme : ondes qui s'éloignent du lecteur
+  beepWaves.forEach((w, i) => {
+    if (!(state === 'prealarm' || state === 'alarm') || reduce) { w.material.opacity = 0; return; }
+    const k = ((now / 900) + i / 3) % 1;
+    const sc = 1 + k * 3.2;
+    w.scale.set(sc, sc, sc);
+    w.material.opacity = 1 - k;
+  });
+
+  // Sirène : flash rouge et zoom / dézoom progressif
+  if (state === 'alarm') {
+    const t = now / 1000;
+    const pulse = 0.5 + 0.5 * Math.sin(t * Math.PI * 2 * 1.1);
+    const flashOn = Math.floor(now / 250) % 2;
+    const sc = 1.5 * (reduce ? 1.15 : 1 + 0.45 * pulse);
+    sirenGroup.scale.set(sc, sc, sc);
+    sirenDomeMat.emissive.setHex(0xff2a1a);
+    sirenDomeMat.emissiveIntensity = flashOn ? 2.4 : 0.6;
+    sirenHalo.material.opacity = flashOn ? 0.35 + 0.25 * pulse : 0.08;
+    sirenHalo.scale.setScalar(1 + 1.2 * pulse);
+    sirenLight.intensity = flashOn ? 2.2 : 0.2;
+  } else {
+    sirenGroup.scale.set(1.5, 1.5, 1.5);
+    sirenDomeMat.emissive.setHex(0x000000);
+    sirenHalo.material.opacity = 0;
+    sirenLight.intensity = 0;
+  }
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+})(performance.now());
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1876 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Codes édition et suivis — SMI — v5</title>
+<script>
+/* Marqueur « JavaScript actif » + affichage des erreurs à l'écran (utile sur téléphone, sans console) */
+document.documentElement.className += ' js';
+window.addEventListener('error', function(ev){
+  var b = document.getElementById('js-err'); if(!b) return;
+  b.style.display = 'block';
+  b.textContent = '⚠ Erreur JavaScript sur cet appareil : ' + (ev.message || 'inconnue') + (ev.lineno ? ' (ligne ' + ev.lineno + ')' : '') + '. Fais une capture et envoie-la au concepteur du module.';
+});
+</script>
+<style>
+:root{
+  --ink:#111; --paper:#fff; --g1:#f3f3f3; --g2:#e2e2e2; --g3:#9a9a9a; --g4:#555;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --sans: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:var(--lh,1.45);letter-spacing:var(--ls,normal);word-spacing:var(--ws,normal)}
+html{font-size:100%}
+body{font-size:1rem}
+button,select,input{font:inherit;color:inherit}
+header{border-bottom:3px solid var(--ink);padding:18px 16px 12px;max-width:1180px;margin:0 auto}
+header h1{margin:0;font-size:1.45rem;letter-spacing:.01em}
+header p{margin:4px 0 0;color:var(--g4);font-size:.92rem}
+nav{position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:1px solid var(--ink)}
+nav .in{max-width:1180px;margin:0 auto;display:flex;gap:0;overflow-x:auto;padding:0 16px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer;white-space:nowrap;font-weight:600;color:var(--g4)}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+nav button:hover{color:var(--ink)}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 48px}
+section{display:none}
+section.on{display:block}
+h2{font-size:1.25rem;margin:0 0 4px}
+h3{font-size:1.02rem;margin:18px 0 8px}
+.lead{color:var(--g4);margin:0 0 14px;max-width:820px}
+.box{border:1px solid var(--ink);padding:12px 14px;margin:12px 0}
+.box.dash{border-style:dashed}
+.hyp{border:2px dashed var(--ink);padding:10px 14px;margin:16px 0;font-size:.92rem;background:var(--g1)}
+.hyp b{letter-spacing:.04em}
+.btn{border:2px solid var(--ink);background:var(--paper);padding:7px 14px;cursor:pointer;font-weight:600}
+.btn:hover{background:var(--g1)}
+.btn.pri{background:var(--ink);color:var(--paper)}
+.btn.pri:hover{background:#333}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--g4)}
+.small{font-size:.86rem}
+kbd{font-family:var(--mono);border:1px solid var(--ink);padding:0 4px;font-size:.85em}
+
+/* ---------- Intro : chaîne ---------- */
+.chain{position:relative;display:flex;align-items:stretch;justify-content:space-between;gap:10px;padding:28px 6px 70px;margin:8px 0;flex-wrap:nowrap}
+.chain .link{flex:1 1 14px;align-self:center;height:3px;background:var(--ink);min-width:8px}
+.chain .link.cut{background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 12px)}
+.node{flex:0 1 150px;border:2px solid var(--ink);background:var(--paper);padding:10px 8px;text-align:center;font-weight:700;font-size:.92rem;min-height:86px;display:flex;flex-direction:column;justify-content:center;gap:4px;position:relative}
+.node small{font-weight:400;font-size:.78rem;color:var(--g4)}
+button.node{cursor:pointer}
+button.node:hover{background:var(--g1)}
+.node.off{border-style:dashed;color:var(--g3);background:repeating-linear-gradient(45deg,#fff 0 8px,#f2f2f2 8px 16px)}
+.node.off small{color:var(--g3)}
+.node .tag{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--paper);border:1px solid var(--ink);font-size:.68rem;padding:0 5px;font-weight:600;white-space:nowrap}
+.node.hit{animation:hit .5s}
+.node.fail{animation:shake .45s}
+@keyframes hit{0%{background:var(--ink);color:#fff}100%{background:var(--paper)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.token{position:absolute;width:22px;height:22px;border-radius:50%;background:var(--ink);border:3px solid var(--paper);box-shadow:0 0 0 2px var(--ink);left:0;top:0;opacity:0;transition:left .55s ease-in-out,top .55s ease-in-out,opacity .2s;pointer-events:none;z-index:3}
+.token.lost{animation:fall 1s forwards}
+@keyframes fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(70px) rotate(200deg);opacity:0}}
+.token.saved{animation:pop .7s forwards}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.7)}100%{transform:scale(1);opacity:0}}
+.verdict{min-height:3.2em;border-left:5px solid var(--ink);padding:6px 12px;background:var(--g1);font-size:.97rem}
+.verdict.lost{background:var(--ink);color:var(--paper)}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 18px;margin:10px 0}
+.ctrls label{display:flex;flex-direction:column;gap:3px;font-size:.88rem;font-weight:600}
+.ctrls select,.ctrls input[type=range]{width:100%}
+select{border:1px solid var(--ink);background:var(--paper);padding:4px 6px}
+.score-mini{font-family:var(--mono);font-size:.9rem}
+@media (max-width:760px){
+  .chain{flex-direction:column;align-items:center;padding:10px 6px 30px 40px}
+  .chain .link{width:3px;height:16px;flex:0 0 16px;min-width:0}
+  .chain .link.cut{background:repeating-linear-gradient(180deg,var(--ink) 0 4px,transparent 4px 8px)}
+  .node{flex:0 0 auto;width:min(260px,100%);min-height:64px}
+}
+
+/* ---------- Simulateur ---------- */
+.simgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:1100px){.simgrid{grid-template-columns:minmax(0,1fr)}}
+.cfg select{max-width:190px}
+table{border-collapse:collapse;width:100%}
+.cfg th,.cfg td{border-bottom:1px solid var(--g2);padding:5px 6px;text-align:left;vertical-align:middle;font-size:.9rem}
+.cfg th{border-bottom:2px solid var(--ink);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+.cfg tr.eq td{border-top:1px solid var(--ink);font-weight:600}
+.cfg tr.acc td{font-size:.86rem}
+.cfg tr.acc td:first-child{padding-left:26px}
+.cfg .type{font-family:var(--mono);font-size:.78rem;border:1px solid var(--ink);padding:0 4px;white-space:nowrap}
+.cfg .na{color:var(--g3);font-size:.8rem}
+.cfg input[type=checkbox]{width:18px;height:18px;accent-color:#111;cursor:pointer}
+.cfg select{font-size:.84rem}
+.lostb{display:inline-block;min-width:22px;text-align:center;font-family:var(--mono);font-size:.78rem;background:var(--ink);color:#fff;padding:0 5px;margin-left:6px}
+.lostb.zero{background:none;color:var(--g3);border:1px solid var(--g2)}
+.tablewrap{overflow-x:auto}
+.counter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));gap:8px;margin:8px 0}
+.counter div{border:2px solid var(--ink);padding:8px;text-align:center}
+.counter b{display:block;font-size:1.7rem;font-family:var(--mono);line-height:1.1}
+.counter .neg{background:var(--ink);color:#fff}
+.clock{font-family:var(--mono);font-size:1.05rem}
+.daybar{position:relative;height:16px;border:1px solid var(--ink);margin:6px 0;background:linear-gradient(90deg,#d6d6d6 0 29.16%,#fff 29.16% 79.16%,#d6d6d6 79.16%)}
+.daybar i{position:absolute;top:0;bottom:0;left:0;width:0;background:var(--ink);opacity:.85}
+.daybar span{position:absolute;top:18px;font-size:.7rem;color:var(--g4);transform:translateX(-50%)}
+.journal{font-family:var(--mono);font-size:.8rem;max-height:430px;overflow:auto;border:1px solid var(--ink)}
+.journal table td,.journal table th{padding:3px 6px;border-bottom:1px solid var(--g2);vertical-align:top}
+.journal th{position:sticky;top:0;background:var(--paper);border-bottom:2px solid var(--ink);text-align:left}
+.journal tr.lost td{background:#f0f0f0;color:#444}
+.journal tr.lost td.st{background:var(--ink);color:#fff;font-weight:700}
+.journal tr.ok td.st{font-weight:700}
+.journal tr.new{animation:rowin .35s}
+@keyframes rowin{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.journal .cause{font-family:var(--sans);font-size:.78rem}
+.causes li{margin:2px 0}
+.mission{border:2px solid var(--ink);padding:10px 14px;margin:10px 0}
+.mission.win{background:var(--ink);color:#fff}
+.switch{display:flex;gap:8px;align-items:flex-start;font-size:.88rem}
+.switch input{margin-top:4px}
+
+/* ---------- Diagnostic ---------- */
+.case{border:2px solid var(--ink);padding:14px;margin:0 0 16px}
+.case h3{margin:0 0 6px}
+.case pre{font-family:var(--mono);font-size:.8rem;background:var(--g1);border:1px solid var(--g2);padding:8px;overflow-x:auto;margin:8px 0;white-space:pre}
+.choices{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.choices button{text-align:left;border:1px solid var(--ink);background:var(--paper);padding:8px 10px;cursor:pointer}
+.choices button:hover:not(:disabled){background:var(--g1)}
+.choices button.good{background:var(--ink);color:#fff;font-weight:600}
+.choices button.bad{text-decoration:line-through;color:var(--g4);border-style:dashed}
+.choices button:disabled{cursor:default}
+.fb{margin-top:8px;border-left:5px solid var(--ink);padding:6px 10px;background:var(--g1);display:none}
+.fb.show{display:block}
+.progress{font-family:var(--mono)}
+
+/* ---------- Association ---------- */
+.assoc{display:grid;grid-template-columns:170px 1fr 1fr;gap:8px;align-items:stretch}
+.assoc .hd{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;font-weight:700;border-bottom:2px solid var(--ink);padding-bottom:4px}
+.assoc .el{border:2px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;padding:10px;display:flex;align-items:center}
+.slot{border:2px dashed var(--g3);min-height:58px;padding:8px;cursor:pointer;display:flex;align-items:center;font-size:.9rem;color:var(--g3)}
+.slot.armed{border-color:var(--ink);background:var(--g1);color:var(--ink)}
+.slot.done{border:2px solid var(--ink);color:var(--ink);cursor:default;background:var(--paper)}
+.slot.done::before{content:"✓ ";font-weight:700;margin-right:4px}
+.slot.wrong{animation:shake .45s;border-color:var(--ink)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;min-height:40px}
+.card{border:1px solid var(--ink);background:var(--paper);padding:8px 10px;cursor:pointer;font-size:.9rem;max-width:300px;text-align:left}
+.card:hover{background:var(--g1)}
+.card.sel{background:var(--ink);color:#fff}
+.card .k{display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--g4)}
+.card.sel .k{color:#ccc}
+@media (max-width:700px){.assoc{grid-template-columns:1fr}.assoc .hd{display:none}.assoc .el{margin-top:10px}}
+
+/* ---------- Fiche réflexe ---------- */
+.fiche{border:2px solid var(--ink);padding:18px}
+.fiche h2{font-size:1.3rem}
+.fiche .big{font-size:1.6rem;font-weight:800;border:3px solid var(--ink);display:inline-block;padding:4px 12px;margin:6px 0 10px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:10px 0}
+.rules div{border:1px solid var(--ink);padding:8px 10px;font-size:.9rem}
+.rules b{display:block;font-size:.98rem}
+.grid-fiche th,.grid-fiche td{border:1px solid var(--ink);padding:5px 6px;font-size:.82rem;text-align:center}
+.grid-fiche th{background:var(--g2)}
+.grid-fiche td:first-child,.grid-fiche td:nth-child(2){text-align:left}
+.grid-fiche td{height:26px}
+.sq{display:inline-block;width:13px;height:13px;border:1.5px solid var(--ink);vertical-align:-2px}
+.steps{padding-left:20px}
+.steps li{margin:4px 0}
+.sign{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;font-size:.85rem}
+.sign div{border-top:1px solid var(--ink);padding-top:4px;min-height:40px}
+footer{max-width:1180px;margin:0 auto;padding:12px 16px 30px;border-top:1px solid var(--ink);font-size:.8rem;color:var(--g4)}
+
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  html,body{font-size:11.5px}
+  header,nav,footer,section:not(#s-fiche),.no-print{display:none!important}
+  main{padding:0;max-width:none}
+  #s-fiche{display:block!important}
+  .fiche{border:0;padding:0}
+  .grid-fiche{page-break-inside:auto}
+  .grid-fiche tr{page-break-inside:avoid}
+  .p-break{page-break-before:always}
+}
+
+/* =====================================================================
+   COULEURS COOLORS — base noir et blanc conservée, accents par palette.
+   Les variables sont réécrites par le JS (sélecteur de palette).
+   ===================================================================== */
+:root{
+  --acc:#264653; --ok:#2a9d8f; --lost:#e76f51; --warn:#e9c46a;
+  --on-acc:#fff; --on-ok:#111; --on-lost:#111; --on-warn:#111;
+}
+@supports (color: color-mix(in srgb, red 50%, white)){
+  :root{ --acc-t: color-mix(in srgb, var(--acc) 12%, #fff); --ok-t: color-mix(in srgb, var(--ok) 16%, #fff);
+         --lost-t: color-mix(in srgb, var(--lost) 16%, #fff); --warn-t: color-mix(in srgb, var(--warn) 22%, #fff); }
+}
+@supports not (color: color-mix(in srgb, red 50%, white)){
+  :root{ --acc-t:#f3f3f3; --ok-t:#f3f3f3; --lost-t:#f0f0f0; --warn-t:#f3f3f3; }
+}
+header{border-bottom-color:var(--acc)}
+nav button[aria-selected="true"]{border-bottom-color:var(--acc);color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.btn.pri:hover{background:var(--acc);filter:brightness(1.15)}
+.hyp{border-color:var(--warn);background:var(--warn-t)}
+.box{border-color:var(--acc)}
+input[type=checkbox],input[type=range]{accent-color:var(--acc)}
+.cfg input[type=checkbox]{accent-color:var(--acc)}
+/* Intro */
+.node .tag{border-color:var(--acc);color:var(--acc)}
+@keyframes hit{0%{background:var(--ok);color:var(--on-ok)}100%{background:var(--paper)}}
+.node.fail{border-color:var(--lost);background:var(--lost-t)}
+.token{background:var(--acc)}
+.token.lost{background:var(--lost)}
+.token.saved{background:var(--ok)}
+.verdict{border-left-color:var(--acc);background:var(--acc-t)}
+.verdict.lost{background:var(--lost);color:var(--on-lost);border-left-color:var(--ink)}
+.verdict.ok{border-left-color:var(--ok);background:var(--ok-t)}
+/* Simulateur */
+.cfg th{border-bottom-color:var(--acc)}
+.cfg tr.eq td{border-top-color:var(--acc)}
+.cfg .type{border-color:var(--acc);color:var(--acc)}
+.lostb{background:var(--lost);color:var(--on-lost)}
+.counter div:nth-child(2){border-color:var(--ok);background:var(--ok-t)}
+.counter .neg{background:var(--lost);color:var(--on-lost);border-color:var(--lost)}
+.daybar{background:linear-gradient(90deg,var(--acc-t) 0 29.16%,#fff 29.16% 79.16%,var(--acc-t) 79.16%)}
+.daybar i{background:var(--acc)}
+.journal{border-color:var(--acc)}
+.journal th{border-bottom-color:var(--acc)}
+.journal tr.lost td{background:var(--lost-t);color:#333}
+.journal tr.lost td.st{background:var(--lost);color:var(--on-lost)}
+.journal tr.ok td.st{box-shadow:inset 4px 0 0 var(--ok)}
+.mission{border-color:var(--acc)}
+.mission.win{background:var(--ok);color:var(--on-ok);border-color:var(--ok)}
+/* Diagnostic */
+.case{border-color:var(--acc)}
+.choices button.good{background:var(--ok);color:var(--on-ok);border-color:var(--ok)}
+.choices button.bad{border-color:var(--lost);background:var(--lost-t)}
+.fb{border-left-color:var(--acc);background:var(--acc-t)}
+.fb.good{border-left-color:var(--ok);background:var(--ok-t)}
+.fb.bad{border-left-color:var(--lost);background:var(--lost-t)}
+/* Association */
+.assoc .hd{border-bottom-color:var(--acc)}
+.assoc .el{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.slot.armed{border-color:var(--warn);background:var(--warn-t)}
+.slot.done{border-color:var(--ok);background:var(--ok-t)}
+.slot.wrong{border-color:var(--lost);background:var(--lost-t)}
+.card.sel{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+/* Fiche */
+.fiche{border-color:var(--acc)}
+.fiche .big{border-color:var(--acc);color:var(--acc)}
+.rules div{border-color:var(--acc);border-left-width:5px}
+.grid-fiche th{background:var(--acc-t)}
+footer{border-top-color:var(--acc)}
+/* Sélecteur de palette */
+.pal{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:.82rem}
+.pal button{display:flex;align-items:center;gap:6px;border:1px solid var(--g2);background:var(--paper);padding:3px 8px 3px 4px;cursor:pointer}
+.pal button[aria-pressed="true"]{border:2px solid var(--ink);font-weight:700}
+.pal .sw{display:flex}
+.pal .sw i{width:12px;height:18px;display:block}
+.pal a{color:var(--g4)}
+@media print{ .pal{display:none} }
+
+/* =====================================================================
+   DYNAMIQUE — rythme visuel
+   ===================================================================== */
+html.salle{font-size:119%}
+main{overflow-x:clip}
+section.on{animation:secIn .45s ease-out}
+@keyframes secIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease, transform .6s ease}
+.reveal.vis{opacity:1;transform:none}
+/* Outils */
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tgl{border:1px solid var(--g2);background:var(--paper);padding:3px 10px;font-size:.8rem;cursor:pointer}
+.tgl[aria-pressed="true"]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+/* Progression */
+nav .in{align-items:center}
+nav button.done::after{content:" ✓";color:var(--ok);font-weight:800}
+.prog-txt{margin-left:auto;padding-left:12px;font-family:var(--mono);font-size:.8rem;color:var(--g4);white-space:nowrap}
+.prog{height:4px;background:var(--g2)}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--ok));transition:width .8s cubic-bezier(.2,.8,.2,1)}
+/* Bannière */
+.hero{background:var(--acc);color:var(--on-acc);margin:-18px -16px 22px;padding:30px 24px;display:grid;grid-template-columns:1.15fr 1fr;gap:22px;align-items:center;overflow:hidden;position:relative}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;border:28px solid currentColor;opacity:.06}
+.kicker{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;opacity:.8;font-weight:700}
+.hero-t{font-size:2.3rem;font-weight:800;line-height:1.08;margin:8px 0 10px;animation:heroIn .8s ease-out}
+@keyframes heroIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
+.hero p{max-width:460px;opacity:.92}
+.hero svg{width:100%;max-width:380px;justify-self:center;color:var(--on-acc)}
+.btn.light{background:var(--on-acc);color:var(--acc);border-color:var(--on-acc)}
+.btn.light:hover{background:var(--on-acc);filter:brightness(.92)}
+.btn.ghost{background:transparent;color:inherit;border-color:currentColor}
+.btn.ghost:hover{background:rgba(127,127,127,.18)}
+.hero .badge{animation:hBadge 6s infinite ease-in-out}
+.hero .chip{fill:var(--acc)}
+@keyframes hBadge{0%,8%{transform:translateX(0)}28%,62%{transform:translateX(70px)}85%,100%{transform:translateX(0)}}
+.hero .led{fill:currentColor;opacity:.35;animation:hLed 6s infinite}
+@keyframes hLed{0%,27%{opacity:.35;fill:currentColor}30%,48%{opacity:1;fill:var(--warn)}52%,100%{opacity:.35;fill:currentColor}}
+.hero .ln{fill:currentColor;transform-box:fill-box;transform-origin:left center;transform:scaleX(0)}
+.hero .l1{animation:hL1 6s infinite}.hero .l2{animation:hL2 6s infinite}.hero .l4{animation:hL4 6s infinite}.hero .l5{animation:hL5 6s infinite}
+@keyframes hL1{0%,32%{transform:scaleX(0)}38%,94%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+@keyframes hL2{0%,40%{transform:scaleX(0)}46%,94%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+@keyframes hL4{0%,56%{transform:scaleX(0)}62%,94%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+@keyframes hL5{0%,64%{transform:scaleX(0)}70%,94%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+.hero .l3{stroke:var(--warn);fill:var(--warn);opacity:0;animation:hL3 6s infinite}
+.hero .l3 rect{fill:none}
+@keyframes hL3{0%,48%{opacity:0}52%{opacity:1}58%{opacity:.25}64%{opacity:1}70%{opacity:.25}76%,94%{opacity:1}100%{opacity:0}}
+/* Cartes À retenir */
+.memo{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.mcard{border:2px solid var(--acc);padding:14px 14px 14px 58px;position:relative;font-size:.92rem;background:var(--paper);transition:transform .2s, box-shadow .2s, opacity .6s, translate .6s}
+.mcard:hover{transform:translateY(-3px);box-shadow:6px 6px 0 var(--acc)}
+.mcard > b:first-of-type{display:block;font-size:1.02rem;margin-bottom:2px}
+.mnum{position:absolute;left:12px;top:12px;width:34px;height:34px;border-radius:50%;background:var(--acc);color:var(--on-acc);display:flex;align-items:center;justify-content:center;font-weight:800;font-family:var(--mono)}
+.mcard:nth-child(2) .mnum{background:var(--warn);color:var(--on-warn)}
+.mcard:nth-child(3) .mnum{background:var(--ok);color:var(--on-ok)}
+.mcard:nth-child(4) .mnum{background:var(--lost);color:var(--on-lost)}
+/* Bandeau 100 accès */
+.band{background:#111;color:#fff;margin:30px -16px 0;padding:30px 24px;display:grid;grid-template-columns:1fr minmax(0,330px);gap:26px;align-items:center}
+.huge{font-size:3.6rem;font-weight:800;line-height:1;font-family:var(--mono);letter-spacing:-.02em}
+.band .huge{color:#fff}
+.bandsub{font-size:1.15rem;margin:6px 0 14px;opacity:.9}
+.band .btn.light{background:#fff;color:#111;border-color:#fff}
+#g-msg{font-size:.9rem;max-width:420px}
+.grid100{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;max-width:300px;justify-self:center}
+.grid100 button{aspect-ratio:1;border:0;background:#fff;color:var(--acc);font-size:1.1rem;font-weight:800;padding:0;cursor:pointer;line-height:1;transition:transform .12s}
+.grid100:not(.idle) button:hover{transform:scale(1.18)}
+.grid100.idle button{cursor:default}
+.grid100 button.found{background:var(--warn);color:var(--on-warn);transform:scale(1.25);box-shadow:0 0 0 3px #fff}
+.grid100 button.nope{animation:shake .35s}
+/* Simulateur */
+.counter div.bump{animation:bump .35s}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+#s-speed{font-size:.85rem}
+/* Diagnostic en carrousel */
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--acc);background:var(--paper);font-weight:700;font-family:var(--mono);cursor:pointer;font-size:.8rem}
+.dot.cur{box-shadow:0 0 0 3px var(--acc-t), 0 0 0 5px var(--acc)}
+.dot.ok{background:var(--ok);color:var(--on-ok);border-color:var(--ok)}
+.dot.ko{background:var(--warn);color:var(--on-warn);border-color:var(--warn)}
+#cases .case{display:none}
+#cases .case.cur{display:block;animation:caseIn .45s ease-out}
+@keyframes caseIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+.case.nope{animation:shake .4s}
+.case-k{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--acc)}
+.case-end{text-align:center}
+.case-end .huge{color:var(--acc);margin:8px 0}
+/* Confettis et toasts */
+.confetti{position:fixed;width:8px;height:12px;z-index:200;pointer-events:none;margin:-6px 0 0 -4px}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:150;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 32px)}
+.toast{background:var(--acc);color:var(--on-acc);padding:11px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:toastIn .4s cubic-bezier(.2,.8,.2,1.2);font-size:.92rem}
+.toast.out{opacity:0;transform:translateY(10px);transition:.45s}
+@keyframes toastIn{from{opacity:0;transform:translateY(20px) scale(.95)}to{opacity:1;transform:none}}
+@media (max-width:760px){
+  .hero,.band{grid-template-columns:1fr}
+  .hero-t{font-size:1.8rem}
+  .huge{font-size:2.8rem}
+  .prog-txt{display:none}
+  .pal .pn,.pal > .muted{display:none}
+  .pal button{padding:3px}
+  header h1{font-size:1.2rem}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .reveal{opacity:1;transform:none}
+  .hero .ln{transform:scaleX(1)} .hero .l3{opacity:1}
+}
+.ver{display:inline-block;vertical-align:middle;font-size:.8rem;font-family:var(--mono);background:var(--acc);color:var(--on-acc);padding:1px 7px;margin-left:6px}
+/* ===== Bandeaux JavaScript inactif / erreur ===== */
+.js-warn,#js-err{background:#b00020;color:#fff;padding:12px 16px;font-size:.95rem;line-height:1.4}
+html.js .js-warn{display:none}
+@media print{ .js-warn,#js-err{display:none!important} }
+/* ===== Défi d'équipe ===== */
+nav .tab-defi{border-left:1px dashed var(--g3);margin-left:6px}
+.df-rules{display:grid;gap:8px}
+.df-rules div{border:2px solid currentColor;padding:8px 12px}
+.df-rules b{font-family:var(--mono);font-size:1.15rem;margin-right:6px}
+#df-teams{border:1px solid var(--ink);padding:4px 6px;width:100%;font-weight:400}
+.df-hud{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin:10px 0}
+.df-hud div{border:2px solid var(--acc);padding:8px 12px}
+.df-hud b{display:block;font-family:var(--mono);font-size:1.9rem;line-height:1.1}
+.df-hud .team{background:var(--acc);color:var(--on-acc)}
+.df-hud div.bump{animation:bump .3s}
+.df-client{border-left:6px solid var(--warn);background:var(--warn-t);padding:10px 14px;margin:10px 0;animation:caseIn .5s ease-out}
+.df-client p{margin:6px 0;font-size:1.05rem;font-style:italic}
+.df-mx{font-size:.84rem}
+.df-mx th,.df-mx td{border:1px solid var(--g2);padding:4px 6px;text-align:center}
+.df-mx td{font-family:var(--mono)}
+.df-mx td:first-child{text-align:left;font-family:var(--sans);white-space:nowrap}
+.df-mx th{background:var(--acc-t);font-size:.7rem;line-height:1.2}
+.df-mx td.na{color:var(--g3)}
+.df-mx td.zero{font-weight:800}
+.df-mx td.zero.hl{background:var(--lost);color:var(--on-lost)}
+.insp{border:1px dashed var(--acc);background:var(--paper);padding:1px 10px;cursor:pointer;font-size:.85rem}
+.insp:hover{background:var(--acc-t);border-style:solid}
+.val-ok{font-size:.82rem}
+.val-bad{font-size:.82rem;font-weight:700;background:var(--lost-t);box-shadow:inset 3px 0 0 var(--lost);padding:1px 5px}
+.fix{border:1px solid var(--ok);background:var(--ok);color:var(--on-ok);padding:1px 6px;cursor:pointer;font-size:.76rem;margin-left:4px}
+.val-fixed{font-size:.82rem;font-weight:700;box-shadow:inset 3px 0 0 var(--ok);padding-left:6px}
+.df-win{border:2px solid var(--ok);background:var(--ok-t);padding:10px 14px;margin-top:10px}
+.df-fail{border:2px solid var(--lost);background:var(--lost-t);padding:10px 14px;margin-top:10px}
+.df-board th,.df-board td{border-bottom:1px solid var(--g2);padding:6px 8px;text-align:left;font-size:.9rem}
+.df-board th{border-bottom:2px solid var(--acc);font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}
+.df-board tr.first td{background:var(--ok-t);font-weight:700}
+.coulisses{margin-top:16px;border:1px dashed var(--g3);padding:6px 10px;font-size:.88rem}
+.coulisses summary{cursor:pointer;color:var(--g4)}
+@media (max-width:760px){ .df-hud{grid-template-columns:1fr 1fr}.df-hud .team{grid-column:1/-1} }
+/* ===== Évaluations ===== */
+.ev-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:14px 0}
+.ev-card{border:2px solid var(--acc);border-top-width:8px;padding:16px;display:flex;flex-direction:column;gap:8px;background:var(--paper);min-width:0}
+.ev-card:nth-child(2){border-top-color:var(--warn)}
+.ev-card:nth-child(3){border-top-color:var(--ok)}
+.ev-card h3{margin:0;font-size:1.25rem}
+.ev-card p{margin:0}
+.ev-card .btn{margin-top:auto;align-self:flex-start}
+.ev-ic{font-size:1.6rem}
+.ev-last{font-size:.88rem;background:var(--acc-t);padding:4px 8px}
+.ev-top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:6px}
+.ev-bar{height:6px;background:var(--g2);margin-bottom:12px}
+.ev-bar i{display:block;height:100%;background:var(--acc);transition:width .4s}
+.ev-q{border:2px solid var(--acc);padding:14px}
+.ev-q h3{margin:4px 0 10px;font-size:1.1rem}
+.ev-q h3:focus{outline:none}
+.choices button[aria-pressed="true"]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.ev-res{border:2px solid var(--acc);padding:16px;display:flex;flex-direction:column;gap:12px}
+.ev-score{font-family:var(--mono);font-size:3rem;font-weight:800;line-height:1}
+.ev-badge{display:inline-block;padding:3px 10px;font-weight:700;border:2px solid currentColor;align-self:flex-start}
+.ev-badge.ok{background:var(--ok);color:var(--on-ok);border-color:var(--ok)}
+.ev-badge.ko{background:var(--lost);color:var(--on-lost);border-color:var(--lost)}
+.ev-by{display:grid;gap:8px}
+.ev-by .r2{display:grid;grid-template-columns:150px 1fr 64px;gap:8px;align-items:center;font-size:.9rem}
+.ev-by .r2 span:last-child{font-family:var(--mono);text-align:right}
+.ev-meter{height:12px;background:var(--g2)}
+.ev-meter i{display:block;height:100%;background:var(--ok)}
+.ev-meter i.low{background:var(--lost)}
+.ev-corr{border-left:5px solid var(--lost);background:var(--lost-t);padding:8px 12px;margin:8px 0;font-size:.92rem}
+.ev-corr b{display:block}
+@media (max-width:520px){ .ev-by .r2{grid-template-columns:104px 1fr 44px} }
+/* ===== Accessibilité (audit du 27/11/2026) ===== */
+:root{ --g3t:#6b6b6b; }                       /* gris pour le TEXTE : 5,3:1 sur blanc (le --g3 reste pour les filets) */
+.node.off,.node.off small,.cfg .na,.slot,.lostb.zero,.df-mx td.na{color:var(--g3t)}
+.slot.armed,.slot.done{color:var(--ink)}
+/* Coche d'étape validée : pastille pleine, texte choisi par calcul de contraste */
+nav button.done::after{content:"✓";display:inline-block;margin-left:6px;min-width:1.25em;text-align:center;background:var(--ok);color:var(--on-ok);border-radius:50%;font-size:.78em;line-height:1.25em;font-weight:800}
+/* Onglets */
+nav .tabs{display:flex}
+nav button:focus-visible,.dot:focus-visible,.slot:focus-visible,.card:focus-visible,.insp:focus-visible,.fix:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+/* Cibles tactiles : 24 px minimum */
+.cfg input[type=checkbox]{width:24px;height:24px}
+.switch input[type=checkbox]{width:20px;height:20px;flex:0 0 auto;margin-top:1px}
+.insp{min-height:28px;min-width:44px}
+.fix{min-height:28px;padding:2px 8px}
+.tgl{min-height:30px}
+.pal button{min-height:28px}
+/* Pastilles du diagnostic : un symbole en plus de la couleur */
+.dot{width:auto;min-width:36px;height:36px;padding:0 6px}
+.dots-legend{font-size:.8rem;color:var(--g4);margin:0 0 10px}
+@media print{
+  html.js,html.js body{font-size:11.5px!important}   /* ni le mode salle ni la taille choisie ne grossissent la fiche imprimée */
+  .reveal{opacity:1!important;transform:none!important}
+  #toasts,.tools,.prog{display:none!important}
+}
+/* =====================================================================
+   V5 : ACCESSIBILITÉ VISUELLE (contraste, daltonisme, basse vision, dyslexie)
+   Règle de fond : aucun état ne repose sur la couleur seule (texte, symbole ou forme en plus).
+   ===================================================================== */
+html.fs1{font-size:125%} html.fs2{font-size:150%} html.fs3{font-size:200%}
+html.lisible,html.lisible body,html.lisible button,html.lisible select,html.lisible input,html.lisible textarea{font-family:Verdana,Tahoma,"Trebuchet MS",sans-serif}
+html.lisible{--ls:.02em;--ws:.08em;--lh:1.7}
+html.espace{--ls:.05em;--ws:.16em;--lh:1.9}
+html.lisible .df-client p,html.lisible i,html.lisible em{font-style:normal}
+/* Lien d'évitement et focus renforcé (double anneau, visible sur fond clair comme sombre) */
+.skip{position:absolute;left:8px;top:-80px;background:var(--ink);color:var(--paper);padding:10px 14px;z-index:300;font-weight:700;text-decoration:underline}
+.skip:focus{top:8px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 6px var(--paper)}
+#main:focus{outline:none;box-shadow:none}
+/* Réponses : un symbole double la couleur */
+.choices button.good::after{content:" ✓";font-weight:800}
+.choices button.bad::after{content:" ✕";font-weight:800}
+/* Panneau Accessibilité */
+.a11y{border:2px solid var(--ink);margin-top:10px;padding:8px 12px;background:var(--paper)}
+.a11y summary{cursor:pointer;font-weight:700;min-height:28px;display:flex;align-items:center}
+.a11y-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:10px}
+.a11y fieldset{border:1px solid var(--ink);margin:0;padding:8px 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.a11y legend{font-weight:700;padding:0 4px}
+.a11y label{display:flex;gap:8px;align-items:flex-start;font-size:.92rem}
+.a11y input[type=radio],.a11y input[type=checkbox]{width:20px;height:20px;flex:0 0 auto;margin-top:1px;accent-color:var(--acc)}
+.a11y .fsrow{display:flex;flex-wrap:wrap;gap:6px}
+.a11y .fsbtn{min-height:40px;min-width:56px;padding:4px 10px}
+.a11y .fsbtn[aria-pressed="true"]{background:var(--acc);color:var(--on-acc)}
+/* Animations réduites sur demande (en plus de la préférence du système) */
+html.calme *,html.calme *::before,html.calme *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+html.calme .reveal{opacity:1;transform:none}
+html.calme .hero .ln{transform:scaleX(1)} html.calme .hero .l3{opacity:1}
+/* Contraste élevé (clair et sombre) */
+html.hc a,html.hcd a{text-decoration:underline}
+html.hc .prog,html.hc .ev-bar,html.hc .ev-meter,html.hcd .prog,html.hcd .ev-bar,html.hcd .ev-meter{background:var(--paper);border:1px solid var(--ink)}
+html.hc :focus-visible,html.hcd :focus-visible{outline-width:4px}
+html.hcd{color-scheme:dark}
+html.hcd input,html.hcd textarea,html.hcd select{background:var(--paper);color:var(--ink)}
+html.hcd .node.off{background:repeating-linear-gradient(45deg,var(--paper) 0 8px,var(--g1) 8px 16px)}
+html.hcd .daybar{background:linear-gradient(90deg,var(--acc-t) 0 29.16%,var(--paper) 29.16% 79.16%,var(--acc-t) 79.16%)}
+html.hcd .journal tr.lost td{color:var(--ink)}
+html.hcd .card.sel .k{color:var(--on-acc)}
+html.hcd .grid100 button{color:#000}
+html.hcd .journal tr.lost td.st{color:var(--on-lost)}
+.a11y fieldset{color:var(--ink)}
+/* Reflow à 200 % : rien ne doit être rogné sur un écran étroit */
+.daybar span:nth-of-type(1){transform:none}
+.daybar span:last-of-type{transform:translateX(-100%)}
+.fiche .big{max-width:100%;overflow-wrap:anywhere}   /* certains navigateurs donnent au fieldset une couleur de texte propre */
+/* Mode forcé du système (contraste Windows) */
+@media (forced-colors: active){
+  .btn,.opt,.card,.choices button,.dot,.tgl,.pal button,nav button,.fsbtn{border:2px solid ButtonText}
+  button[aria-pressed="true"],nav button[aria-selected="true"],.dot.cur{outline:3px solid Highlight}
+  .ev-meter,.ev-bar,.prog{border:1px solid CanvasText}
+  .ev-meter i,.ev-bar i,.prog i{background:Highlight;forced-color-adjust:none}
+}
+@media print{
+  .a11y,.skip{display:none!important}
+  html.hcd{--paper:#fff!important;--ink:#000!important;--g1:#f3f3f3!important;--g2:#999!important;--g3:#777!important;--g3t:#555!important;--g4:#333!important;--acc:#000!important;--ok:#000!important;--lost:#000!important;--warn:#ddd!important;--on-acc:#fff!important;--on-ok:#fff!important;--on-lost:#fff!important;--on-warn:#000!important;--acc-t:#f3f3f3!important;--ok-t:#f3f3f3!important;--lost-t:#f3f3f3!important;--warn-t:#f3f3f3!important}
+}
+</style>
+</head>
+<body>
+<div class="js-warn" role="alert"><b>⚠ Ce lecteur n’exécute pas le JavaScript : le module ne peut pas fonctionner ici.</b><br>Sur téléphone, n’ouvre pas le fichier dans l’aperçu de la messagerie ou du gestionnaire de fichiers. Ouvre-le dans le navigateur (Chrome, Safari, Edge ou Firefox), ou héberge-le sur une page web.</div>
+<div id="js-err" role="alert" style="display:none"></div>
+<a class="skip" href="#main">Aller au contenu</a>
+
+<header>
+  <h1>Codes édition, suivi sur passage, suivi sur alarme <span class="ver">v5</span></h1>
+  <p>Logiciel de contrôle d’accès SMI — SM400, SM100, Wave IO · Module autonome · Site et données 100 % fictifs</p>
+  <div class="pal" id="pal" aria-label="Palette de couleurs"><span class="muted">Palette Coolors :</span></div>
+  <div class="tools">
+    <button type="button" class="tgl" id="t-snd" aria-pressed="false">🔈 Son</button>
+    <button type="button" class="tgl" id="t-salle" aria-pressed="false">🖥 Mode salle (gros texte)</button>
+    <button type="button" class="tgl" id="t-reset">↺ Remettre la progression à zéro</button>
+    <button type="button" class="tgl" data-tabgo="s-defi">🎓 Défi d’équipe (formateur)</button>
+  </div>
+  <details class="a11y" id="a11y">
+    <summary>♿ Accessibilité et confort de lecture</summary>
+    <div class="a11y-grid">
+      <fieldset>
+        <legend>Contraste et couleurs</legend>
+        <label><input type="radio" name="a-theme" value="normal" checked> Normal (palettes de couleurs)</label>
+        <label><input type="radio" name="a-theme" value="hc"> Contraste élevé, fond clair</label>
+        <label><input type="radio" name="a-theme" value="hcd"> Contraste élevé, fond sombre</label>
+        <p class="small muted">Daltonisme : choisis la palette « Daltonisme » plus haut. Les thèmes contrastés remplacent la palette. Dans tous les cas, un état n’est jamais indiqué par la couleur seule.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Taille du texte</legend>
+        <div class="fsrow">
+          <button type="button" class="btn fsbtn" data-fs="0" aria-pressed="true" aria-label="Taille du texte 100 %">A</button>
+          <button type="button" class="btn fsbtn" data-fs="1" aria-pressed="false" aria-label="Taille du texte 125 %">A+</button>
+          <button type="button" class="btn fsbtn" data-fs="2" aria-pressed="false" aria-label="Taille du texte 150 %">A++</button>
+          <button type="button" class="btn fsbtn" data-fs="3" aria-pressed="false" aria-label="Taille du texte 200 %">A+++</button>
+        </div>
+        <p class="small muted">100 %, 125 %, 150 % ou 200 %.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Lecture</legend>
+        <label><input type="checkbox" id="a-lisible"> Police lisible (Verdana, sans italique)</label>
+        <label><input type="checkbox" id="a-espace"> Espacement du texte augmenté</label>
+        <label><input type="checkbox" id="a-calme"> Réduire les animations et les confettis</label>
+        <label><input type="checkbox" id="a-voix"> <span>Lire les questions et les corrections à voix haute <small id="a-voix-note"></small></span></label>
+      </fieldset>
+    </div>
+    <div class="row" style="margin-top:10px"><button type="button" class="btn" id="a-reset">↺ Réglages par défaut</button></div>
+  </details>
+</header>
+
+<nav aria-label="Étapes du module">
+  <div class="in">
+    <div class="tabs" role="tablist" aria-label="Étapes du module (flèches gauche et droite pour changer d’onglet)">
+      <button role="tab" data-tab="s-intro" aria-selected="true">1 · La chaîne</button>
+      <button role="tab" data-tab="s-sim" aria-selected="false">2 · Simulateur</button>
+      <button role="tab" data-tab="s-diag" aria-selected="false">3 · Diagnostic</button>
+      <button role="tab" data-tab="s-assoc" aria-selected="false">4 · Association</button>
+      <button role="tab" data-tab="s-fiche" aria-selected="false">5 · Fiche réflexe</button>
+      <button role="tab" data-tab="s-eval" aria-selected="false">📝 Évaluations</button>
+      <button role="tab" data-tab="s-defi" aria-selected="false" class="tab-defi">🎓 Défi d’équipe</button>
+    </div>
+    <span class="prog-txt" id="prog-txt">0/5 étapes</span>
+  </div>
+  <div class="prog"><i id="prog-bar"></i></div>
+</nav>
+<div id="toasts" aria-live="polite"></div>
+
+<main id="main" tabindex="-1">
+
+<!-- ======================= 1. INTRO ======================= -->
+<section id="s-intro" class="on">
+  <div class="hero">
+    <div>
+      <div class="kicker">Contrôle d’accès SMI · Historisation</div>
+      <div class="hero-t">Une case oubliée,<br>des logs perdus.</div>
+      <p>Sans alarme ni message d’erreur. On ne découvre le trou que le jour où le client cherche un événement.</p>
+      <div class="row"><button class="btn light" data-goto="chain">▶ Voir la chaîne</button><button class="btn ghost" data-tabgo="s-sim">Aller au simulateur</button></div>
+    </div>
+    <svg viewBox="0 0 320 150" role="img" aria-label="Un badge passe devant le lecteur ; les lignes s’ajoutent à l’historique, sauf une, perdue.">
+      <rect x="140" y="22" width="40" height="70" rx="6" fill="none" stroke="currentColor" stroke-width="3"/>
+      <circle class="led" cx="160" cy="38" r="5"/>
+      <rect x="150" y="54" width="20" height="26" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".6"/>
+      <g class="badge"><rect x="14" y="44" width="56" height="36" rx="5" fill="currentColor"/><rect x="22" y="52" width="14" height="14" rx="2" class="chip"/><rect x="40" y="54" width="24" height="4" class="chip"/><rect x="40" y="62" width="18" height="4" class="chip"/></g>
+      <path d="M186 57 H206" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/>
+      <rect x="210" y="14" width="100" height="122" rx="6" fill="none" stroke="currentColor" stroke-width="3"/>
+      <text x="220" y="31" font-size="10" font-weight="700" fill="currentColor">HISTORIQUE</text>
+      <rect class="ln l1" x="220" y="42" width="78" height="9" rx="2"/>
+      <rect class="ln l2" x="220" y="60" width="64" height="9" rx="2"/>
+      <g class="l3"><rect x="220" y="78" width="78" height="9" rx="2" fill="none" stroke-dasharray="4 3" stroke-width="2"/><text x="304" y="87" font-size="12" font-weight="800">?</text></g>
+      <rect class="ln l4" x="220" y="96" width="70" height="9" rx="2"/>
+      <rect class="ln l5" x="220" y="114" width="56" height="9" rx="2"/>
+    </svg>
+  </div>
+  <h2>Un événement ne s’historise que si toute la chaîne est en place</h2>
+  <p class="lead">Un badge passe, une porte reste ouverte… L’événement doit franchir chaque maillon pour arriver dans l’historique. <b>Si un seul maillon manque, il est perdu, sans message d’erreur.</b> Clique sur les maillons pour les casser ou les réparer, puis envoie un événement.</p>
+
+  <div class="chain" id="chain">
+    <div class="node" id="n0"><span class="tag">Porte</span>Événement<small id="n0s">Accord · 02:00</small></div>
+    <div class="link" id="l1"></div>
+    <button class="node" id="n1" title="Cliquer pour activer / désactiver"><span class="tag">Chaque équipement</span>Code édition<small id="n1s">actif</small></button>
+    <div class="link" id="l2"></div>
+    <button class="node" id="n2" title="Cliquer pour changer la plage"><span class="tag">Dans le code édition</span>Plage horaire<small id="n2s">24/24</small></button>
+    <div class="link" id="l3"></div>
+    <button class="node" id="n3" title="Cliquer pour activer / désactiver"><span class="tag" id="n3t">Chaque accès SM100</span><span id="n3l">Suivi sur passage</span><small id="n3s">actif</small></button>
+    <div class="link" id="l4"></div>
+    <div class="node" id="n4"><span class="tag">Logiciel</span>Historique<small id="n4s">—</small></div>
+    <div class="token" id="token"></div>
+  </div>
+
+  <div class="ctrls">
+    <label>Type d’événement
+      <select id="i-type">
+        <option value="accord">Accord (badge accepté)</option>
+        <option value="refus">Refus (badge refusé)</option>
+        <option value="alarme">Alarme de porte</option>
+      </select>
+    </label>
+    <label>Heure de l’événement : <span id="i-hlab">02:00</span>
+      <input type="range" id="i-hour" min="0" max="23" value="2">
+    </label>
+    <label>Envoyer
+      <span class="row"><button class="btn pri" id="i-go">▶ Envoyer l’événement</button></span>
+    </label>
+  </div>
+  <div class="verdict" id="i-verdict" aria-live="polite">Prêt. La configuration est complète : envoie un événement pour voir le trajet.</div>
+  <p class="score-mini" id="i-score">Historisés : 0 · Perdus : 0</p>
+
+  <h3>Scénarios guidés</h3>
+  <div class="row">
+    <button class="btn" data-sc="ok">① Tout est en place</button>
+    <button class="btn" data-sc="nuit">② Plage « heures ouvrées » + badge à 02:00</button>
+    <button class="btn" data-sc="passage">③ Suivi sur passage oublié</button>
+    <button class="btn" data-sc="alarme">④ Alarme, suivi sur alarme oublié</button>
+    <button class="btn" data-sc="code">⑤ Pas de code édition</button>
+  </div>
+
+  <h3>À retenir</h3>
+  <div class="memo">
+    <div class="mcard reveal"><span class="mnum">1</span><b>Code édition</b>Obligatoire : il permet d’historiser les événements. Sur <b>tous</b> les SM100, SM400 et Wave IO.</div>
+    <div class="mcard reveal"><span class="mnum">2</span><b>Plage 24/24</b>À ne pas oublier dans le code édition : c’est elle qui permet l’historisation à toute heure.</div>
+    <div class="mcard reveal"><span class="mnum">3</span><b>Suivi sur passage</b>Historise les <b>accords et les refus</b>. Dans <b>chaque accès</b> SM100.</div>
+    <div class="mcard reveal"><span class="mnum">4</span><b>Suivi sur alarme</b>Historise les <b>alarmes de porte</b>. Dans <b>chaque SM100</b>.</div>
+  </div>
+
+  <div class="band reveal" id="band">
+    <div>
+      <div class="huge"><span id="b-count">0</span> accès</div>
+      <div class="bandsub">= <span id="b-count2">0</span> fois la même manip. Sur un site de 100 accès : 100 fois. Un seul oubli suffit pour perdre des logs.</div>
+      <p><b>Mini-défi.</b> Sur ces 20 accès, un seul n’a pas son suivi sur passage. Trouve-le le plus vite possible.</p>
+      <div class="row"><button class="btn light" id="g-start">▶ Lancer le défi</button><span id="g-msg" aria-live="polite"></span></div>
+      <p class="small" id="g-best" style="opacity:.75;margin-bottom:0"></p>
+    </div>
+    <div class="grid100 idle" id="grid100" aria-label="20 accès"></div>
+  </div>
+</section>
+
+<!-- ======================= 2. SIMULATEUR ======================= -->
+<section id="s-sim">
+  <h2>Simulateur : une journée sur le site fictif « Parc du Moulin »</h2>
+  <p class="lead">Configure les équipements comme dans le logiciel, puis lance une journée de 24 h. Le journal montre ce qui est historisé, ce qui est perdu, et pourquoi. <b>Objectif : 0 log perdu.</b></p>
+
+  <div class="row no-print" style="margin-bottom:8px">
+    <span class="small muted">Point de départ :</span>
+    <button class="btn" data-preset="vide">Équipements neufs (rien de configuré)</button>
+    <button class="btn" data-preset="piege">Site « livré vite » (oublis réalistes)</button>
+    <button class="btn" data-preset="hasard">Oublis au hasard</button>
+    <button class="btn" data-preset="conforme">Configuration conforme</button>
+  </div>
+
+  <div class="mission" id="mission">Mission : trouve et corrige tous les oublis, puis relance une journée. <span id="m-pts"></span></div>
+
+  <div class="simgrid">
+    <div>
+      <h3>Configuration des équipements</h3>
+      <div class="tablewrap">
+      <table class="cfg" id="cfg">
+        <thead><tr><th>Équipement / accès</th><th>Code édition</th><th>Plage horaire</th><th>Suivi alarme</th><th>Suivi passage</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      </div>
+      <p class="small muted">Le site, les noms et les numéros de badge sont fictifs. Le nombre d’accès par SM100 et le rattachement aux SM400 sont illustratifs.</p>
+      <div class="hyp">
+        <label class="switch"><input type="checkbox" id="h1" checked>
+          <span><b>HYPOTHÈSE À VALIDER</b> : pour un accord ou un refus, le code édition (et sa plage) du <b>SM100 parent</b> est aussi nécessaire, en plus du suivi sur passage de l’accès. Décoche pour simuler l’autre cas : seul le suivi sur passage compte.</span>
+        </label>
+      </div>
+    </div>
+
+    <div>
+      <h3>Journée simulée</h3>
+      <div class="row">
+        <button class="btn pri" id="s-run">▶ Simuler une journée</button>
+        <button class="btn" id="s-skip" disabled>⏭ Tout afficher</button>
+        <select id="s-speed" aria-label="Vitesse de la journée"><option value="6">Lente (≈ 11 s)</option><option value="12" selected>Normale (≈ 5 s)</option><option value="30">Rapide (≈ 2 s)</option></select>
+        <span class="clock" id="s-clock">--:--</span>
+      </div>
+      <div class="daybar" id="s-bar"><i></i><span style="left:0">00h</span><span style="left:29.16%">07h</span><span style="left:79.16%">19h</span><span style="left:100%">24h</span></div>
+      <div style="height:14px"></div>
+      <div class="counter">
+        <div><b id="c-tot">0</b>événements</div>
+        <div><b id="c-ok">0</b>historisés</div>
+        <div class="neg"><b id="c-lost">0</b>logs perdus</div>
+      </div>
+      <div class="row small" style="margin:6px 0">
+        <label class="switch"><input type="checkbox" id="s-exploit"> <span><b>Vue exploitant</b> : afficher seulement ce que le client verra dans son historique</span></label>
+      </div>
+      <div class="row small" style="margin:0 0 6px">
+        <label class="switch"><input type="checkbox" id="s-onlylost"> <span>N’afficher que les événements perdus</span></label>
+      </div>
+      <div class="journal" id="journal">
+        <table><thead><tr><th>Heure</th><th>Équipement / accès</th><th>Événement</th><th>Statut</th></tr></thead><tbody id="j-body"><tr><td colspan="4" class="muted" style="font-family:var(--sans)">Lance une journée pour remplir le journal.</td></tr></tbody></table>
+      </div>
+      <div id="s-causes" class="box" style="display:none"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 3. DIAGNOSTIC ======================= -->
+<section id="s-diag">
+  <h2>Cas de diagnostic</h2>
+  <p class="lead">Un client appelle : il manque des choses dans son historique. Choisis la cause la plus probable. Le feedback est immédiat ; un seul essai compte pour le score.</p>
+  <div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="dots" id="d-dots"></div><p class="progress" id="d-score" style="margin:0">Score : 0 / 0</p></div>
+  <p class="dots-legend">✓ bon du premier coup · ↻ bon après une erreur</p>
+  <div id="cases"></div>
+  <div class="row"><button class="btn" id="d-reset">↺ Recommencer les cas</button></div>
+</section>
+
+<!-- ======================= 4. ASSOCIATION ======================= -->
+<section id="s-assoc">
+  <h2>Association : quoi, où, pour historiser quoi ?</h2>
+  <p class="lead">Clique sur une carte, puis sur la case qui lui correspond. Une bonne réponse se verrouille ; une erreur est expliquée.</p>
+  <p class="progress" id="a-score">Placées : 0 / 8 · Erreurs : 0</p>
+  <div class="assoc" id="assoc">
+    <div class="hd">Élément</div><div class="hd">Où le mettre</div><div class="hd">Ce qu’il permet d’historiser</div>
+  </div>
+  <div class="pool" id="pool"></div>
+  <div class="verdict" id="a-fb" aria-live="polite">Sélectionne une carte.</div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="a-reset">↺ Mélanger et recommencer</button></div>
+</section>
+
+<!-- ======================= 5. FICHE ======================= -->
+<section id="s-fiche">
+  <div class="row no-print" style="margin-bottom:12px">
+    <button class="btn pri" id="f-print">🖨 Imprimer la fiche (A4)</button>
+    <label class="small">Lignes de la grille :
+      <select id="f-n"><option value="20" selected>20</option><option value="40">40</option><option value="60">60</option><option value="100">100</option></select>
+    </label>
+    <button class="btn" id="f-read">✓ J’ai lu la méthode de recette</button>
+  </div>
+  <p class="small muted no-print" style="margin-top:-4px">Seule la fiche s’imprime. Pour un PDF : imprimante « Microsoft Print to PDF ». L’étape se valide quand tu imprimes la fiche ou que tu confirmes l’avoir lue.</p>
+  <div class="fiche">
+    <h2>Fiche réflexe — Recette de l’historisation</h2>
+    <div class="small muted">Codes édition · Suivi sur passage · Suivi sur alarme — SM400 / SM100 / Wave IO</div>
+    <div class="big">100 accès = 100 vérifications</div>
+    <div class="rules">
+      <div><b>Code édition</b>Obligatoire. Sur <u>tous</u> les SM100, SM400 et Wave IO. Permet d’historiser les événements.</div>
+      <div><b>Plage horaire 24/24</b>À ne pas oublier dans le code édition. Sans elle, les événements hors plage ne sont pas historisés.</div>
+      <div><b>Suivi sur passage</b>Dans <u>chaque accès</u> SM100. Historise les accords et les refus.</div>
+      <div><b>Suivi sur alarme</b>Dans <u>chaque SM100</u>. Historise les alarmes de porte.</div>
+    </div>
+
+    <h3>Méthode de recette</h3>
+    <ol class="steps">
+      <li>Lister <b>tous</b> les équipements (SM400, SM100, Wave IO) et <b>tous</b> les accès. Compter : ____ équipements, ____ accès.</li>
+      <li>Vérifier, équipement par équipement : code édition présent, plage 24/24.</li>
+      <li>Vérifier, SM100 par SM100 : suivi sur alarme actif.</li>
+      <li>Vérifier, accès par accès : suivi sur passage actif. Ne pas déduire un accès d’un autre.</li>
+      <li>Test réel sur chaque accès : un accord, un refus, une alarme de porte → contrôler leur présence dans l’historique.</li>
+      <li>Cocher la ligne seulement après le contrôle dans l’historique. Une case vide = un risque de logs perdus.</li>
+    </ol>
+
+    <h3>Grille de contrôle</h3>
+    <div class="tablewrap"><table class="grid-fiche">
+      <thead>
+        <tr><th style="width:15%">Équipement</th><th style="width:20%">Accès</th><th>Type</th><th>Code édition</th><th>Plage 24/24</th><th>Suivi alarme<br>(SM100)</th><th>Suivi passage<br>(accès)</th><th>Test accord</th><th>Test refus</th><th>Test alarme</th></tr>
+      </thead>
+      <tbody id="f-rows"></tbody>
+    </table></div>
+    <p class="small">Cases sans objet : barrer (ex. suivi passage sur un SM400 ou un Wave IO).</p>
+    <div class="sign"><div>Site (fictif / réf.) :</div><div>Technicien :</div><div>Date et heure de la recette :</div></div>
+  </div>
+</section>
+
+<!-- ======================= ÉVALUATIONS ======================= -->
+<section id="s-eval">
+  <h2>Évaluations</h2>
+  <p class="lead">Trois évaluations pour trois moments : avant, pendant et à la fin de la séquence. Les questions portent uniquement sur le contenu validé : code édition, plage 24/24, suivi sur passage, suivi sur alarme et recette.</p>
+  <div id="ev-home">
+    <div class="ev-cards" id="ev-cards"></div>
+    <div class="hyp"><b>HYPOTHÈSES À VALIDER</b> : seuil de réussite de la sommative à 80 %, et niveaux de la diagnostique (confirmé à 8/10 ou plus, intermédiaire de 5 à 7, débutant en dessous). Les questions évitent volontairement les deux points non confirmés : le lien avec le code édition du SM100 parent, et les plages autres que 24/24.</div>
+    <p class="small muted">Les résultats sont mémorisés dans ce navigateur uniquement. Aucune donnée n’est envoyée.</p>
+  </div>
+  <div id="ev-run" hidden></div>
+</section>
+
+<!-- ======================= 6. DÉFI D'ÉQUIPE (mode formateur) ======================= -->
+<section id="s-defi">
+  <div class="hero">
+    <div>
+      <div class="kicker">Mode formateur · Défi d’équipe</div>
+      <div class="hero-t">La panne mystère</div>
+      <p>Le formateur cache une ou plusieurs pannes dans la configuration. L’équipe enquête à partir de ce que voit le client et doit rétablir 0 log perdu <b>avec le moins de clics possible</b>.</p>
+    </div>
+    <div class="df-rules">
+      <div><b>1 clic</b> pour inspecter une case</div>
+      <div><b>1 clic</b> pour corriger une case fautive</div>
+      <div><b>1 clic</b> pour relancer la journée</div>
+      <div class="small" style="opacity:.85">Classement : manches réussies d’abord, puis niveau le plus difficile, puis moins de clics, puis temps le plus court.</div>
+    </div>
+  </div>
+
+  <div class="box" id="df-setup">
+    <div class="ctrls">
+      <label>Équipes (séparées par des virgules)<input id="df-teams" value="Équipe A, Équipe B, Équipe C" autocomplete="off"></label>
+      <label>Difficulté
+        <select id="df-level">
+          <option value="1">Facile : 1 panne, zéros surlignés</option>
+          <option value="2" selected>Moyen : 2 pannes</option>
+          <option value="3">Expert : 3 pannes, un seul témoignage client</option>
+        </select>
+      </label>
+      <label>Équipe qui joue<select id="df-team"><option selected>Équipe A</option><option>Équipe B</option><option>Équipe C</option></select></label>
+    </div>
+    <div class="row">
+      <button class="btn pri" id="df-start">🎲 Lancer une panne mystère</button>
+      <button class="btn" id="df-board-reset">Effacer le classement</button>
+    </div>
+  </div>
+
+  <div id="df-game" style="display:none">
+    <div class="df-hud">
+      <div class="team"><span class="small">Équipe en jeu</span><b id="df-hud-team">—</b></div>
+      <div><span class="small">Clics</span><b id="df-hud-clicks">0</b></div>
+      <div><span class="small">Chrono</span><b id="df-hud-time">00:00</b></div>
+    </div>
+    <div class="df-client" id="df-client"></div>
+    <div class="simgrid">
+      <div>
+        <h3>Ce que voit le client : historique de la journée</h3>
+        <p class="small muted">Nombre d’événements présents dans l’historique, de jour (07h–19h) et de nuit. Sur ce site, chaque type d’événement se produit de jour comme de nuit : un 0 est suspect.</p>
+        <div class="tablewrap"><table class="df-mx" id="df-mx"></table></div>
+        <details class="small" style="margin-top:8px"><summary>Journal exploitant complet</summary><div class="journal" id="df-journal" style="max-height:260px"></div></details>
+      </div>
+      <div>
+        <h3>Enquête sur la configuration</h3>
+        <p class="small muted">Les réglages sont cachés. 🔍 révèle une case (1 clic). Une case fautive peut être corrigée (1 clic).</p>
+        <div class="tablewrap"><table class="cfg" id="df-cfg"></table></div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn pri" id="df-verify">▶ Relancer la journée (1 clic)</button>
+          <button class="btn" id="df-giveup">Abandonner et voir la solution</button>
+        </div>
+        <div id="df-result" aria-live="polite"></div>
+      </div>
+    </div>
+    <details class="coulisses"><summary>Coulisses formateur (ne pas projeter)</summary><div id="df-secret"></div></details>
+  </div>
+
+  <h3>Classement</h3>
+  <div class="tablewrap"><table class="df-board" id="df-board"></table></div>
+  <p class="small muted">Rappel : le simulateur applique la règle hypothétique décrite en pied de page, y compris le réglage « SM100 parent » de l’onglet Simulateur.</p>
+</section>
+</main>
+
+<footer>
+  <b>Hypothèses à valider par le formateur.</b> (1) La règle de simulation est une modélisation pédagogique : un événement est historisé si un code édition est actif sur l’équipement, que sa plage couvre l’heure de l’événement, que le suivi sur passage est actif sur l’accès (accords et refus) et que le suivi sur alarme est actif sur le SM100 (alarmes de porte). (2) Le lien entre le suivi sur passage et le code édition du SM100 parent n’est pas confirmé : il est réglable dans le simulateur. (3) Les libellés, le rattachement Wave IO / SM400 et les « événements équipement » des SM400 et Wave IO sont génériques, pas des noms d’écran SMI. (4) Évaluations : le seuil de réussite de la sommative (80 %) et les niveaux de la diagnostique sont des hypothèses. (5) Accessibilité : thèmes contrastés, palette pour le daltonisme, taille du texte, police lisible, espacement, animations réduites et lecture vocale ; contrôlés par mesure automatique des contrastes et en navigateur, mais pas avec un lecteur d’écran ni par des personnes concernées. Aucune conformité RGAA ou WCAG n’est déclarée. Version 5 du 27/11/2026.
+</footer>
+
+<script>
+"use strict";
+/* =====================================================================
+   Onglets
+   ===================================================================== */
+/* Modèle « onglets » ARIA : lien onglet ↔ panneau, un seul onglet dans l'ordre de tabulation, flèches pour naviguer */
+const TABS=[...document.querySelectorAll('nav button[data-tab]')];
+TABS.forEach(b=>{
+  const panel=document.getElementById(b.dataset.tab);
+  b.id='tab-'+b.dataset.tab; b.setAttribute('aria-controls',b.dataset.tab); b.tabIndex = b.getAttribute('aria-selected')==='true' ? 0 : -1;
+  panel.setAttribute('role','tabpanel'); panel.setAttribute('aria-labelledby',b.id);
+});
+document.querySelector('nav .tabs').addEventListener('keydown',ev=>{
+  const i=TABS.indexOf(document.activeElement); if(i<0) return;
+  let j=-1;
+  if(ev.key==='ArrowRight') j=(i+1)%TABS.length;
+  if(ev.key==='ArrowLeft') j=(i-1+TABS.length)%TABS.length;
+  if(ev.key==='Home') j=0;
+  if(ev.key==='End') j=TABS.length-1;
+  if(j<0) return;
+  ev.preventDefault(); TABS[j].focus(); TABS[j].click(); TABS[j].scrollIntoView({block:'nearest',inline:'nearest'});
+});
+TABS.forEach(b=>{
+  b.addEventListener('click',()=>{
+    TABS.forEach(x=>{ x.setAttribute('aria-selected', x===b?'true':'false'); x.tabIndex = x===b ? 0 : -1; });
+    document.querySelectorAll('main > section').forEach(s=>s.classList.toggle('on', s.id===b.dataset.tab));
+    const strip=document.querySelector('nav .in');   // l'onglet actif reste visible dans la barre qui défile (téléphone)
+    strip.scrollLeft += b.getBoundingClientRect().left - strip.getBoundingClientRect().left - 16;
+    window.scrollTo({top:0});
+    if(b.dataset.tab==='s-intro') placeToken(0,true);
+  });
+});
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const hh = m => String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---- Accessibilité : état, thèmes contrastés, voix (défini tôt car utilisé par les palettes) ---- */
+const A11Y_DEF={theme:'normal',fs:0,lisible:false,espace:false,calme:false,voix:false};
+let A11Y=Object.assign({},A11Y_DEF), A11Y_SAVED=false;
+try{ const s=JSON.parse(localStorage.getItem('smi-a11y')||'null'); if(s){ A11Y=Object.assign({},A11Y_DEF,s); A11Y_SAVED=true; } }catch(e){}
+if(!A11Y_SAVED && matchMedia('(prefers-contrast: more)').matches) A11Y.theme='hc';   // respecte la préférence du système
+/* Couleurs d'état tirées de la palette Okabe-Ito (sûre pour le daltonisme) */
+const A11Y_THEMES={
+  hc:{dark:false,vars:{'--paper':'#ffffff','--ink':'#000000','--g1':'#f2f2f2','--g2':'#6b6b6b','--g3':'#000000','--g3t':'#000000','--g4':'#000000','--acc':'#000000','--ok':'#00508C','--lost':'#A63F00','--warn':'#FFD400'}},
+  hcd:{dark:true,vars:{'--paper':'#000000','--ink':'#ffffff','--g1':'#161616','--g2':'#8a8a8a','--g3':'#9a9a9a','--g3t':'#d0d0d0','--g4':'#e0e0e0','--acc':'#F0E442','--ok':'#56B4E9','--lost':'#E69F00','--warn':'#FFFFFF'}}
+};
+const A11Y_KEYS=['--paper','--ink','--g1','--g2','--g3','--g3t','--g4','--acc-t','--ok-t','--lost-t','--warn-t'];
+function applyTheme(){
+  const root=document.documentElement, r=root.style, t=A11Y.theme;
+  A11Y_KEYS.forEach(k=>r.removeProperty(k));
+  root.classList.toggle('hc',t==='hc'); root.classList.toggle('hcd',t==='hcd');
+  if(t==='normal'||!A11Y_THEMES[t]) return;
+  const T=A11Y_THEMES[t];
+  Object.keys(T.vars).forEach(k=>r.setProperty(k,T.vars[k]));
+  ['acc','ok','lost','warn'].forEach(k=>r.setProperty('--on-'+k,onColor(T.vars['--'+k].slice(1))));
+  if(T.dark){
+    const mix=window.CSS&&CSS.supports&&CSS.supports('color','color-mix(in srgb, red 50%, black)');
+    [['acc',22],['ok',22],['lost',22],['warn',22]].forEach(([k,p])=>r.setProperty('--'+k+'-t', mix?`color-mix(in srgb, var(--${k}) ${p}%, #000)`:'#161616'));
+  }
+}
+const TTS='speechSynthesis' in window;
+function speak(text,force){
+  if(!TTS||(!A11Y.voix&&!force)) return;
+  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(String(text).replace(/\s+/g,' ').trim()); u.lang='fr-FR'; speechSynthesis.speak(u); }catch(e){}
+}
+
+/* Plages : 'aucune' | 'jour' (07:00-19:00) | '24' */
+const PLAGES = {'24':'24/24','jour':'Heures ouvrées 07h–19h','aucune':'Aucune plage'};
+function covers(plage, minute){
+  if(plage==='24') return true;
+  if(plage==='jour') return minute>=7*60 && minute<19*60;
+  return false;
+}
+
+/* =====================================================================
+   1. INTRO — la chaîne animée
+   ===================================================================== */
+const I = {code:true, plage:'24', suivi:{passage:true, alarme:true}, ok:0, lost:0, busy:false};
+function iType(){ return $('i-type').value; }
+function iMin(){ return (+$('i-hour').value)*60; }
+function iRender(){
+  const t = iType(), isAl = t==='alarme';
+  $('n0s').textContent = ({accord:'Accord',refus:'Refus',alarme:'Alarme de porte'})[t]+' · '+hh(iMin());
+  $('i-hlab').textContent = hh(iMin());
+  $('n1').classList.toggle('off',!I.code); $('n1s').textContent = I.code?'actif':'absent';
+  $('n2').classList.toggle('off', I.plage!=='24' || !I.code);
+  $('n2s').textContent = I.code ? PLAGES[I.plage] : '(pas de code édition)';
+  const sOn = isAl ? I.suivi.alarme : I.suivi.passage;
+  $('n3l').textContent = isAl ? 'Suivi sur alarme' : 'Suivi sur passage';
+  $('n3t').textContent = isAl ? 'Chaque SM100' : 'Chaque accès SM100';
+  $('n3').classList.toggle('off', !sOn); $('n3s').textContent = sOn?'actif':'non coché';
+  $('l2').classList.toggle('cut', !I.code);
+  $('l3').classList.toggle('cut', !I.code || !covers(I.plage,iMin()));
+  $('l4').classList.toggle('cut', !sOn);
+  $('i-score').textContent = `Historisés : ${I.ok} · Perdus : ${I.lost}`;
+}
+function center(el){
+  const c = $('chain').getBoundingClientRect(), r = el.getBoundingClientRect();
+  return {x:r.left-c.left+r.width/2-11, y:r.top-c.top+r.height/2-11};
+}
+function placeToken(i, instant){
+  const tk=$('token'), p=center($('n'+i));
+  if(instant){ tk.style.transition='none'; }
+  tk.style.left=p.x+'px'; tk.style.top=p.y+'px';
+  if(instant){ void tk.offsetWidth; tk.style.transition=''; }
+}
+async function iSend(){
+  if(I.busy) return; I.busy=true; $('i-go').disabled=true;
+  const tk=$('token'), t=iType(), m=iMin(), isAl=t==='alarme';
+  tk.className='token'; placeToken(0,true); tk.style.opacity=1;
+  $('i-verdict').className='verdict'; $('i-verdict').textContent='L’événement part de la porte…';
+  $('n0').classList.add('hit'); await sleep(450); $('n0').classList.remove('hit');
+  const steps = [
+    {n:1, ok:I.code, why:'Pas de code édition sur l’équipement : l’événement n’est pas historisé.'},
+    {n:2, ok:I.code && covers(I.plage,m), why: I.plage==='aucune' ? 'Le code édition n’a pas de plage horaire : rien n’est historisé.' : `La plage « ${PLAGES[I.plage]} » ne couvre pas ${hh(m)} : l’événement de nuit est perdu. Il fallait la plage 24/24.`},
+    {n:3, ok: isAl? I.suivi.alarme : I.suivi.passage, why: isAl ? 'Suivi sur alarme non coché sur ce SM100 : l’alarme de porte est perdue.' : 'Suivi sur passage non coché sur cet accès : les accords et les refus sont perdus.'}
+  ];
+  for(const s of steps){
+    placeToken(s.n); await sleep(600);
+    const node=$('n'+s.n);
+    if(!s.ok){
+      node.classList.add('fail'); tk.classList.add('lost');
+      I.lost++; beep(160,.22,'square'); checkIntro(); $('i-verdict').className='verdict lost'; $('i-verdict').textContent='✕ ÉVÉNEMENT PERDU — '+s.why;
+      $('n4s').textContent='rien reçu';
+      await sleep(900); node.classList.remove('fail'); tk.style.opacity=0; tk.className='token';
+      iRender(); I.busy=false; $('i-go').disabled=false; return;
+    }
+    node.classList.add('hit'); await sleep(350); node.classList.remove('hit');
+  }
+  placeToken(4); await sleep(600);
+  $('n4').classList.add('hit'); tk.classList.add('saved'); I.ok++; beep(880,.08); beep(1175,.1,'sine',.07); checkIntro();
+  $('n4s').textContent='1 ligne ajoutée'; $('i-verdict').className='verdict ok';
+  $('i-verdict').textContent = '✓ Historisé : '+({accord:'accord',refus:'refus',alarme:'alarme de porte'})[t]+' à '+hh(m)+'. Tous les maillons étaient en place.';
+  await sleep(700); $('n4').classList.remove('hit'); tk.style.opacity=0; tk.className='token';
+  iRender(); I.busy=false; $('i-go').disabled=false;
+}
+$('n1').onclick=()=>{ if(I.busy)return; I.code=!I.code; iRender(); };
+$('n2').onclick=()=>{ if(I.busy||!I.code)return; const o=['24','jour','aucune']; I.plage=o[(o.indexOf(I.plage)+1)%3]; iRender(); };
+$('n3').onclick=()=>{ if(I.busy)return; const k=iType()==='alarme'?'alarme':'passage'; I.suivi[k]=!I.suivi[k]; iRender(); };
+$('i-type').onchange=iRender; $('i-hour').oninput=iRender; $('i-go').onclick=iSend;
+document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{
+  if(I.busy) return;
+  const sc=b.dataset.sc;
+  Object.assign(I,{code:true,plage:'24',suivi:{passage:true,alarme:true}});
+  let type='accord', h=10;
+  if(sc==='nuit'){ I.plage='jour'; h=2; }
+  if(sc==='passage'){ I.suivi.passage=false; type='refus'; h=14; }
+  if(sc==='alarme'){ I.suivi.alarme=false; type='alarme'; h=23; }
+  if(sc==='code'){ I.code=false; h=9; }
+  $('i-type').value=type; $('i-hour').value=h; iRender();
+  $('chain').scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(iSend,350);
+});
+window.addEventListener('resize',()=>{ if(!I.busy) placeToken(0,true); });
+
+/* =====================================================================
+   2. SIMULATEUR
+   ===================================================================== */
+const SITE = [
+  {id:'CTR-01', type:'SM400',   label:'Centrale bâtiment A'},
+  {id:'MP-01',  type:'SM100',   label:'Hall d’entrée',    parent:'CTR-01', acces:[{id:'A-01',label:'Entrée principale'}]},
+  {id:'MP-02',  type:'SM100',   label:'Parking',          parent:'CTR-01', acces:[{id:'A-02',label:'Portail parking'}]},
+  {id:'MP-03',  type:'SM100',   label:'Local technique',  parent:'CTR-01', acces:[{id:'A-03',label:'Local serveur'}]},
+  {id:'WIO-01', type:'Wave IO', label:'Module E/S bât. A', parent:'CTR-01'},
+  {id:'CTR-02', type:'SM400',   label:'Centrale bâtiment B'},
+  {id:'MP-04',  type:'SM100',   label:'Plateau bureaux',  parent:'CTR-02', acces:[{id:'A-04',label:'Bureaux porte nord'},{id:'A-05',label:'Bureaux porte sud'}]},
+  {id:'MP-05',  type:'SM100',   label:'Réserve',          parent:'CTR-02', acces:[{id:'A-06',label:'Réserve matériel'}]},
+  {id:'WIO-02', type:'Wave IO', label:'Module E/S bât. B', parent:'CTR-02'}
+];
+const EQ = Object.fromEntries(SITE.map(e=>[e.id,e]));
+const ACC = {}; SITE.forEach(e=>(e.acces||[]).forEach(a=>ACC[a.id]={...a,eq:e.id}));
+let C = {eq:{}, acc:{}};
+/* Validation de l'étape : il faut partir d'une configuration avec des oublis ET l'avoir corrigée soi-même */
+let SIMV = {dirtyStart:false, edits:0};
+const MISSION_TXT = 'Mission : trouve et corrige tous les oublis, puis relance une journée. <span id="m-pts"></span>';
+
+function preset(name){
+  C={eq:{},acc:{}};
+  const rnd=Math.random;
+  SITE.forEach(e=>{
+    let code=true, plage='24', alarme=e.type==='SM100';
+    if(name==='vide'){ code=false; plage='aucune'; alarme=false; }
+    if(name==='hasard'){ code=rnd()>.12; plage = rnd()>.25?'24':(rnd()>.5?'jour':'aucune'); if(alarme) alarme=rnd()>.2; }
+    C.eq[e.id]={code,plage,alarme};
+    (e.acces||[]).forEach(a=>{ C.acc[a.id]={passage: name==='vide'?false : name==='hasard'? rnd()>.2 : true}; });
+  });
+  if(name==='piege'){
+    C.eq['MP-03'].plage='jour';        // nuit perdue au local serveur
+    C.eq['WIO-01'].code=false; C.eq['WIO-01'].plage='aucune';
+    C.eq['CTR-02'].plage='aucune';     // code sans plage
+    C.eq['MP-02'].alarme=false;        // alarmes parking perdues
+    C.acc['A-05'].passage=false;       // 2e accès du même SM100 oublié
+  }
+  const p0=points(); SIMV={dirtyStart:p0.ok<p0.tot, edits:0};
+  $('mission').classList.remove('win'); $('mission').innerHTML=MISSION_TXT;
+  renderCfg(); resetJournal();
+}
+function points(){
+  let tot=0, ok=0;
+  SITE.forEach(e=>{
+    const c=C.eq[e.id];
+    tot+=2; ok+=(c.code?1:0)+(c.code&&c.plage==='24'?1:0);
+    if(e.type==='SM100'){ tot++; ok+=c.alarme?1:0; }
+    (e.acces||[]).forEach(a=>{ tot++; ok+=C.acc[a.id].passage?1:0; });
+  });
+  return {tot,ok};
+}
+function renderPts(){
+  const p=points();
+  $('m-pts').innerHTML = `<b>Points de configuration conformes : ${p.ok} / ${p.tot}</b> (${SITE.length} codes édition + ${SITE.length} plages + ${SITE.filter(e=>e.type==='SM100').length} suivis alarme + ${Object.keys(ACC).length} suivis passage). Sur un vrai site de 100 accès, multiplie.`;
+}
+function renderCfg(lostBy){
+  const tb=$('cfg').querySelector('tbody'); let h='';
+  const badge = id => lostBy ? `<span class="lostb ${lostBy[id]?'':'zero'}" title="logs perdus">${lostBy[id]||0}</span>` : '';
+  SITE.forEach(e=>{
+    const c=C.eq[e.id];
+    h+=`<tr class="eq"><td><span class="type">${e.type}</span> ${e.id} <span class="muted" style="font-weight:400">${esc(e.label)}</span>${badge(e.id)}</td>
+      <td><input type="checkbox" data-k="code" data-id="${e.id}" ${c.code?'checked':''} aria-label="Code édition ${e.id}"></td>
+      <td><select data-k="plage" data-id="${e.id}" ${c.code?'':'disabled'} aria-label="Plage ${e.id}">${Object.entries(PLAGES).map(([k,v])=>`<option value="${k}" ${c.plage===k?'selected':''}>${v}</option>`).join('')}</select></td>
+      <td>${e.type==='SM100'?`<input type="checkbox" data-k="alarme" data-id="${e.id}" ${c.alarme?'checked':''} aria-label="Suivi alarme ${e.id}">`:'<span class="na">sans objet</span>'}</td>
+      <td><span class="na">${e.type==='SM100'?'↓ par accès':'sans objet'}</span></td></tr>`;
+    (e.acces||[]).forEach(a=>{
+      h+=`<tr class="acc"><td>↳ Accès ${a.id} · ${esc(a.label)}${badge(a.id)}</td><td></td><td></td><td></td>
+      <td><input type="checkbox" data-k="passage" data-acc="${a.id}" ${C.acc[a.id].passage?'checked':''} aria-label="Suivi passage ${a.id}"></td></tr>`;
+    });
+  });
+  tb.innerHTML=h; renderPts();
+}
+$('cfg').addEventListener('change',ev=>{
+  const t=ev.target, k=t.dataset.k;
+  if(k==='passage') C.acc[t.dataset.acc].passage=t.checked;
+  else if(k==='plage') C.eq[t.dataset.id].plage=t.value;
+  else if(k) { C.eq[t.dataset.id][k]=t.checked; if(k==='code') t.closest('tr').querySelector('select').disabled=!t.checked; }
+  if(!k) return;
+  SIMV.edits++;
+  /* Le résultat affiché ne correspond plus à la configuration : on l'efface */
+  if(SIM.rows.length || SIM.running){ resetJournal(); document.querySelectorAll('#cfg .lostb').forEach(b=>b.remove()); }
+  $('mission').classList.remove('win'); $('mission').innerHTML=MISSION_TXT; renderPts();
+});
+
+/* Génération d'une journée : PRNG à graine */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+function genDay(seed, full){ /* full = chaque type d'événement est garanti de jour et de nuit (défi d'équipe) */
+  const r=mulberry32(seed), ev=[];
+  const R=(a,b)=>a+Math.floor(r()*(b-a+1));
+  const badge=()=> 'badge F-'+String(R(100,999)).padStart(4,'0');
+  const dayMin=()=>R(7*60,19*60-1), nightMin=()=> r()<.5 ? R(0,6*60+59) : R(19*60,23*60+59);
+  Object.values(ACC).forEach(a=>{
+    for(let i=R(4,6);i--;) ev.push({t:dayMin(), kind:'accord', acc:a.id, eq:a.eq, txt:'Accord · '+badge()});
+    for(let i=R(1,2);i--;) ev.push({t:nightMin(), kind:'accord', acc:a.id, eq:a.eq, txt:'Accord · '+badge()+' (ronde)'});
+    ev.push({t:dayMin(), kind:'refus', acc:a.id, eq:a.eq, txt:'Refus · '+badge()});
+    if(full||r()<.7) ev.push({t:nightMin(), kind:'refus', acc:a.id, eq:a.eq, txt:'Refus · badge inconnu'});
+  });
+  SITE.filter(e=>e.type==='SM100').forEach(e=>{
+    ev.push({t:nightMin(), kind:'alarme', eq:e.id, txt:'Alarme de porte'});
+    if(full||r()<.6) ev.push({t:dayMin(), kind:'alarme', eq:e.id, txt:'Alarme de porte'});
+  });
+  SITE.filter(e=>e.type!=='SM100').forEach(e=>{
+    ev.push({t:dayMin(), kind:'equip', eq:e.id, txt:'Événement équipement'});
+    ev.push({t:nightMin(), kind:'equip', eq:e.id, txt:'Événement équipement'});
+  });
+  return ev.sort((a,b)=>a.t-b.t);
+}
+function evaluate(e, cfg, parentNeeded){
+  cfg = cfg || C;
+  if(parentNeeded===undefined) parentNeeded = $('h1').checked;   // hypothèse « SM100 parent »
+  const causes=[], c=cfg.eq[e.eq], isPass = e.kind==='accord'||e.kind==='refus';
+  const needCode = !isPass || parentNeeded;
+  if(needCode){
+    if(!c.code) causes.push(`Pas de code édition sur ${e.eq}`);
+    else if(c.plage==='aucune') causes.push(`Code édition de ${e.eq} sans plage horaire`);
+    else if(!covers(c.plage,e.t)) causes.push(`Plage de ${e.eq} (07h–19h) ne couvre pas ${hh(e.t)}`);
+  }
+  if(isPass && !cfg.acc[e.acc].passage) causes.push(`Suivi sur passage non coché sur l’accès ${e.acc}`);
+  if(e.kind==='alarme' && !c.alarme) causes.push(`Suivi sur alarme non coché sur ${e.eq}`);
+  return causes;
+}
+let SIM={rows:[], timer:null, running:false};
+function resetJournal(){
+  stopAnim();
+  SIM.rows=[]; $('j-body').innerHTML='<tr><td colspan="4" class="muted" style="font-family:var(--sans)">Configuration modifiée. Lance une journée.</td></tr>';
+  ['c-tot','c-ok','c-lost'].forEach(i=>$(i).textContent='0'); $('s-clock').textContent='--:--';
+  $('s-bar').querySelector('i').style.width='0'; $('s-causes').style.display='none';
+}
+function rowHtml(x, isNew){
+  const who = x.acc ? `${x.eq} › ${x.acc} ${esc(ACC[x.acc].label)}` : `${x.eq} ${esc(EQ[x.eq].label)}`;
+  const st = x.causes.length ? 'PERDU' : 'historisé';
+  return `<tr class="${x.causes.length?'lost':'ok'} ${isNew?'new':''}"><td>${hh(x.t)}</td><td>${who}</td><td>${esc(x.txt)}${x.causes.length?`<div class="cause">✕ ${x.causes.map(esc).join(' · ')}</div>`:''}</td><td class="st">${st}</td></tr>`;
+}
+function visible(x){
+  if($('s-exploit').checked && x.causes.length) return false;
+  if($('s-onlylost').checked && !x.causes.length) return false;
+  return true;
+}
+function redrawJournal(){
+  const shown=SIM.rows.filter(x=>x.shown && visible(x));
+  $('j-body').innerHTML = shown.length ? shown.map(x=>rowHtml(x,false)).join('') : `<tr><td colspan="4" class="muted" style="font-family:var(--sans)">${SIM.rows.length?'Aucune ligne pour ce filtre.':'Lance une journée pour remplir le journal.'}</td></tr>`;
+}
+$('s-exploit').onchange=()=>{ if($('s-exploit').checked) $('s-onlylost').checked=false; redrawJournal(); };
+$('s-onlylost').onchange=()=>{ if($('s-onlylost').checked) $('s-exploit').checked=false; redrawJournal(); };
+function counters(){
+  const sh=SIM.rows.filter(x=>x.shown);
+  $('c-tot').textContent=sh.length; $('c-ok').textContent=sh.filter(x=>!x.causes.length).length; $('c-lost').textContent=sh.filter(x=>x.causes.length).length;
+}
+function stopAnim(){ if(SIM.timer){clearInterval(SIM.timer);SIM.timer=null;} SIM.running=false; $('s-run').disabled=false; $('s-skip').disabled=true; }
+function finish(){
+  stopAnim();
+  SIM.rows.forEach(x=>x.shown=true); counters(); redrawJournal();
+  $('s-clock').textContent='24:00'; $('s-bar').querySelector('i').style.width='100%';
+  const lost=SIM.rows.filter(x=>x.causes.length), lostBy={};
+  lost.forEach(x=>{ lostBy[x.eq]=(lostBy[x.eq]||0)+1; if(x.acc) lostBy[x.acc]=(lostBy[x.acc]||0)+1; });
+  renderCfg(lostBy);
+  const byCause={}; lost.forEach(x=>x.causes.forEach(c=>{ const k=c.replace(/ ne couvre pas \d\d:\d\d/,' ne couvre pas la nuit'); byCause[k]=(byCause[k]||0)+1; }));
+  const box=$('s-causes'); box.style.display='block';
+  if(!lost.length){
+    box.innerHTML='<b>0 log perdu.</b> Toute la chaîne est en place sur chaque équipement et chaque accès. C’est l’état attendu à la recette.';
+    if(SIMV.dirtyStart && SIMV.edits>0){
+      $('mission').classList.add('win'); $('mission').innerHTML='✓ Mission réussie : 0 log perdu sur la journée. <span id="m-pts"></span>'; renderPts();
+      burst($('mission')); chord(); markDone('s-sim');
+    } else {
+      $('mission').classList.remove('win'); $('mission').innerHTML='0 log perdu, mais la configuration était déjà conforme : c’est une démonstration. <b>Pour valider l’étape, pars d’un site avec des oublis et corrige-les.</b> <span id="m-pts"></span>'; renderPts();
+    }
+  } else {
+    box.innerHTML = `<b>${lost.length} log(s) perdu(s) — causes :</b><ul class="causes">${Object.entries(byCause).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<li><b>${v}</b> × ${esc(k)}</li>`).join('')}</ul><span class="small muted">Les pastilles de couleur dans le tableau de configuration montrent où se trouvent les pertes. Coche « Vue exploitant » : le client ne voit aucune de ces lignes, il ne sait pas qu’elles manquent.</span>`;
+    $('mission').classList.remove('win'); $('mission').innerHTML=MISSION_TXT; renderPts();
+  }
+}
+function runDay(){
+  stopAnim(); renderCfg();
+  const ev=genDay((Date.now()%100000)+7);
+  SIM.rows=ev.map(e=>({...e, causes:evaluate(e), shown:false}));
+  $('j-body').innerHTML=''; $('s-causes').style.display='none';
+  SIM.running=true; $('s-run').disabled=true; $('s-skip').disabled=false;
+  let m=0; const step=+$('s-speed').value; // minutes simulées par tick
+  SIM.timer=setInterval(()=>{
+    m+=step;
+    $('s-clock').textContent=hh(Math.min(m,1440)); $('s-bar').querySelector('i').style.width=(Math.min(m,1440)/14.4)+'%';
+    let added='', newLost=0;
+    SIM.rows.forEach(x=>{ if(!x.shown && x.t<m){ x.shown=true; if(x.causes.length) newLost++; if(visible(x)) added+=rowHtml(x,true); } });
+    if(newLost){ beep(150,.12,'square',.05); const c=$('c-lost').parentElement; c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
+    if(added){ $('j-body').insertAdjacentHTML('beforeend',added); const j=$('journal'); j.scrollTop=j.scrollHeight; }
+    counters();
+    if(m>=1440) finish();
+  },45);
+}
+$('s-run').onclick=runDay; $('s-skip').onclick=finish;
+$('h1').onchange=resetJournal;
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>preset(b.dataset.preset));
+
+/* =====================================================================
+   3. DIAGNOSTIC
+   ===================================================================== */
+const CASES=[
+ {t:'Le local serveur, la nuit',
+  s:'Le client voit les accords de l’accès « Local serveur » en journée. Pour la nuit dernière, rien, alors que l’agent de ronde dit être passé à 02:10 avec son badge.',
+  log:'08:12  MP-03 › A-03  Accord  badge F-0412   historisé\n12:47  MP-03 › A-03  Refus   badge F-0388   historisé\n18:55  MP-03 › A-03  Accord  badge F-0412   historisé\n02:10  (aucune ligne)',
+  c:['Le suivi sur passage n’est pas coché sur l’accès A-03.',
+     'La plage horaire du code édition de MP-03 n’est pas en 24/24.',
+     'Le suivi sur alarme n’est pas coché sur MP-03.',
+     'Le badge de l’agent n’a pas de droits la nuit.'],
+  a:1,
+  e:['Non : sans suivi sur passage, les accords du jour seraient perdus aussi. Or ils sont là.',
+     'Oui. Le jour passe, la nuit non : c’est la signature d’une plage horaire limitée. Le code édition doit avoir la plage 24/24.',
+     'Non : le suivi sur alarme concerne les alarmes de porte, pas les accords ni les refus.',
+     'Non : un badge sans droit produit un refus, et un refus aussi devrait apparaître. Ici, il n’y a aucune ligne.']},
+ {t:'Le parking ne remonte aucune alarme',
+  s:'Le portail du parking est resté ouvert une heure, selon le gardien. L’historique de MP-02 montre bien les accords et les refus, mais aucune alarme de porte, jamais.',
+  log:'07:31  MP-02 › A-02  Accord  badge F-0154   historisé\n09:02  MP-02 › A-02  Refus   badge inconnu  historisé\n(aucune alarme de porte sur MP-02, ni le jour ni la nuit)',
+  c:['Le suivi sur alarme n’est pas coché sur le SM100 MP-02.',
+     'Le suivi sur passage n’est pas coché sur l’accès A-02.',
+     'Le code édition de MP-02 est absent.',
+     'La plage horaire de MP-02 est en heures ouvrées.'],
+  a:0,
+  e:['Oui. Les alarmes de porte s’historisent grâce au suivi sur alarme, à mettre dans chaque SM100.',
+     'Non : le suivi sur passage gère les accords et les refus, qui sont bien historisés ici.',
+     'Non : sans code édition, il n’y aurait aucun événement du tout, même pas les accords.',
+     'Non : avec une plage en heures ouvrées, les alarmes de jour apparaîtraient. Ici, aucune alarme, jamais.']},
+ {t:'Deux portes, un seul SM100',
+  s:'Le SM100 MP-04 gère deux accès. La porte nord remonte accords et refus ; la porte sud ne remonte aucun accord ni refus. Les alarmes de porte de MP-04 sont bien historisées.',
+  log:'10:05  MP-04 › A-04  Accord  badge F-0720   historisé\n10:06  MP-04 › A-05  (aucune ligne)\n22:41  MP-04          Alarme de porte          historisé',
+  c:['Le code édition de MP-04 est absent.',
+     'Le suivi sur alarme de MP-04 est décoché.',
+     'Le suivi sur passage n’est pas coché sur l’accès A-05.',
+     'Il faut un second code édition pour le second accès.'],
+  a:2,
+  e:['Non : la porte nord et les alarmes de MP-04 sont historisées, donc le code édition du SM100 fonctionne.',
+     'Non : les alarmes de MP-04 sont bien présentes.',
+     'Oui. Le suivi sur passage se met dans chaque accès. Cocher la porte nord ne coche pas la porte sud : 2 accès = 2 manips.',
+     'Non : le code édition se met par équipement, pas par accès. Le réglage par accès, c’est le suivi sur passage.']},
+ {t:'La réserve est muette',
+  s:'Sur l’historique, la réserve (SM100 MP-05) n’a aucun événement : ni accord, ni refus, ni alarme, de jour comme de nuit. Les badges fonctionnent pourtant : la porte s’ouvre.',
+  log:'(aucune ligne pour MP-05 depuis la mise en service)',
+  c:['Le suivi sur passage de l’accès A-06 n’est pas coché.',
+     'Le suivi sur alarme de MP-05 n’est pas coché.',
+     'Pas de code édition sur MP-05 (ou un code édition sans plage horaire).',
+     'Le lecteur est défectueux.'],
+  a:2,
+  e:['Incomplet : cela expliquerait l’absence d’accords et de refus, pas celle des alarmes.',
+     'Incomplet : cela expliquerait l’absence d’alarmes, pas celle des accords et des refus.',
+     'Oui. Quand plus rien ne remonte pour un équipement, quel que soit le type ou l’heure, on vérifie d’abord le code édition et sa plage horaire.',
+     'Peu probable : la porte s’ouvre au badge, le contrôle d’accès fonctionne. Le problème est l’historisation.']},
+ {t:'Le Wave IO oublié',
+  s:'À la recette, tous les SM100 sont bons. Mais aucun événement n’est historisé pour le module Wave IO WIO-01.',
+  log:'(aucune ligne pour WIO-01)',
+  c:['Normal : un Wave IO n’a pas besoin de code édition.',
+     'Il manque le code édition (avec plage 24/24) sur WIO-01.',
+     'Il faut cocher le suivi sur passage sur le Wave IO.',
+     'Il faut cocher le suivi sur alarme sur le SM400.'],
+  a:1,
+  e:['Non : le code édition se met sur tous les SM100, SM400 et Wave IO.',
+     'Oui. Le Wave IO fait partie de la liste : code édition, et la plage 24/24.',
+     'Non : le suivi sur passage se met dans les accès SM100.',
+     'Non : le suivi sur alarme se met dans chaque SM100.']},
+ {t:'Recette d’un site de 100 accès',
+  s:'Ton collègue a configuré 100 accès. Il te dit : « J’ai vérifié les 5 premiers, c’est bon, les autres sont faits pareil. » Que fais-tu ?',
+  log:'',
+  c:['Je valide : si les 5 premiers sont bons, le reste l’est aussi.',
+     'Je vérifie un accès sur dix au hasard.',
+     'Je vérifie les 100 accès avec la grille, et je fais un test réel (accord, refus, alarme) contrôlé dans l’historique.',
+     'J’attends une réclamation du client pour corriger.'],
+  a:2,
+  e:['Non : 100 accès = 100 fois la même manip, donc 100 occasions d’oublier. Un oubli suffit pour perdre des logs.',
+     'Insuffisant : un échantillon peut laisser passer l’accès oublié, celui dont on aura besoin le jour d’un incident.',
+     'Oui. 100 accès = 100 vérifications. Le test réel prouve que l’événement arrive dans l’historique.',
+     'Non : un log perdu ne se récupère pas. Le client découvrira le trou le jour où il en aura besoin.']}
+];
+/* Carrousel : un cas à la fois, pastilles de progression, bilan final */
+let D={good:0, solved:0, cur:0, state:[]};
+function renderCases(){
+  D={good:0,solved:0,cur:0,state:CASES.map(()=> 'todo')}; $('d-score').textContent='Score : 0 / '+CASES.length;
+  $('cases').innerHTML = CASES.map((k,i)=>`<div class="case" id="case${i}"><div class="case-k">Appel client ${i+1} / ${CASES.length}</div><h3>${esc(k.t)}</h3><div>${esc(k.s)}</div>${k.log?`<pre>${esc(k.log)}</pre>`:''}<div class="choices">${k.c.map((c,j)=>`<button data-c="${i}" data-j="${j}">${String.fromCharCode(65+j)}. ${esc(c)}</button>`).join('')}</div><div class="fb" id="fb${i}"></div></div>`).join('')
+    + `<div class="case case-end" id="case-end"></div>`;
+  showCase(0);
+}
+function renderDots(){
+  /* Le symbole double la couleur : ✓ = bon du premier coup, ↻ = bon après une erreur */
+  const mark={ok:'✓',ko:'↻',todo:''}, lab={ok:'réussi du premier coup',ko:'réussi après une erreur',todo:'à faire'};
+  $('d-dots').innerHTML = CASES.map((k,i)=>`<button class="dot ${D.state[i]} ${i===D.cur?'cur':''}" data-go="${i}" aria-label="Cas ${i+1} : ${lab[D.state[i]]}"${i===D.cur?' aria-current="true"':''}>${i+1}${mark[D.state[i]]}</button>`).join('');
+}
+function showCase(i){
+  D.cur=i;
+  document.querySelectorAll('#cases .case').forEach(c=>c.classList.remove('cur'));
+  (i<CASES.length ? $('case'+i) : $('case-end')).classList.add('cur');
+  renderDots();
+  if(window.__ready && i<CASES.length){ const k=CASES[i]; speak(k.t+'. '+k.s+' '+k.c.map((c,j)=>'Réponse '+String.fromCharCode(65+j)+'. '+c).join(' ')); }
+}
+function endCard(){
+  const pct=Math.round(D.good/CASES.length*100);
+  $('case-end').innerHTML = `<div class="case-k">Bilan</div><div class="huge" style="font-size:3rem">${D.good} / ${CASES.length}</div><p>bonnes réponses du premier coup (${pct} %).</p><p>${pct===100?'Diagnostic sans faute : tu lis un historique comme un pro.':pct>=67?'Bon réflexe. Revois les cas marqués ↻ : ce sont ceux qui tombent en dépannage.':'Repasse par le simulateur : provoque chaque panne, puis reviens ici.'}</p><p class="small muted">Méthode : <b>rien du tout</b> → code édition ou plage ; <b>rien la nuit</b> → plage 24/24 ; <b>pas d’accords ni de refus</b> → suivi sur passage de l’accès ; <b>pas d’alarmes</b> → suivi sur alarme du SM100.</p>`;
+}
+$('d-dots').addEventListener('click',ev=>{ const b=ev.target.closest('[data-go]'); if(b) showCase(+b.dataset.go); });
+$('cases').addEventListener('click',ev=>{
+  const nx=ev.target.closest('[data-next]'); if(nx){ showCase(+nx.dataset.next); return; }
+  const b=ev.target.closest('button[data-c]'); if(!b||b.disabled) return;
+  const i=+b.dataset.c, j=+b.dataset.j, k=CASES[i], box=$('case'+i);
+  const first=!box.dataset.tried; box.dataset.tried='1';
+  const fb=$('fb'+i); fb.className='fb show '+(j===k.a?'good':'bad');
+  if(j===k.a){
+    b.classList.add('good'); beep(880,.08); beep(1320,.1,'sine',.08);
+    box.querySelectorAll('button').forEach(x=>x.disabled=true);
+    if(first){ D.good++; D.state[i]='ok'; } else D.state[i]='ko';
+    D.solved++;
+    const last = D.solved===CASES.length;
+    const nextTodo = D.state.findIndex(s=>s==='todo');
+    fb.innerHTML='<b>✓ Bonne réponse.</b> '+esc(k.e[j])+`<div style="margin-top:8px"><button class="btn pri" data-next="${last?CASES.length:nextTodo}">${last?'Voir le bilan →':'Cas suivant →'}</button></div>`;
+    if(last){ endCard(); markDone('s-diag', box); }
+  } else {
+    b.classList.add('bad'); b.disabled=true; beep(170,.16,'square');
+    box.classList.remove('nope'); void box.offsetWidth; box.classList.add('nope');
+    fb.innerHTML='<b>✕ Pas tout à fait.</b> '+esc(k.e[j])+' <i>Essaie encore.</i>';
+  }
+  renderDots(); speak(fb.textContent);
+  $('d-score').textContent=`Score : ${D.good} / ${CASES.length} (bonne réponse du premier coup)`;
+});
+$('d-reset').onclick=renderCases;
+
+/* =====================================================================
+   4. ASSOCIATION
+   ===================================================================== */
+const AS=[
+  {el:'Code édition', ou:'Sur tous les SM100, SM400 et Wave IO', quoi:'Les événements de l’équipement (condition obligatoire)'},
+  {el:'Plage horaire 24/24', ou:'Dans le code édition de chaque équipement', quoi:'Les événements à toute heure, jour et nuit'},
+  {el:'Suivi sur passage', ou:'Dans chaque accès SM100', quoi:'Les accords et les refus'},
+  {el:'Suivi sur alarme', ou:'Dans chaque SM100', quoi:'Les alarmes de porte'}
+];
+let A={sel:null, placed:0, err:0};
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function renderAssoc(){
+  A={sel:null,placed:0,err:0};
+  const g=$('assoc'); g.querySelectorAll('.el,.slot').forEach(x=>x.remove());
+  AS.forEach((r,i)=>{
+    g.insertAdjacentHTML('beforeend',`<div class="el">${esc(r.el)}</div><div class="slot" role="button" aria-label="Case « où le mettre » pour ${esc(r.el)}" data-row="${i}" data-col="ou" tabindex="0">Où ? — clique ici après avoir choisi une carte</div><div class="slot" role="button" aria-label="Case « ce qu’il historise » pour ${esc(r.el)}" data-row="${i}" data-col="quoi" tabindex="0">Historise quoi ? — clique ici</div>`);
+  });
+  const cards=[]; AS.forEach((r,i)=>{cards.push({row:i,col:'ou',txt:r.ou});cards.push({row:i,col:'quoi',txt:r.quoi});});
+  $('pool').innerHTML=shuffle(cards).map((c,n)=>`<button class="card" data-row="${c.row}" data-col="${c.col}" data-n="${n}"><span class="k">${c.col==='ou'?'Où':'Historise'}</span>${esc(c.txt)}</button>`).join('');
+  $('a-fb').className='verdict'; $('a-fb').textContent='Sélectionne une carte.'; aScore();
+}
+function aScore(){ $('a-score').textContent=`Placées : ${A.placed} / 8 · Erreurs : ${A.err}`; }
+$('pool').addEventListener('click',ev=>{
+  const c=ev.target.closest('.card'); if(!c) return;
+  $('pool').querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x===c && !c.classList.contains('sel')));
+  A.sel = c.classList.contains('sel') ? c : null;
+  document.querySelectorAll('.slot:not(.done)').forEach(s=>s.classList.toggle('armed',!!A.sel));
+  if(A.sel){ $('a-fb').className='verdict'; $('a-fb').textContent='Carte choisie : clique maintenant sur la case qui lui correspond.'; }
+});
+function dropOn(s){
+  if(!A.sel || s.classList.contains('done')) return;
+  const c=A.sel, r=AS[+c.dataset.row], tgt=AS[+s.dataset.row];
+  if(c.dataset.row===s.dataset.row && c.dataset.col===s.dataset.col){
+    s.classList.add('done'); s.classList.remove('armed'); s.textContent=c.lastChild.textContent;
+    s.setAttribute('aria-label', r.el+' — '+(s.dataset.col==='ou'?'où le mettre':'ce qu’il historise')+' : '+c.lastChild.textContent+' (placé)'); c.remove(); A.sel=null; A.placed++;
+    document.querySelectorAll('.slot').forEach(x=>x.classList.remove('armed'));
+    beep(880,.07); if(A.placed===8){ burst($('assoc')); markDone('s-assoc'); }
+    $('a-fb').className='verdict ok'; $('a-fb').textContent = A.placed===8 ? `✓ Terminé, avec ${A.err} erreur(s). Ce tableau est celui de la fiche réflexe.` : `✓ Exact : « ${r.el} » → ${c.lastChild.textContent}.`;
+  } else {
+    A.err++; beep(170,.16,'square'); s.classList.remove('wrong'); void s.offsetWidth; s.classList.add('wrong');
+    let msg;
+    if(c.dataset.col!==s.dataset.col) msg = c.dataset.col==='ou' ? 'Cette carte dit OÙ mettre un réglage ; cette case attend CE QU’IL HISTORISE.' : 'Cette carte dit CE QUE ça historise ; cette case attend OÙ le mettre.';
+    else msg = `Non : « ${c.lastChild.textContent} » correspond à ${r.el}, pas à ${tgt.el}.`;
+    $('a-fb').className='verdict lost'; $('a-fb').textContent='✕ '+msg;
+  }
+  aScore();
+}
+$('assoc').addEventListener('click',ev=>{ const s=ev.target.closest('.slot'); if(s) dropOn(s); });
+$('assoc').addEventListener('keydown',ev=>{ if((ev.key==='Enter'||ev.key===' ') && ev.target.classList.contains('slot')){ev.preventDefault();dropOn(ev.target);} });
+$('a-reset').onclick=renderAssoc;
+
+/* =====================================================================
+   5. FICHE — 20 lignes vierges
+   ===================================================================== */
+function fRows(n){ $('f-rows').innerHTML = Array.from({length:n},()=>'<tr><td></td><td></td><td></td>'+'<td><span class="sq"></span></td>'.repeat(7)+'</tr>').join(''); }
+fRows(20);
+$('f-n').onchange=()=>fRows(+$('f-n').value);
+/* L'étape n'est plus validée à la simple ouverture de l'onglet */
+$('f-print').onclick=()=>{ markDone('s-fiche'); window.print(); };
+$('f-read').onclick=()=>markDone('s-fiche', $('f-read'));
+
+/* =====================================================================
+   Palettes Coolors (https://coolors.co/<codes>) — rôles : accent, historisé,
+   perdu, vigilance. Le texte posé sur une couleur est choisi par calcul de contraste.
+   ===================================================================== */
+const PALETTES=[
+  {id:'terre',  nom:'Terre',     hex:['264653','2a9d8f','e9c46a','f4a261','e76f51'], acc:'264653', ok:'2a9d8f', lost:'e76f51', warn:'e9c46a'},
+  {id:'marine', nom:'Marine',    hex:['e63946','f1faee','a8dadc','457b9d','1d3557'], acc:'1d3557', ok:'457b9d', lost:'e63946', warn:'a8dadc'},
+  {id:'ciel',   nom:'Ciel',      hex:['8ecae6','219ebc','023047','ffb703','fb8500'], acc:'023047', ok:'219ebc', lost:'fb8500', warn:'8ecae6'},
+  {id:'feu',    nom:'Braise',    hex:['003049','d62828','f77f00','fcbf49','eae2b7'], acc:'003049', ok:'003049', lost:'d62828', warn:'fcbf49'},
+  {id:'sobre',  nom:'Sobre',     hex:['000000','14213d','fca311','e5e5e5','ffffff'], acc:'14213d', ok:'14213d', lost:'fca311', warn:'e5e5e5'},
+  {id:'dalt',   nom:'Daltonisme', hex:['222222','D55E00','F0E442','0072B2','56B4E9'], acc:'222222', ok:'0072B2', lost:'D55E00', warn:'F0E442', local:true},
+  {id:'nb',     nom:'Noir et blanc', hex:['111111','555555','9a9a9a','e2e2e2','ffffff'], acc:'111111', ok:'111111', lost:'111111', warn:'111111', local:true}
+];
+function lum(h){ const c=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)); return .2126*c[0]+.7152*c[1]+.0722*c[2]; }
+function onColor(h){ const L=lum(h), cw=1.05/(L+.05), cb=(L+.05)/(lum('111111')+.05); return cw>=cb?'#fff':'#111'; }
+function applyPalette(id){
+  const p=PALETTES.find(x=>x.id===id)||PALETTES[0], r=document.documentElement.style;
+  ['acc','ok','lost','warn'].forEach(k=>{ r.setProperty('--'+k,'#'+p[k]); r.setProperty('--on-'+k,onColor(p[k])); });
+  document.querySelectorAll('#pal button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.pal===p.id?'true':'false'));
+  const a=$('pal-link'); if(p.local){ a.style.display='none'; } else { a.style.display=''; a.href='https://coolors.co/'+p.hex.join('-'); }
+  applyTheme();   // un thème contrasté, s'il est actif, passe par-dessus la palette
+  try{ localStorage.setItem('smi-palette',p.id); }catch(e){}
+}
+$('pal').insertAdjacentHTML('beforeend', PALETTES.map(p=>`<button type="button" data-pal="${p.id}" aria-label="Palette ${p.nom}" title="${p.id==='dalt'?'Couleurs d’état sûres pour le daltonisme (Okabe-Ito)':p.local?'Version d’origine':'coolors.co/'+p.hex.join('-')}"><span class="sw">${p.hex.map(h=>`<i style="background:#${h}"></i>`).join('')}</span><span class="pn">${p.nom}</span></button>`).join('')+' <a id="pal-link" target="_blank" rel="noopener">voir sur Coolors ↗</a>');
+$('pal').addEventListener('click',ev=>{ const b=ev.target.closest('button[data-pal]'); if(b) applyPalette(b.dataset.pal); });
+let savedPal=null; try{ savedPal=localStorage.getItem('smi-palette'); }catch(e){}
+applyPalette(savedPal||'terre');
+
+/* =====================================================================
+   DYNAMIQUE : son, mode salle, progression, toasts, confettis, apparitions,
+   mini-défi 100 accès
+   ===================================================================== */
+const G_N = 20;   // nombre d'accès du mini-défi et du bandeau
+const MQ_REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let REDUCED = MQ_REDUCED;   // aussi activé par le réglage « Réduire les animations »
+let SND=false, AC=null;
+function beep(f=660,d=.08,type='sine',delay=0){
+  if(!SND) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const t=AC.currentTime+delay, o=AC.createOscillator(), g=AC.createGain();
+    o.type=type; o.frequency.value=f; g.gain.setValueAtTime(.07,t); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+d+.02);
+  }catch(e){}
+}
+function chord(){ beep(523,.18); beep(659,.18,'sine',.09); beep(784,.3,'sine',.18); }
+function burst(el){
+  if(REDUCED || !el) return;
+  const r=el.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+Math.min(r.height/2,120);
+  const cs=getComputedStyle(document.documentElement), cols=['--acc','--ok','--warn','--lost'].map(v=>cs.getPropertyValue(v).trim()||'#111');
+  for(let i=0;i<48;i++){
+    const s=document.createElement('i'); s.className='confetti'; s.style.background=cols[i%4]; s.style.left=cx+'px'; s.style.top=cy+'px';
+    if(i%3===0) s.style.borderRadius='50%';
+    document.body.appendChild(s);
+    const a=Math.random()*Math.PI*2, d=70+Math.random()*170;
+    s.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+140}px) rotate(${Math.random()*720}deg)`,opacity:0}],
+      {duration:900+Math.random()*700,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>s.remove();
+  }
+}
+function toast(html){
+  const t=document.createElement('div'); t.className='toast'; t.innerHTML=html; $('toasts').appendChild(t);
+  setTimeout(()=>t.classList.add('out'),3400); setTimeout(()=>t.remove(),3900);
+}
+/* Progression des 5 étapes (mémorisée dans le navigateur) */
+const STEPS=['s-intro','s-sim','s-diag','s-assoc','s-fiche'];
+const NAMES={'s-intro':'La chaîne','s-sim':'Simulateur, 0 log perdu','s-diag':'Diagnostic','s-assoc':'Association','s-fiche':'Fiche réflexe'};
+let PROG={}; try{ PROG=JSON.parse(localStorage.getItem('smi-prog')||'{}')||{}; }catch(e){ PROG={}; }
+function renderProg(){
+  STEPS.forEach(s=>document.querySelector(`nav [data-tab="${s}"]`).classList.toggle('done',!!PROG[s]));
+  const n=STEPS.filter(s=>PROG[s]).length;
+  $('prog-bar').style.width=(n/STEPS.length*100)+'%'; $('prog-txt').textContent=`${n}/${STEPS.length} étapes`;
+}
+function markDone(s, el){
+  if(PROG[s]) return;
+  PROG[s]=true; try{ localStorage.setItem('smi-prog',JSON.stringify(PROG)); }catch(e){}
+  renderProg(); toast(`✓ Étape validée : <b>${NAMES[s]}</b>`); if(el) burst(el);
+  if(STEPS.every(x=>PROG[x])) setTimeout(()=>{ toast('🏁 <b>Module terminé.</b> Imprime la fiche réflexe pour ta prochaine recette.'); burst(document.querySelector('nav')); chord(); },1000);
+}
+function checkIntro(){ if(I.ok>=1 && I.lost>=1 && I.ok+I.lost>=3) markDone('s-intro', $('chain')); }
+$('t-reset').onclick=()=>{ PROG={}; try{ localStorage.removeItem('smi-prog'); }catch(e){} renderProg(); toast('Progression remise à zéro.'); };
+/* Son et mode salle */
+$('t-snd').onclick=()=>{ SND=!SND; $('t-snd').setAttribute('aria-pressed',SND); $('t-snd').textContent=SND?'🔊 Son activé':'🔈 Son'; if(SND) beep(880,.08); };
+function setSalle(on){ document.documentElement.classList.toggle('salle',on); $('t-salle').setAttribute('aria-pressed',on); try{ localStorage.setItem('smi-salle',on?'1':''); }catch(e){} setTimeout(()=>{ if(!I.busy) placeToken(0,true); },50); }
+$('t-salle').onclick=()=>setSalle(!document.documentElement.classList.contains('salle'));
+try{ if(localStorage.getItem('smi-salle')) setSalle(true); }catch(e){}
+/* Boutons de la bannière */
+document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>$(b.dataset.goto).scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'center'}));
+document.querySelectorAll('[data-tabgo]').forEach(b=>b.onclick=()=>document.querySelector(`nav [data-tab="${b.dataset.tabgo}"]`).click());
+/* Apparitions au défilement + compteur 0 → 100 */
+function countUp(el,to,ms){ if(REDUCED){ el.textContent=to; return; } const t0=performance.now(); (function f(t){ const p=Math.min(1,(t-t0)/ms); el.textContent=Math.round(to*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(f); })(t0); }
+const IO = 'IntersectionObserver' in window ? new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting) return;
+  const el=e.target; el.classList.add('vis'); IO.unobserve(el); setTimeout(()=>el.style.transitionDelay='',1200);
+  if(el.id==='band'){ countUp($('b-count'),G_N,1100); countUp($('b-count2'),G_N,1100); }
+}),{threshold:.2}) : null;
+document.querySelectorAll('.reveal').forEach((el,i)=>{ el.style.transitionDelay=(el.classList.contains('mcard')?(i%4)*90:0)+'ms'; if(IO) IO.observe(el); else { el.classList.add('vis'); $('b-count').textContent=G_N; $('b-count2').textContent=G_N; } });
+/* Mini-défi : trouver l'accès oublié parmi 100 */
+const G={target:-1, t0:0, best:null, on:false};
+try{ G.best=parseFloat(localStorage.getItem('smi-best20'))||null; }catch(e){}
+function gRender(){
+  $('grid100').innerHTML=Array.from({length:G_N},(_,i)=>`<button type="button" data-i="${i}" aria-label="Accès ${i+1}">${G.on&&i===G.target?'':'✓'}</button>`).join('');
+  $('g-best').textContent = G.best ? `Meilleur temps sur ce poste : ${G.best.toFixed(1).replace('.',',')} s` : '';
+}
+$('g-start').onclick=()=>{
+  G.target=Math.floor(Math.random()*G_N); G.on=true; G.t0=performance.now();
+  $('grid100').classList.remove('idle'); gRender(); $('g-msg').textContent='Chrono lancé…'; beep(660,.08);
+};
+$('grid100').addEventListener('click',ev=>{
+  const b=ev.target.closest('button[data-i]'); if(!b||!G.on) return;
+  if(+b.dataset.i===G.target){
+    const s=(performance.now()-G.t0)/1000; G.on=false;
+    b.classList.add('found'); b.textContent='!'; $('grid100').classList.add('idle');
+    if(!G.best || s<G.best){ G.best=s; try{ localStorage.setItem('smi-best20',s); }catch(e){} }
+    $('g-msg').innerHTML=`Trouvé en <b>${s.toFixed(1).replace('.',',')} s</b>, accès n° ${G.target+1}. Ici tu savais qu’il y en avait un. Sur site, sans grille de recette, personne ne le cherche.`;
+    $('g-best').textContent=`Meilleur temps sur ce poste : ${G.best.toFixed(1).replace('.',',')} s`;
+    burst(b); chord();
+  } else {
+    b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); beep(170,.1,'square');
+  }
+});
+gRender(); renderProg();
+
+/* =====================================================================
+   6. DÉFI D'ÉQUIPE — panne mystère (mode formateur)
+   ===================================================================== */
+const DF={cfg:null, faults:[], team:'', level:2, h1:true, clicks:0, t0:0, timer:null, open:{}, fixed:{}, events:[], over:true};
+let BOARD=[]; try{ BOARD=JSON.parse(localStorage.getItem('smi-board')||'[]')||[]; }catch(e){ BOARD=[]; }
+const fmtT = s => String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+function dfTeams(){ return $('df-teams').value.split(',').map(s=>s.trim()).filter(Boolean).slice(0,12); }
+function dfFillTeams(keep){
+  let t=dfTeams(); if(!t.length) t=['Équipe A'];
+  const cur=keep||$('df-team').value;
+  $('df-team').innerHTML=t.map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('');
+}
+$('df-teams').addEventListener('input',()=>dfFillTeams());
+$('df-teams').addEventListener('change',()=>dfFillTeams());
+window.addEventListener('pageshow',()=>dfFillTeams());   // retour arrière / restauration de formulaire sur mobile
+function dfConform(){ const c={eq:{},acc:{}}; SITE.forEach(e=>{ c.eq[e.id]={code:true,plage:'24',alarme:e.type==='SM100'}; (e.acces||[]).forEach(a=>c.acc[a.id]={passage:true}); }); return c; }
+function dfOwner(f){ return ACC[f.id] ? ACC[f.id].eq : f.id; }   // équipement porteur de la panne
+function dfPick(n){
+  const pool=[]; SITE.forEach(e=>{ ['code','jour','aucune'].forEach(k=>pool.push({k,id:e.id})); if(e.type==='SM100') pool.push({k:'alarme',id:e.id}); (e.acces||[]).forEach(a=>pool.push({k:'passage',id:a.id})); });
+  /* Tirage pondéré par type : les suivis (cœur de la séquence) sortent plus souvent */
+  const W={passage:3, alarme:2.5, jour:2, code:1.5, aucune:1};
+  const out=[], used=new Set();
+  for(let guard=0; out.length<n && guard<200; guard++){
+    const tot=Object.values(W).reduce((a,b)=>a+b,0); let x=Math.random()*tot, k='passage';
+    for(const [kk,w] of Object.entries(W)){ if((x-=w)<0){ k=kk; break; } }
+    const cand=shuffle(pool.filter(f=>f.k===k && !used.has(dfOwner(f))));
+    if(!cand.length) continue;
+    used.add(dfOwner(cand[0])); out.push(cand[0]);
+  }
+  return out;
+}
+function dfApply(c,f){
+  if(f.k==='code') c.eq[f.id].code=false;
+  if(f.k==='jour') c.eq[f.id].plage='jour';
+  if(f.k==='aucune') c.eq[f.id].plage='aucune';
+  if(f.k==='alarme') c.eq[f.id].alarme=false;
+  if(f.k==='passage') c.acc[f.id].passage=false;
+}
+function dfInfo(f){
+  const e=EQ[f.id], a=ACC[f.id];
+  const lab = a ? a.label : e.label;
+  /* Si l'hypothèse « SM100 parent » est décochée, une panne de code édition sur un SM100
+     ne touche que ses alarmes : le témoignage du client doit le dire. */
+  const alarmOnly = e && e.type==='SM100' && !DF.h1;
+  const rien = alarmOnly ? `« ${lab} : aucune alarme de porte dans l’historique, jamais. »` : `« ${lab} : on ne voit jamais rien dans l’historique. »`;
+  const nuit = alarmOnly ? `« ${lab} : les alarmes de porte de la nuit n’apparaissent pas dans l’historique. »` : `« ${lab} : la journée, ça va. Mais la nuit, plus rien. »`;
+  return {
+    code:   {sol:`Pas de code édition sur ${f.id} (${e&&e.type})`, msg:rien},
+    aucune: {sol:`Code édition de ${f.id} sans plage horaire`, msg:rien},
+    jour:   {sol:`Plage du code édition de ${f.id} en heures ouvrées au lieu de 24/24`, msg:nuit},
+    alarme: {sol:`Suivi sur alarme non coché sur ${f.id}`, msg:`« ${lab} : la porte est restée ouverte longtemps, et aucune alarme dans l’historique. »`},
+    passage:{sol:`Suivi sur passage non coché sur l’accès ${f.id}`, msg:`« ${lab} : impossible de savoir qui est passé. »`}
+  }[f.k];
+}
+/* Cases d'enquête : clé = type:id */
+function dfCells(){
+  const cells=[]; SITE.forEach(e=>{ cells.push('code:'+e.id,'plage:'+e.id); if(e.type==='SM100') cells.push('alarme:'+e.id); (e.acces||[]).forEach(a=>cells.push('passage:'+a.id)); });
+  return cells;
+}
+function dfVal(key){
+  const [k,id]=key.split(':'), c=DF.cfg;
+  if(k==='code') return {txt:c.eq[id].code?'actif':'absent', bad:!c.eq[id].code};
+  if(k==='plage') return {txt:PLAGES[c.eq[id].plage], bad:c.eq[id].plage!=='24'};
+  if(k==='alarme') return {txt:c.eq[id].alarme?'coché':'non coché', bad:!c.eq[id].alarme};
+  return {txt:c.acc[id].passage?'coché':'non coché', bad:!c.acc[id].passage};
+}
+function dfCell(key){
+  if(!DF.open[key]) return DF.over ? '<span class="na">—</span>' : `<button class="insp" data-insp="${key}" aria-label="Inspecter ${key}">🔍</button>`;
+  if(DF.fixed[key]) return `<span class="val-fixed">✓ corrigé</span>`;
+  const v=dfVal(key);
+  return v.bad ? `<span class="val-bad">${esc(v.txt)}</span>${DF.over?'':`<button class="fix" data-fix="${key}">Corriger</button>`}` : `<span class="val-ok">${esc(v.txt)}</span>`;
+}
+function dfRenderCfg(){
+  let h='<thead><tr><th>Équipement / accès</th><th>Code édition</th><th>Plage</th><th>Suivi alarme</th><th>Suivi passage</th></tr></thead><tbody>';
+  SITE.forEach(e=>{
+    h+=`<tr class="eq"><td><span class="type">${e.type}</span> ${e.id} <span class="muted" style="font-weight:400">${esc(e.label)}</span></td><td>${dfCell('code:'+e.id)}</td><td>${dfCell('plage:'+e.id)}</td><td>${e.type==='SM100'?dfCell('alarme:'+e.id):'<span class="na">sans objet</span>'}</td><td><span class="na">${e.type==='SM100'?'↓':'sans objet'}</span></td></tr>`;
+    (e.acces||[]).forEach(a=>{ h+=`<tr class="acc"><td>↳ ${a.id} · ${esc(a.label)}</td><td></td><td></td><td></td><td>${dfCell('passage:'+a.id)}</td></tr>`; });
+  });
+  $('df-cfg').innerHTML=h+'</tbody>';
+}
+const isNight = t => t<7*60 || t>=19*60;
+function dfRenderMatrix(){
+  const vis=DF.events.filter(e=>!evaluate(e,DF.cfg,DF.h1).length), hl=DF.level===1;
+  const cnt=(f)=>vis.filter(f).length;
+  const cell=(n,na)=> na ? '<td class="na">—</td>' : `<td class="${n===0?'zero':''} ${n===0&&hl?'hl':''}">${n}</td>`;
+  let h='<thead><tr><th>Équipement / accès</th><th>Passages<br>jour</th><th>Passages<br>nuit</th><th>Alarmes<br>jour</th><th>Alarmes<br>nuit</th><th>Év. équipt<br>jour</th><th>Év. équipt<br>nuit</th></tr></thead><tbody>';
+  SITE.forEach(e=>{
+    const sm=e.type==='SM100';
+    h+=`<tr><td><b>${e.id}</b> ${esc(e.label)}</td>`+cell(0,true)+cell(0,true)
+      +cell(cnt(x=>x.eq===e.id&&x.kind==='alarme'&&!isNight(x.t)),!sm)+cell(cnt(x=>x.eq===e.id&&x.kind==='alarme'&&isNight(x.t)),!sm)
+      +cell(cnt(x=>x.eq===e.id&&x.kind==='equip'&&!isNight(x.t)),sm)+cell(cnt(x=>x.eq===e.id&&x.kind==='equip'&&isNight(x.t)),sm)+'</tr>';
+    (e.acces||[]).forEach(a=>{
+      const P=x=>x.acc===a.id&&(x.kind==='accord'||x.kind==='refus');
+      h+=`<tr><td>↳ ${a.id} ${esc(a.label)}</td>`+cell(cnt(x=>P(x)&&!isNight(x.t)))+cell(cnt(x=>P(x)&&isNight(x.t)))+cell(0,true).repeat(4)+'</tr>';
+    });
+  });
+  $('df-mx').innerHTML=h+'</tbody>';
+  $('df-journal').innerHTML='<table><tbody>'+vis.map(x=>rowHtml({...x,causes:[]},false)).join('')+'</tbody></table>';
+}
+function dfHud(){ $('df-hud-clicks').textContent=DF.clicks; $('df-hud-team').textContent=DF.team; }
+function dfClick(){ DF.clicks++; dfHud(); const c=$('df-hud-clicks').parentElement; c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
+function dfStart(){
+  const n=+$('df-level').value; DF.level=n;
+  DF.team=$('df-team').value || dfTeams()[0] || 'Équipe A';
+  DF.h1=$('h1').checked;                       // l'hypothèse est figée pour toute la manche
+  document.querySelector('.coulisses').open=false;   // ne jamais afficher d'office la solution de la nouvelle manche
+  DF.faults=dfPick(n); DF.cfg=dfConform(); DF.faults.forEach(f=>dfApply(DF.cfg,f));
+  DF.open={}; DF.fixed={}; DF.clicks=0; DF.over=false; DF.t0=performance.now();
+  DF.events=genDay((Date.now()%100000)+11, true);
+  const msgs=DF.faults.map(f=>dfInfo(f).msg), shown = n===3 ? msgs.slice(0,1) : msgs;
+  $('df-client').innerHTML=`<b>📞 Appel du client (site fictif « Parc du Moulin »)</b>${shown.map(m=>`<p>${esc(m)}</p>`).join('')}${n===3?'<p class="small"><i>Le client ne signale qu’un problème… il y en a peut-être d’autres.</i></p>':''}`;
+  $('df-secret').innerHTML='<ol>'+DF.faults.map(f=>`<li>${esc(dfInfo(f).sol)}</li>`).join('')+'</ol>';
+  $('df-result').innerHTML=''; $('df-game').style.display='block';
+  $('df-verify').disabled=false; $('df-giveup').disabled=false; $('df-start').textContent='🎲 Nouvelle panne mystère';
+  dfRenderCfg(); dfRenderMatrix(); dfHud();
+  clearInterval(DF.timer); DF.timer=setInterval(()=>{ $('df-hud-time').textContent=fmtT((performance.now()-DF.t0)/1000); },250);
+  $('df-game').scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'start'}); beep(520,.1); beep(780,.12,'sine',.1);
+}
+function dfEnd(win){
+  DF.over=true; clearInterval(DF.timer);
+  dfCells().forEach(k=>DF.open[k]=true);   // on dévoile toute la configuration
+  const secs=(performance.now()-DF.t0)/1000, min=DF.faults.length*2+1;
+  BOARD.push({team:DF.team, level:DF.level, clicks:DF.clicks, min, secs, win, at:new Date().toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})});
+  try{ localStorage.setItem('smi-board',JSON.stringify(BOARD)); }catch(e){}
+  dfRenderCfg(); dfRenderBoard();
+  const sol='<ul>'+DF.faults.map(f=>`<li>${esc(dfInfo(f).sol)}</li>`).join('')+'</ul>';
+  $('df-result').innerHTML = win
+    ? `<div class="df-win"><b>✓ 0 log perdu — enquête bouclée.</b> ${DF.clicks} clics (minimum possible : ${min}) en ${fmtT(secs)}.${sol}</div>`
+    : `<div class="df-fail"><b>Abandon.</b> Les pannes étaient :${sol}<span class="small">Indice de lecture : rien du tout → code édition ou plage ; rien la nuit → plage 24/24 ; pas de passages sur un accès → suivi sur passage ; pas d’alarmes → suivi sur alarme.</span></div>`;
+  $('df-verify').disabled=true; $('df-giveup').disabled=true;
+  if(win){ burst($('df-result')); chord(); toast(`🏆 <b>${esc(DF.team)}</b> : ${DF.clicks} clics, ${fmtT(secs)}`); }
+  const t=dfTeams(), i=t.indexOf(DF.team); if(t.length) dfFillTeams(t[(i+1)%t.length]);
+}
+function dfRenderBoard(){
+  if(!BOARD.length){ $('df-board').innerHTML='<tbody><tr><td class="muted">Aucune manche jouée pour l’instant.</td></tr></tbody>'; return; }
+  const L={1:'Facile',2:'Moyen',3:'Expert'};
+  const rows=BOARD.map((b,i)=>({...b,i})).sort((a,b)=> (b.win-a.win) || (b.level-a.level) || (a.clicks-b.clicks) || (a.secs-b.secs));
+  $('df-board').innerHTML='<thead><tr><th>#</th><th>Équipe</th><th>Niveau</th><th>Clics (min.)</th><th>Temps</th><th>Résultat</th><th>Joué le</th></tr></thead><tbody>'
+    + rows.map((b,r)=>`<tr class="${r===0&&b.win?'first':''}"><td>${r+1}${r===0&&b.win?' 🏆':''}</td><td>${esc(b.team)}</td><td>${L[b.level]}</td><td>${b.clicks} (${b.min})</td><td>${fmtT(b.secs)}</td><td>${b.win?'0 log perdu':'abandon'}</td><td>${esc(b.at||'')}</td></tr>`).join('')+'</tbody>';
+}
+$('df-cfg').addEventListener('click',ev=>{
+  if(DF.over) return;
+  const ins=ev.target.closest('[data-insp]'), fx=ev.target.closest('[data-fix]');
+  if(ins){ DF.open[ins.dataset.insp]=true; dfClick(); beep(dfVal(ins.dataset.insp).bad?220:700,.07); dfRenderCfg(); }
+  if(fx){
+    const [k,id]=fx.dataset.fix.split(':');
+    if(k==='code') DF.cfg.eq[id].code=true;
+    if(k==='plage') DF.cfg.eq[id].plage='24';
+    if(k==='alarme') DF.cfg.eq[id].alarme=true;
+    if(k==='passage') DF.cfg.acc[id].passage=true;
+    DF.fixed[fx.dataset.fix]=true; dfClick(); beep(880,.07); dfRenderCfg();
+  }
+});
+$('df-verify').onclick=()=>{
+  if(DF.over) return; dfClick();
+  DF.events=genDay((Date.now()%100000)+13, true); dfRenderMatrix();
+  const lost=DF.events.filter(e=>evaluate(e,DF.cfg,DF.h1).length).length;
+  if(!lost) dfEnd(true);
+  else { $('df-result').innerHTML=`<div class="df-fail"><b>Encore ${lost} log(s) perdu(s)</b> sur la nouvelle journée. Relisez le tableau « Ce que voit le client ».</div>`; beep(160,.2,'square'); }
+};
+$('df-giveup').onclick=()=>{ if(!DF.over) dfEnd(false); };
+$('df-start').onclick=dfStart;
+$('df-board-reset').onclick=()=>{ if(!confirm('Effacer tout le classement des équipes ?')) return; BOARD=[]; try{ localStorage.removeItem('smi-board'); }catch(e){} dfRenderBoard(); };
+dfFillTeams(); dfRenderBoard();
+
+/* =====================================================================
+   7. ÉVALUATIONS : diagnostique (avant), formative (pendant), sommative (fin)
+   Contenu limité au contenu validé par le formateur. Pas de question sur les
+   deux points non confirmés (SM100 parent, plages autres que 24/24).
+   ===================================================================== */
+const EV_COMP={code:'Code édition',plage:'Plage 24/24',passage:'Suivi sur passage',alarme:'Suivi sur alarme',recette:'Recette et rigueur'};
+const EV_GO={code:'s-intro',plage:'s-intro',passage:'s-sim',alarme:'s-sim',recette:'s-fiche'};
+const EV_GOTXT={'s-intro':'La chaîne','s-sim':'Simulateur','s-fiche':'Fiche réflexe'};
+const VF=['Vrai','Faux'];
+const EV_BANK=[
+ {id:1,c:'code',q:'Le code édition permet de…',o:['historiser les événements','ouvrir les portes à distance','créer les badges des utilisateurs','synchroniser l’heure des équipements'],a:0,e:'Le code édition est obligatoire : c’est lui qui permet d’historiser les événements.'},
+ {id:2,c:'code',q:'Sur quels équipements faut-il mettre un code édition ?',o:['Sur tous les SM100, SM400 et Wave IO','Uniquement sur les SM400','Uniquement sur les SM100 qui ont un lecteur','Seulement sur les équipements des zones sensibles'],a:0,e:'Le code édition se met sur TOUS les SM100, SM400 et Wave IO, sans exception.'},
+ {id:3,c:'code',q:'Le code édition est facultatif : l’oublier n’a pas de conséquence sur l’historique.',o:VF,a:1,fixed:1,e:'Faux. Le code édition est obligatoire. Sans lui, les événements ne sont pas historisés.'},
+ {id:4,c:'code',q:'Un module Wave IO n’a pas de code édition. Que deviennent ses événements ?',o:['Ils ne sont pas historisés : les logs sont perdus','Ils sont historisés par le SM400 voisin','Ils sont historisés, mais sans heure','Rien : un Wave IO n’a pas besoin de code édition'],a:0,e:'Le code édition se met aussi sur les Wave IO. Sans lui, on peut perdre les logs des événements.'},
+ {id:24,c:'code',q:'Aucun événement n’est historisé pour un module Wave IO. Que contrôler en premier ?',o:['Son code édition et sa plage 24/24','Son suivi sur passage','Son suivi sur alarme','Les droits des badges'],a:0,e:'Le code édition (avec la plage 24/24) se met sur tous les Wave IO. C’est le premier contrôle quand plus rien ne remonte pour un équipement.'},
+ {id:5,c:'plage',q:'Quelle plage horaire ne faut-il pas oublier dans le code édition ?',o:['24/24','Heures ouvrées uniquement','Nuit uniquement','Aucune : la plage est facultative'],a:0,e:'La plage 24/24 ne doit pas être oubliée : elle permet l’historisation des événements.'},
+ {id:6,c:'plage',q:'À quoi sert la plage 24/24 ?',o:['Elle permet l’historisation des événements','Elle autorise tous les badges à toute heure','Elle déclenche les alarmes la nuit','Elle synchronise les horloges'],a:0,e:'La plage 24/24 permet l’historisation des événements. Elle ne règle ni les droits des badges, ni les alarmes.'},
+ {id:7,c:'plage',q:'Où règle-t-on la plage 24/24 ?',o:['Dans le code édition','Dans chaque badge','Dans le suivi sur passage','Dans le suivi sur alarme'],a:0,e:'La plage 24/24 se règle dans le code édition de l’équipement.'},
+ {id:8,c:'plage',q:'Une fois le code édition posé, il n’est pas utile de vérifier la plage horaire.',o:VF,a:1,fixed:1,e:'Faux. Il ne faut pas oublier la plage 24/24 : un code édition seul ne suffit pas.'},
+ {id:9,c:'passage',q:'Le suivi sur passage permet d’historiser…',o:['les accords et les refus','les alarmes de porte','les modifications de droits','les coupures de courant'],a:0,e:'Le suivi sur passage historise les accords et les refus.'},
+ {id:10,c:'passage',q:'Où met-on le suivi sur passage ?',o:['Dans chaque accès SM100','Une fois par SM400','Uniquement sur les Wave IO','Une seule fois pour tout le site'],a:0,e:'Le suivi sur passage se met dans CHAQUE accès SM100.'},
+ {id:11,c:'passage',q:'Un SM100 gère deux accès. Le suivi sur passage n’est coché que sur l’un des deux. Que devient l’autre accès ?',o:['Ses accords et ses refus ne sont pas historisés','Il hérite automatiquement du réglage du premier','Seuls ses refus sont perdus','Rien ne change'],a:0,e:'Le suivi sur passage se met dans chaque accès. Un accès oublié perd ses accords et ses refus, même si l’accès voisin est bien réglé.'},
+ {id:12,c:'passage',q:'Cocher le suivi sur passage historise aussi les alarmes de porte.',o:VF,a:1,fixed:1,e:'Faux. Les alarmes de porte relèvent du suivi sur alarme, à mettre dans chaque SM100.'},
+ {id:13,c:'alarme',q:'Le suivi sur alarme permet d’historiser…',o:['les alarmes de porte','les accords et les refus','les passages de badge de nuit uniquement','les erreurs de communication'],a:0,e:'Le suivi sur alarme historise les alarmes de porte.'},
+ {id:14,c:'alarme',q:'Où met-on le suivi sur alarme ?',o:['Dans chaque SM100','Dans chaque accès','Uniquement sur le SM400','Sur chaque Wave IO'],a:0,e:'Le suivi sur alarme se met dans CHAQUE SM100, et non accès par accès.'},
+ {id:15,c:'alarme',q:'Une porte est restée ouverte et aucune alarme n’apparaît dans l’historique. Les accords et les refus du même SM100 sont bien présents. Quel réglage contrôler d’abord ?',o:['Le suivi sur alarme du SM100','Le suivi sur passage de l’accès','Le remplacement du lecteur','Les droits du badge'],a:0,e:'Les alarmes de porte s’historisent grâce au suivi sur alarme. Les accords et les refus étant présents, c’est le suivi sur alarme du SM100 qu’il faut contrôler.'},
+ {id:16,c:'alarme',q:'Le suivi sur alarme se règle accès par accès, comme le suivi sur passage.',o:VF,a:1,fixed:1,e:'Faux. Le suivi sur passage se règle dans chaque accès, le suivi sur alarme dans chaque SM100.'},
+ {id:17,c:'recette',q:'Un site compte 100 accès. Combien de fois faut-il cocher le suivi sur passage ?',o:['100 fois, une par accès','1 fois pour tout le site','Une fois par SM400','Une fois par SM100'],a:0,e:'100 accès = 100 fois la même manip : le suivi sur passage se met dans chaque accès.'},
+ {id:18,c:'recette',q:'Que risque-t-on si on oublie l’un de ces éléments (code édition, suivi sur passage, suivi sur alarme) ?',o:['De perdre les logs des événements','De bloquer l’ouverture des portes','De perdre les badges enregistrés','Rien, le logiciel complète seul'],a:0,e:'Un oubli, et on peut perdre les logs des événements, sans message d’erreur.'},
+ {id:19,c:'recette',q:'Après avoir configuré un site, quelle recette est adaptée ?',o:['Vérifier chaque accès et chaque équipement, avec un test réel','Vérifier les 5 premiers accès','Attendre la première réclamation du client','Vérifier un accès sur dix'],a:0,e:'100 accès = 100 vérifications. Un test réel prouve que l’événement arrive dans l’historique.'},
+ {id:20,c:'recette',q:'Si les 5 premiers accès sont bien réglés, on peut en déduire que les autres le sont aussi.',o:VF,a:1,fixed:1,e:'Faux. 100 accès = 100 fois la même manip, donc 100 occasions d’oublier. Un seul oubli suffit.'},
+ {id:21,c:'recette',q:'Comment contrôler qu’un accès est bien réglé ?',o:['Provoquer un accord, un refus et une alarme de porte, puis les retrouver dans l’historique','Regarder si la porte s’ouvre','Relire la configuration une seule fois','Demander au client'],a:0,e:'Le contrôle se fait dans l’historique : un accord, un refus et une alarme de porte doivent y apparaître.'},
+ {id:22,c:'recette',q:'Quelle configuration est complète pour un SM100 qui gère deux accès ?',o:['Code édition avec plage 24/24 et suivi sur alarme sur le SM100, suivi sur passage dans chacun des deux accès','Code édition sur le SM100, suivi sur passage sur un seul accès','Suivi sur alarme dans chaque accès, code édition sur le SM400 seulement','Suivi sur passage sur le SM100, suivi sur alarme sur chaque accès'],a:0,e:'Sur le SM100 : code édition (plage 24/24) et suivi sur alarme. Dans chaque accès : suivi sur passage.'}
+];
+const EV_SET={d:[1,2,5,9,10,13,14,17,18,22], s:[3,4,6,8,11,12,15,16,19,20,21,24]};
+const EV_MODES={
+ d:{nom:'Diagnostique',quand:'Avant la formation',ic:'🧭',n:10,but:'Positionner le stagiaire et adapter son parcours.',regle:'10 questions · aucune correction pendant le test · pas d’échec possible, seulement un niveau.'},
+ f:{nom:'Formative',quand:'Pendant la formation',ic:'🔧',n:10,but:'S’entraîner : chaque réponse est corrigée et expliquée tout de suite.',regle:'10 questions tirées au hasard · feedback immédiat · possibilité de rejouer ses erreurs.'},
+ s:{nom:'Sommative',quand:'En fin de formation',ic:'🏁',n:12,but:'Valider les acquis de la séquence.',regle:'12 questions · aucune correction pendant le test · seuil de réussite 80 % (hypothèse) · corrigé à la fin.'}
+};
+let EVH={}; try{ EVH=JSON.parse(localStorage.getItem('smi-eval')||'{}')||{}; }catch(e){ EVH={}; }
+function evSave(){ try{ localStorage.setItem('smi-eval',JSON.stringify(EVH)); }catch(e){} }
+let EV=null;
+function evHome(){
+  $('ev-run').hidden=true; $('ev-home').hidden=false;
+  $('ev-cards').innerHTML=Object.keys(EV_MODES).map(k=>{
+    const m=EV_MODES[k], h=EVH[k];
+    return `<article class="ev-card"><div class="ev-ic" aria-hidden="true">${m.ic}</div><div class="case-k">${m.quand}</div><h3>${m.nom}</h3><p>${m.but}</p><p class="small muted">${m.regle}</p>${h?`<p class="ev-last">Dernier résultat : <b>${h.score} / ${h.total}</b> · ${esc(h.date)}${k==='s'?(h.ok?' · réussi':' · à repasser'):''}</p>`:''}<button type="button" class="btn pri" data-evstart="${k}">${h?'Recommencer':'Commencer'}</button></article>`;
+  }).join('');
+}
+function evBuild(mode){
+  let ids = mode==='d' ? EV_SET.d.slice() : mode==='s' ? EV_SET.s.slice() : shuffle(EV_BANK.map(q=>q.id)).slice(0,10);
+  return shuffle(ids).map(id=>{
+    const q=EV_BANK.find(x=>x.id===id); let o=q.o.map((t,i)=>({t:t,ok:i===q.a})); if(!q.fixed) o=shuffle(o);
+    return {id:id,c:q.c,q:q.q,o:o,e:q.e,fixed:!!q.fixed};
+  });
+}
+function evStart(mode,qs){
+  EV={mode:mode,qs:qs||evBuild(mode),i:0,res:[],sel:-1,done:false,t0:performance.now(),retry:!!qs};
+  $('ev-home').hidden=true; $('ev-run').hidden=false; evShow();
+}
+function evShow(){
+  const q=EV.qs[EV.i], n=EV.qs.length, m=EV_MODES[EV.mode], f=EV.mode==='f';
+  EV.sel=-1; EV.done=false;
+  $('ev-run').innerHTML=`<div class="ev-top"><span class="case-k">${m.nom}${EV.retry?' · erreurs à rejouer':''}</span><span class="progress">Question ${EV.i+1} / ${n}</span>${TTS?'<button type="button" class="btn" data-evsay>🔊 Relire</button>':''}<button type="button" class="btn" data-evquit>Quitter</button></div><div class="ev-bar"><i style="width:${EV.i/n*100}%"></i></div><div class="ev-q"><div class="case-k">${esc(EV_COMP[q.c])}</div><h3 id="ev-qt" tabindex="-1">${esc(q.q)}</h3><div class="choices" role="group" aria-labelledby="ev-qt">${q.o.map((o,j)=>`<button type="button" data-evo="${j}" aria-pressed="false">${String.fromCharCode(65+j)}. ${esc(o.t)}</button>`).join('')}</div><div class="fb" id="ev-fb" aria-live="polite"></div><div class="row" style="margin-top:10px"><button type="button" class="btn pri" id="ev-next" ${f?'hidden':'disabled'}>${EV.i===n-1?'Valider et voir le résultat →':'Valider ma réponse →'}</button></div></div>`;
+  const t=$('ev-qt'); if(t) t.focus({preventScroll:true});
+  evSay(false);
+}
+function evSay(force){ if(!EV) return; const q=EV.qs[EV.i]; if(q) speak(q.q+'. '+q.o.map((o,j)=>'Réponse '+String.fromCharCode(65+j)+'. '+o.t).join('. '),force); }
+function evRecord(j){ const q=EV.qs[EV.i]; EV.res.push({q:q,j:j,ok:q.o[j].ok}); }
+function evNext(){ EV.i++; if(EV.i>=EV.qs.length) evEnd(); else evShow(); }
+function evAnswer(j){
+  if(EV.done) return;
+  const q=EV.qs[EV.i], btns=[].slice.call(document.querySelectorAll('#ev-run [data-evo]'));
+  if(EV.mode==='f'){
+    EV.done=true; evRecord(j);
+    const good=q.o[j].ok;
+    btns.forEach((b,k)=>{ b.disabled=true; if(q.o[k].ok) b.classList.add('good'); else if(k===j) b.classList.add('bad'); });
+    const fb=$('ev-fb'); fb.className='fb show '+(good?'good':'bad');
+    fb.innerHTML=(good?'<b>✓ Bonne réponse.</b> ':'<b>✕ Pas tout à fait.</b> La bonne réponse est surlignée. ')+esc(q.e);
+    if(good){ beep(880,.08); beep(1320,.1,'sine',.08); } else beep(170,.16,'square');
+    speak(fb.textContent);
+    const nx=$('ev-next'); nx.hidden=false; nx.disabled=false; nx.textContent=EV.i===EV.qs.length-1?'Voir le bilan →':'Question suivante →'; nx.focus();
+  } else {
+    EV.sel=j; btns.forEach((b,k)=>b.setAttribute('aria-pressed',k===j?'true':'false')); $('ev-next').disabled=false;
+  }
+}
+function evEnd(){
+  const n=EV.res.length, ok=EV.res.filter(r=>r.ok).length, mode=EV.mode, m=EV_MODES[mode];
+  const by={}; EV.res.forEach(r=>{ const k=r.q.c; by[k]=by[k]||{ok:0,n:0}; by[k].n++; if(r.ok) by[k].ok++; });
+  const pass = mode==='s' ? ok>=Math.ceil(n*0.8) : null;
+  if(!EV.retry){ EVH[mode]={score:ok,total:n,ok:pass,date:new Date().toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}; evSave(); }
+  const wrong=EV.res.filter(r=>!r.ok);
+  let head='';
+  if(mode==='d'){
+    const lvl = ok>=8 ? 'Niveau confirmé' : ok>=5 ? 'Niveau intermédiaire' : 'Niveau débutant';
+    const msg = ok>=8 ? 'Tu maîtrises l’essentiel. Passe directement au simulateur et au défi.' : ok>=5 ? 'Bases acquises, quelques notions à consolider avant le simulateur.' : 'Commence par l’onglet « La chaîne » : il pose les quatre éléments un par un.';
+    head=`<div class="ev-badge ok">${lvl}</div><p>${msg}</p><p class="small muted">Ce n’est pas une note : il sert à adapter ton parcours. Les niveaux sont des hypothèses à valider.</p>`;
+  } else if(mode==='f'){
+    head= wrong.length ? `<p>${wrong.length} erreur${wrong.length>1?'s':''} à retravailler. Rejoue-les maintenant, avec les réponses mélangées.</p>` : '<div class="ev-badge ok">Sans faute</div><p>Tu peux passer à la sommative quand tu veux.</p>';
+  } else {
+    head=`<div class="ev-badge ${pass?'ok':'ko'}">${pass?'Réussi':'À repasser'}</div><p>Seuil de réussite : 80 % (${Math.ceil(n*0.8)} bonnes réponses sur ${n}), hypothèse à valider.</p>`;
+  }
+  const meters=Object.keys(EV_COMP).filter(k=>by[k]).map(k=>{ const p=by[k].ok/by[k].n; return `<div class="r2"><span>${EV_COMP[k]}</span><div class="ev-meter" role="img" aria-label="${EV_COMP[k]} : ${by[k].ok} sur ${by[k].n}"><i class="${p<0.6?'low':''}" style="width:${Math.round(p*100)}%"></i></div><span>${p<0.6?'⚠ ':''}${by[k].ok}/${by[k].n}</span></div>`; }).join('');
+  const weak=Object.keys(by).filter(k=>by[k].ok/by[k].n<0.6);
+  const reco = weak.length && mode!=='f' ? `<p><b>À renforcer :</b> ${weak.map(k=>EV_COMP[k]).join(', ')}.</p><div class="row">${[...new Set(weak.map(k=>EV_GO[k]))].map(g=>`<button type="button" class="btn" data-evgo="${g}">Aller à « ${EV_GOTXT[g]} »</button>`).join('')}</div>` : '';
+  const corr = wrong.length && mode!=='f' ? `<details ${mode==='s'?'open':''}><summary><b>Corrigé des ${wrong.length} erreur${wrong.length>1?'s':''}</b></summary>${wrong.map(r=>`<div class="ev-corr"><b>${esc(r.q.q)}</b>Ta réponse : ${esc(r.q.o[r.j].t)}<br>Bonne réponse : ${esc(r.q.o.find(o=>o.ok).t)}<br><i>${esc(r.q.e)}</i></div>`).join('')}</details>` : '';
+  const retry = mode==='f' && wrong.length ? `<button type="button" class="btn pri" data-evretry>Rejouer mes ${wrong.length} erreur${wrong.length>1?'s':''}</button>` : '';
+  $('ev-run').innerHTML=`<div class="ev-res"><div class="case-k">${m.nom}${EV.retry?' · erreurs rejouées':''} · bilan</div><div class="ev-score">${ok} / ${n}</div>${head}<div class="ev-by">${meters}</div>${reco}${corr}<div class="row">${retry}<button type="button" class="btn ${retry?'':'pri'}" data-evstart="${mode}">Recommencer ${m.nom.toLowerCase()}</button><button type="button" class="btn" data-evhome>Toutes les évaluations</button></div></div>`;
+  window.scrollTo({top:0});
+  if(pass || (mode==='f' && !wrong.length)){ burst($('ev-run')); chord(); toast(`✓ <b>${m.nom}</b> : ${ok} / ${n}`); }
+}
+$('s-eval').addEventListener('click',ev=>{
+  const t=ev.target.closest('button'); if(!t) return;
+  if(t.hasAttribute('data-evsay')){ evSay(true); return; }
+  if(t.dataset.evstart){ evStart(t.dataset.evstart); return; }
+  if(t.dataset.evo!==undefined){ evAnswer(+t.dataset.evo); return; }
+  if(t.id==='ev-next'){ if(EV.mode==='f'){ evNext(); } else if(EV.sel>=0){ evRecord(EV.sel); evNext(); } return; }
+  if(t.hasAttribute('data-evquit')||t.hasAttribute('data-evhome')){ evHome(); window.scrollTo({top:0}); return; }
+  if(t.hasAttribute('data-evretry')){ const qs=EV.res.filter(r=>!r.ok).map(r=>({...r.q,o:shuffle(r.q.o.slice())})); evStart('f',qs); return; }
+  if(t.dataset.evgo){ document.querySelector('nav [data-tab="'+t.dataset.evgo+'"]').click(); }
+});
+evHome();
+
+/* =====================================================================
+   8. ACCESSIBILITÉ : panneau de réglages (thème, taille, police, espacement, animations, voix)
+   ===================================================================== */
+function applyA11y(){
+  const h=document.documentElement.classList;
+  h.toggle('fs1',A11Y.fs===1); h.toggle('fs2',A11Y.fs===2); h.toggle('fs3',A11Y.fs===3);
+  h.toggle('lisible',!!A11Y.lisible); h.toggle('espace',!!A11Y.espace); h.toggle('calme',!!A11Y.calme);
+  REDUCED = MQ_REDUCED || !!A11Y.calme;
+  applyTheme();
+  document.querySelectorAll('input[name="a-theme"]').forEach(r=>{ r.checked=(r.value===A11Y.theme); });
+  document.querySelectorAll('[data-fs]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.fs===A11Y.fs)));
+  ['lisible','espace','calme','voix'].forEach(k=>{ $('a-'+k).checked=!!A11Y[k]; });
+  try{ localStorage.setItem('smi-a11y',JSON.stringify(A11Y)); }catch(e){}
+  setTimeout(()=>{ if(!I.busy) placeToken(0,true); },80);
+}
+document.querySelectorAll('input[name="a-theme"]').forEach(r=>r.addEventListener('change',()=>{ A11Y.theme=r.value; applyA11y(); }));
+document.querySelectorAll('[data-fs]').forEach(b=>b.addEventListener('click',()=>{ A11Y.fs=+b.dataset.fs; applyA11y(); }));
+['lisible','espace','calme','voix'].forEach(k=>$('a-'+k).addEventListener('change',e=>{
+  A11Y[k]=e.target.checked;
+  if(k==='voix'){ if(e.target.checked) speak('Lecture vocale activée.'); else if(TTS) speechSynthesis.cancel(); }
+  applyA11y();
+}));
+$('a-reset').onclick=()=>{ A11Y=Object.assign({},A11Y_DEF); applyA11y(); toast('Réglages d’accessibilité remis par défaut.'); };
+if(!TTS){ $('a-voix').disabled=true; $('a-voix-note').textContent='(indisponible dans ce navigateur)'; }
+if(A11Y.theme!=='normal'||A11Y.fs||A11Y.lisible||A11Y.espace||A11Y.calme||A11Y.voix) $('a11y').open=true;
+applyA11y();
+
+/* Init */
+iRender(); placeToken(0,true);
+preset('piege');
+renderCases(); renderAssoc();
+window.__ready=true;
+</script>
+</body>
+</html>

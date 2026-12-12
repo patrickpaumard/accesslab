@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="Patrick Paumard" name="author"/>
+<meta content="Module pédagogique de barrière commandée par contact sec, présentation sombre, sobre et institutionnelle." name="description"/>
+<title>Barrière automatique — Dark institutionnel · Patrick Paumard</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0b1424;
+  --text:#f0f5ff;
+  --text2:#aabfda;
+  --line:#a9c1e2;
+  --card:#152640;
+  --border:#324a6e;
+  --accent-border:#9aa7ff;
+  --ok:#78e6af;
+  --ko:#ff9eae;
+  --g-fill:#243958;
+  --g-stroke:#8fb5e4;
+  --g-text:#ffffff;
+  --p-fill:#3b367e;
+  --p-stroke:#aba6ff;
+  --p-text:#f9f7ff;
+  --r-fill:#502e38;
+  --r-stroke:#ff9eae;
+  --r-text:#ffffff;
+  --cab-fill:#3c405e;
+  --cab-stroke:#ffd080;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 24px 50px;min-height:100vh;background:radial-gradient(ellipse at 10% 0%,#1b3157 0,transparent 45%),radial-gradient(ellipse at 93% 5%,#183d44 0,transparent 37%),#0b1424;color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+main{max-width:1380px;margin:auto}
+.header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:20px}
+.eyebrow{color:#64e5d5;font-size:11px;letter-spacing:.16em;font-weight:800;margin:0 0 9px;text-transform:uppercase}
+h1{font-size:clamp(26px,3vw,40px);letter-spacing:-.04em;margin:0 0 7px;line-height:1.1}
+.intro{color:var(--text2);line-height:1.55;font-size:15px;margin:0;max-width:830px}
+.signature{border:1px solid #4a6486;border-radius:99px;background:#15283f;padding:10px 15px;font-size:12px;color:#d3e4ff;white-space:nowrap}
+.shell{padding:19px;background:linear-gradient(155deg,#1a2c49,#0d1a2c);border:1px solid #344b6c;border-radius:22px;box-shadow:0 20px 55px #0005}
+.controls{display:flex;gap:11px;flex-wrap:wrap;align-items:center;background:#101e33;padding:12px;border-radius:14px;border:1px solid #30486a;margin:0 0 12px}
+button{font:inherit;padding:11px 16px;font-size:14px;font-weight:700;color:#fff;border:1px solid #aba5ff;background:linear-gradient(120deg,#6758db,#454bbd);border-radius:10px;cursor:pointer;transition:transform .15s,filter .15s,opacity .15s}
+button:hover:not(:disabled){background:linear-gradient(120deg,#7b6cf1,#5c62d4);filter:brightness(1.08);transform:translateY(-1px)}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+button:focus-visible{outline:2px solid var(--accent-border);outline-offset:2px}
+.hint{color:#b4c8e1;font-size:13px;margin:0}
+.workspace{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(310px,.85fr);gap:16px;align-items:stretch}
+.diagram-wrap{align-self:start;border:1px solid #324968;background:radial-gradient(ellipse at 45% 25%,#203754,#0e1b2e 75%);border-radius:16px;overflow:hidden;position:relative;min-width:0}
+.diagram-wrap::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(#c9e3ff08 1px,transparent 1px),linear-gradient(90deg,#c9e3ff08 1px,transparent 1px);background-size:24px 24px}
+svg{width:100%;height:auto;display:block} svg text{font-family:inherit;user-select:none}
+.diagram-wrap>svg{position:relative;width:100%;padding:8px 5px 0;filter:drop-shadow(0 8px 12px #0003)}
+.t{font-size:14px;font-weight:700}.ts{font-size:12px}.free{fill:#eaf2ff}
+.gbox rect{fill:var(--g-fill);stroke:var(--g-stroke);stroke-width:1.5}.gbox text{fill:var(--g-text)}
+.pbox rect{fill:var(--p-fill);stroke:var(--p-stroke);stroke-width:1.6}.pbox text{fill:var(--p-text)}
+.rbox rect{fill:var(--r-fill);stroke:var(--r-stroke);stroke-width:1.5}.rbox text{fill:var(--r-text)}
+.flow{stroke-dasharray:8 6}
+@keyframes flow{to{stroke-dashoffset:-24}}
+@media (prefers-reduced-motion:no-preference){.flow.on{animation:flow .8s linear infinite}}
+#boom{transform-box:view-box;transform-origin:495px 170px;transition:transform 1.6s ease-in-out;filter:drop-shadow(0 3px 5px #0005)}
+#boom.up{transform:rotate(-85deg)}
+@media (prefers-reduced-motion:reduce){#boom{transition:none}}
+#badge{cursor:grab;touch-action:none;user-select:none} #badge.dragging{cursor:grabbing} #badge:focus-visible rect.card{stroke:var(--accent-border);stroke-width:2}
+#sigA,#sigB{stroke:#4ae6d3;stroke-width:3;stroke-linecap:round}
+#w1{stroke:#ffb34e;stroke-width:3.5;stroke-linecap:round}
+#blade{stroke:#e7e6ff;stroke-width:2.7}
+#badge .card{fill:#4e8af9;stroke:#c1daff}
+#boom{filter:drop-shadow(0 3px 5px #0005)}
+.diagram-footer{padding:13px 17px 16px;background:#11233a;border-top:1px solid #304866}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:#d7e4f6;margin:0}.legend span{display:flex;align-items:center;gap:6px}.legend svg{width:30px;height:6px;display:inline-block;flex:none}
+.readouts{display:flex;flex-direction:column;gap:11px;min-width:0}.readouts-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:1px}.readouts-title h2{font-size:16px;margin:0}.readouts-title small{font-size:12px;color:#a5bfdc}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}.stat{background:#172a47;border:1px solid #395272;border-radius:13px;padding:14px;min-height:79px}.stat .k{font-size:12px;color:#adbfda;line-height:1.3;margin-bottom:9px}.stat .v{font-weight:750;font-size:19px;color:#f3f7ff}.stat .v.good{color:#81f0b7}.stat .v.warning{color:#ffd28b}
+.lesson{background:#13243c;border:1px solid #334c6b;padding:16px 17px;border-radius:14px}.lesson h3{font-size:14px;margin:0 0 9px;color:#fff}.lesson p{font-size:13px;line-height:1.6;color:#c2d4ea;margin:0}.lesson strong{color:#fff}.number{color:#61e7d3;font-weight:850;margin-right:7px}
+.status-strip{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.status-pill{padding:7px 11px;border:1px solid #436285;background:#142840;color:#c8ddf4;border-radius:99px;font-size:12px}
+.bottom-note{color:#9bb0ca;font-size:12px;line-height:1.5;margin:16px 1px 0;display:flex;gap:15px;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:1020px){.workspace{grid-template-columns:1fr}.readouts{display:grid;grid-template-columns:1fr 1fr}.readouts-title,.stats{grid-column:1/-1}.signature{display:none}}
+@media(max-width:600px){body{padding:12px}.header{display:block}.shell{padding:12px}.readouts{grid-template-columns:1fr}.legend{gap:10px}.controls{flex-direction:column;align-items:stretch}}
+
+/* Déclinaison SMI : langage graphique technique, non charte officielle Fichet. */
+:root{--bg:#090f19;--text:#edf4ff;--text2:#b0c1d7;--line:#9bb4d1;--card:#16263d;--border:#2b415e;--accent-border:#43a8ef;--g-fill:#18354c;--g-stroke:#5db7d9;--g-text:#e9faff;--p-fill:#242957;--p-stroke:#728af2;--p-text:#f2f4ff;--r-fill:#45283b;--r-stroke:#fc899e;--r-text:#ffeef1;--cab-fill:#30445c;--cab-stroke:#d0a958;--ok:#69d8b9;--ko:#fa798e}
+body{background:radial-gradient(ellipse at 75% -10%,#193456 0%,transparent 44%),linear-gradient(155deg,#080e18,#101b2c 75%);font-family:Arial,"Segoe UI",sans-serif;padding-top:18px}
+main{max-width:1490px}
+.header{background:linear-gradient(115deg,#111e31,#0c1524);border:1px solid #263c57;border-left:5px solid #29adcf;border-radius:13px;padding:22px 26px;position:relative;align-items:center}
+.header::after{content:"SUPERVISION / MODULE PÉDAGOGIQUE";position:absolute;top:-9px;right:22px;font-size:10px;letter-spacing:.12em;color:#80dded;background:#0c1728;border:1px solid #2e536d;border-radius:4px;padding:4px 10px;font-weight:700}
+.eyebrow{color:#70d9e8;font-size:11px;font-weight:700;letter-spacing:.13em}
+h1{font-size:clamp(27px,2.6vw,37px);font-weight:800;letter-spacing:-.025em}
+h1 span{color:#65d7e9!important}
+.intro{font-size:15px;color:#bfd0e4;max-width:890px}
+.signature{border-color:#37627e;border-radius:8px;background:#13253a;color:#91e6ee;font-size:11px;letter-spacing:.06em}
+.shell{background:linear-gradient(145deg,#101c2d,#0d1725);border:1px solid #293f5a;box-shadow:0 16px 48px #0007;border-radius:17px;padding:22px}
+.controls{background:#15243a;border:1px solid #35506c;padding:14px 16px;border-radius:11px;margin-bottom:14px}
+button{background:linear-gradient(120deg,#157b9c,#17577c);border:1px solid #4ac3df;border-radius:8px;font-weight:750;padding:12px 18px;box-shadow:0 4px 14px #0003}
+button:hover:not(:disabled){background:linear-gradient(120deg,#1995b9,#216e99);box-shadow:0 0 0 2px #43d4ed20}
+button:focus-visible{outline:2px solid #c2f5ff;outline-offset:3px}
+.status-strip{margin:3px 0 16px;gap:10px}
+.status-pill{border-radius:6px;border-color:#32516a;background:#16283e;padding:9px 13px;color:#d2e5f5;font-size:12px;letter-spacing:.015em}
+.status-pill::before{content:"";display:inline-block;vertical-align:middle;width:6px;height:6px;border-radius:50%;background:#55d7cf;margin-right:9px;box-shadow:0 0 7px #55d7cf55}
+.workspace{grid-template-columns:minmax(0,1.55fr) minmax(335px,.88fr);gap:18px}
+.diagram-wrap{border-radius:11px;border-color:#34566e;background:linear-gradient(145deg,#14273c,#0b192a 70%)}
+.diagram-wrap::before{background-size:28px 28px;background-image:linear-gradient(#67bde80d 1px,transparent 1px),linear-gradient(90deg,#67bde80d 1px,transparent 1px)}
+.diagram-wrap>svg{padding:12px 8px 4px;filter:none}
+svg .gbox rect{fill:#1c3b51;stroke:#72c4dc;stroke-width:1.7}
+svg .pbox rect{fill:#30376b;stroke:#91a3ff;stroke-width:1.7}
+svg .rbox rect{fill:#3c2735;stroke:#ec8e9d;stroke-width:1.6}
+svg .t{font-weight:750}
+svg #w1{stroke:#ffbd62}
+svg #sigA,svg #sigB{stroke:#3ad4e8;stroke-width:2.7}
+svg #blade{stroke:#f2f3ff}
+svg #badge .card{fill:#2b91c5;stroke:#b0eafb;stroke-width:1.3}
+.diagram-footer{background:#14233a;border-color:#304c65;padding:15px 17px}
+.legend{font-size:12px;color:#d7e9f8;gap:22px}
+.readouts-title{border-bottom:1px solid #31536e;padding:1px 3px 12px}
+.readouts-title h2{font-size:16px;font-weight:800}.readouts-title small{color:#7dd6e3}
+.stats{gap:9px}
+.stat{background:#172b45;border-color:#37516b;border-radius:9px;min-height:87px;padding:14px}
+.stat .k{color:#a9c6da;font-size:12px}.stat .v{font-family:Arial,sans-serif;font-size:20px}
+.stat .v.good{color:#7fe8bc}
+.lesson{background:#14273c;border:1px solid #304e66;border-radius:9px;padding:17px 18px;position:relative;overflow:hidden}
+.lesson::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#35acc9}
+.lesson h3{color:#eaf5ff;font-size:14px;font-weight:800}
+.lesson p{font-size:13px;line-height:1.68;color:#c2d4e8}
+.number{color:#67dbe5;letter-spacing:.03em}
+.bottom-note{margin-top:18px;border-top:1px solid #2b445b;padding-top:14px;color:#a2b7cc}
+@media(max-width:1020px){.workspace{grid-template-columns:1fr}}
+@media(max-width:600px){.header{padding:22px 15px}.header::after{display:none}.shell{padding:12px}.controls{align-items:stretch}.readouts{display:flex}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.signature{display:none}}
+
+
+/* DESIGN SYSTEM — DARK INSTITUTIONNEL / version 2026
+   Les styles ci-dessous ne modifient ni les trajectoires SVG ni la logique JS. */
+:root{
+  --bg:#111820;--text:#edf1f5;--text2:#adb9c6;--line:#a6b5c5;
+  --card:#202b37;--border:#3d4b59;--accent-border:#92b9d4;
+  --ok:#8cc9ad;--ko:#e4a3a3;
+  --g-fill:#263442;--g-stroke:#8da7ba;--g-text:#f3f6f9;
+  --p-fill:#2a3c52;--p-stroke:#94b2c8;--p-text:#f0f4f8;
+  --r-fill:#42313b;--r-stroke:#cb9ea4;--r-text:#f1e8eb;
+  --cab-fill:#3f3d42;--cab-stroke:#bdad8c
+}
+body{background:#111820;color:var(--text);font-family:Arial,"Segoe UI",sans-serif;padding:28px 26px 50px}
+main{max-width:1440px}
+.header{background:#19232e;border:1px solid #354453;border-left:4px solid #769cb8;border-radius:7px;padding:23px 27px;box-shadow:none;margin-bottom:16px}
+.header::after{display:none}
+.eyebrow{color:#a4bed2;letter-spacing:.12em;font-size:11px}
+h1{color:#f4f6f9;font-size:clamp(26px,2.55vw,35px);font-weight:700;letter-spacing:-.025em}
+h1 span{color:#a5c3d7!important}
+.intro{color:#b4c4d2;font-size:14px;line-height:1.65}
+.signature{background:#222f3c;border:1px solid #526475;border-radius:5px;color:#d5e1ea;font-size:11px;letter-spacing:.035em}
+.shell{background:#17222d;border:1px solid #354657;box-shadow:none;border-radius:9px;padding:22px}
+.controls{background:#1e2c39;border:1px solid #364857;border-radius:6px;padding:13px 14px;margin-bottom:14px}
+button{background:#314a60;border:1px solid #67859e;border-radius:5px;padding:11px 17px;font-size:14px;color:#fff;font-weight:700;box-shadow:none;transition:background .15s ease}
+button:hover:not(:disabled){background:#3a5770;box-shadow:none;transform:none;filter:none}
+button:focus-visible{outline:2px solid #b9d6e9;outline-offset:3px}
+.status-strip{margin:0 0 16px;gap:8px}
+.status-pill{background:#22303d;border:1px solid #435465;border-radius:4px;padding:8px 12px;color:#d3e0ea;letter-spacing:0}
+.status-pill::before{background:#91b6a4;box-shadow:none;width:5px;height:5px;margin-right:8px}
+.workspace{grid-template-columns:minmax(0,1.55fr) minmax(320px,.88fr);gap:18px}
+.diagram-wrap{border:1px solid #465565;background:#1c2a38;border-radius:6px}
+.diagram-wrap::before{background-image:linear-gradient(#fff5 1px,transparent 1px),linear-gradient(90deg,#fff5 1px,transparent 1px);opacity:.055;background-size:28px 28px}
+.diagram-wrap>svg{padding:12px 8px 6px;filter:none}
+svg .gbox rect{fill:#263a4a;stroke:#91b4ca;stroke-width:1.5}
+svg .pbox rect{fill:#32435b;stroke:#a0b9d0;stroke-width:1.6}
+svg .rbox rect{fill:#46343b;stroke:#cb9ca7;stroke-width:1.5}
+svg .t{font-weight:700}
+svg #sigA,svg #sigB{stroke:#75bdc7;stroke-width:2.6}
+svg #w1{stroke:#d3b47e;stroke-width:3.2}
+svg #blade{stroke:#cbd7e3}
+svg #badge .card{fill:#467ea5;stroke:#a9d2ee}
+#boom{filter:none}
+.diagram-footer{background:#1b2835;border-top:1px solid #3c4d5b;padding:14px 17px}
+.legend{gap:20px;color:#c8d7e4}
+.readouts-title{border-bottom:1px solid #475b6a;padding-bottom:11px}
+.readouts-title h2{font-weight:700;color:#eaf0f6}
+.readouts-title small{color:#a8c1d1}
+.stats{gap:9px}
+.stat{background:#223140;border:1px solid #46596a;border-radius:5px;min-height:87px;padding:14px}
+.stat .k{color:#b4c6d4;font-size:12px}.stat .v{color:#f2f5f7;font-size:20px;font-weight:700}
+.stat .v.good{color:#9ed2b5}.stat .v.warning{color:#dbc59b}
+.lesson{background:#202e3b;border:1px solid #455766;border-radius:5px;padding:16px 17px}
+.lesson::before{background:#7f9fb5;width:2px}
+.lesson h3{font-weight:700;color:#edf3f8}
+.lesson p{color:#bccbd7;font-size:13px;line-height:1.65}
+.lesson strong{color:#edf2f6}
+.number{color:#9bbbcf}
+.bottom-note{border-top:1px solid #3b4e5e;color:#a2b5c4}
+@media(max-width:1020px){.workspace{grid-template-columns:1fr}}
+@media(max-width:600px){body{padding:12px}.header{padding:18px 14px}.shell{padding:12px}.readouts{display:flex}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.signature{display:none}}
+
+
+/* Réorganisation pédagogique : séquences 02 et 03 sous le schéma */
+.diagram-column{min-width:0;display:flex;flex-direction:column;gap:14px}
+.diagram-column .diagram-wrap{width:100%}
+.below-diagram{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+.below-diagram .lesson{height:100%;min-width:0}
+.readouts{align-self:start}
+@media(max-width:690px){.below-diagram{grid-template-columns:1fr}}
+
+/* Commandes compactes placées sous les états des alimentations */
+.supply-settings{background:#202e3b;border:1px solid #46596a;border-radius:6px;padding:15px 16px;display:flex;flex-direction:column;gap:12px}
+.supply-settings-heading{font-size:13px;font-weight:750;color:#edf3f8;display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between}
+.supply-settings-heading span{font-size:11px;font-weight:400;color:#a7bdce}
+.supply-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.supply-fields label{display:flex;flex-direction:column;gap:7px;font-size:12px;color:#c7d8e6;min-width:0}
+.supply-fields select{width:100%;min-width:0;background:#162638;color:#eaf4ff;border:1px solid #69849a;border-radius:5px;padding:10px 28px 10px 10px;font:inherit;font-size:13px;cursor:pointer}
+.supply-fields select:focus-visible{outline:2px solid #badcf4;outline-offset:2px}
+.supply-fields select.is-off{color:#ffd1d6;background:#412c35;border-color:#c98c99}
+#b-reset{align-self:start;background:transparent;border:1px solid #698198;font-size:12px;padding:9px 12px}
+.supply-help{font-size:11px;line-height:1.5;color:#b2c7d8;margin:0}
+#s-12v,#s-230v{font-size:18px;font-weight:750}
+.power-muted{opacity:.24;transition:opacity .16s ease}
+@media(max-width:490px){.supply-fields{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header class="header"><div><p class="eyebrow">Laboratoire interactif · Contrôle d'accès</p><h1>Barrière automatique <span style="color:#a3abff">&amp; contact sec</span></h1><p class="intro">Observe comment le relais du contrôleur commande une barrière disposant de sa propre alimentation. Le contact sec transmet un ordre, pas une tension d'alimentation.</p></div><div class="signature">MODULE TECHNIQUE · 2026</div></header>
+<section class="shell"><div class="controls">
+<button id="b-badge" onclick="presentBadge()">Présenter un badge autorisé</button> <span style="font-size:13px;color:#b2c7e0">Le badge bleu peut aussi être déplacé jusqu’au lecteur.</span>
+</div>
+<div class="status-strip"><span class="status-pill">Relais : COM / NO</span><span class="status-pill">Commande : contact sec</span><span class="status-pill">Barrière : alimentation 230 V indépendante</span></div>
+<div class="workspace"><div class="diagram-column"><div class="diagram-wrap">
+<svg aria-labelledby="svg-title svg-desc" id="scene" role="img" viewbox="0 0 680 340">
+<title id="svg-title">Barrière automatique pilotée par un contact sec</title>
+<desc id="svg-desc">Le contrôleur, alimenté en 12 V, est relié à l'armoire de la barrière par deux fils venant de son relais : c'est un contact sec, qui ne fournit aucune tension. L'armoire de la barrière est alimentée séparément par le secteur 230 V. Un lecteur de badge sur une borne est relié au contrôleur.</desc>
+<g class="gbox"><rect height="70" rx="8" stroke-width="0.8" width="100" x="30" y="60"></rect>
+<text class="t" dominant-baseline="central" text-anchor="middle" x="80" y="88">Alimentation</text>
+<text class="ts" dominant-baseline="central" text-anchor="middle" x="80" y="108">12 V</text></g>
+<path class="flow on" d="M130 95 L160 95" fill="none" id="w1" stroke="#EF9F27" stroke-width="3"></path>
+<g class="pbox"><rect height="90" rx="8" stroke-width="0.8" width="120" x="160" y="50"></rect>
+<text class="t" dominant-baseline="central" text-anchor="middle" x="220" y="68">Contrôleur</text>
+<text class="ts" dominant-baseline="central" text-anchor="middle" x="252" y="128">Relais</text></g>
+<circle cx="200" cy="105" fill="none" r="3.5" stroke="var(--line)" stroke-width="1.5"></circle>
+<line id="blade" stroke="var(--line)" stroke-linecap="round" stroke-width="2.5" x1="203" x2="238" y1="105" y2="88"></line>
+<circle cx="244" cy="105" fill="none" r="3.5" stroke="var(--line)" stroke-width="1.5"></circle>
+<text class="ts free" dominant-baseline="central" style="font-size:10px" text-anchor="end" x="188" y="105">COM</text>
+<text class="ts free" dominant-baseline="central" style="font-size:10px" x="256" y="105">NO</text>
+<path class="flow" d="M244 109 L244 280 L470 280" fill="none" id="sigA" stroke="#1D9E75" stroke-width="2"></path>
+<path class="flow" d="M200 109 L200 300 L470 300" fill="none" id="sigB" stroke="#1D9E75" stroke-width="2"></path>
+<text class="ts free" dominant-baseline="central" text-anchor="middle" x="355" y="268">Contact sec → entrée « ouverture »</text>
+<path d="M350 150 L350 125 L280 125" fill="none" stroke="#7F77DD" stroke-dasharray="2 4" stroke-width="1.5"></path>
+<rect fill="var(--g-fill)" height="75" stroke="var(--line)" stroke-width="1" width="12" x="344" y="185"></rect>
+<rect fill="var(--g-fill)" height="36" rx="5" stroke="var(--line)" stroke-width="1.5" width="28" x="336" y="150"></rect>
+<circle cx="350" cy="161" fill="#888780" id="led" r="4"></circle>
+<text class="ts free" dominant-baseline="central" x="384" y="168">Lecteur</text>
+<line stroke="var(--line)" stroke-width="0.8" x1="320" x2="672" y1="312" y2="312"></line>
+<g id="boom">
+<rect fill="#ffffff" height="12" rx="3" stroke="var(--line)" stroke-width="1" width="150" x="495" y="164"></rect>
+<rect fill="#E24B4A" height="12" width="18" x="515" y="164"></rect>
+<rect fill="#E24B4A" height="12" width="18" x="551" y="164"></rect>
+<rect fill="#E24B4A" height="12" width="18" x="587" y="164"></rect>
+<rect fill="#E24B4A" height="12" width="18" x="623" y="164"></rect>
+<rect fill="none" height="12" rx="3" stroke="var(--line)" stroke-width="1" width="150" x="495" y="164"></rect>
+</g>
+<rect fill="var(--cab-fill)" height="162" rx="5" stroke="var(--cab-stroke)" stroke-width="1" width="50" x="470" y="150"></rect>
+<circle cx="495" cy="170" fill="var(--bg)" r="6" stroke="var(--line)" stroke-width="1.5"></circle>
+<circle cx="478" cy="142" fill="#888780" id="lamp" r="5" stroke="var(--line)" stroke-width="1"></circle>
+<text class="ts free" dominant-baseline="central" text-anchor="middle" x="495" y="327">Armoire de la barrière</text>
+<g class="rbox"><rect height="44" rx="8" stroke-width="0.8" width="100" x="560" y="236"></rect>
+<text class="ts" dominant-baseline="central" text-anchor="middle" x="610" y="258">Secteur 230 V</text></g>
+<path id="supply230" d="M560 258 L520 258" fill="none" stroke="#A32D2D" stroke-width="3"></path>
+<g aria-label="Badge : glisser jusqu'au lecteur" id="badge" role="button" tabindex="0">
+<rect class="card" fill="#378ADD" height="30" rx="4" stroke="#185FA5" stroke-width="1" width="48" x="-24" y="-15"></rect>
+<rect fill="#FAC775" height="6" rx="1.5" width="8" x="-19" y="-11"></rect>
+<text style="font-size:11px;fill:#ffffff" text-anchor="middle" x="2" y="7">Badge</text>
+</g>
+</svg>
+<div class="diagram-footer"><div class="legend">
+<span><svg aria-hidden="true" height="6" width="28"><line stroke="#EF9F27" stroke-width="3" x1="0" x2="28" y1="3" y2="3"></line></svg>Alimentation 12 V du contrôleur</span>
+<span><svg aria-hidden="true" height="6" width="28"><line stroke="#4ae6d3" stroke-dasharray="6 4" stroke-width="2" x1="0" x2="28" y1="3" y2="3"></line></svg>Contact sec (aucune tension fournie)</span>
+<span><svg aria-hidden="true" height="6" width="28"><line stroke="#ff8d9d" stroke-width="3" x1="0" x2="28" y1="3" y2="3"></line></svg>Secteur 230 V de la barrière</span>
+</div></div></div><div class="below-diagram"><div class="lesson"><h3><span class="number">02</span> Le rôle de l'armoire</h3><p>L'armoire de la barrière reçoit séparément son <strong>alimentation secteur 230 V</strong>. Elle interprète la fermeture du contact sec, actionne la lisse et gère ensuite sa temporisation de fermeture.</p></div><div class="lesson"><h3><span class="number">03</span> Lecture de l'état actuel</h3><p id="explain-state">La barrière est fermée et le contact sec est ouvert. Présente un badge pour envoyer une impulsion de commande.</p></div></div></div>
+<aside class="readouts"><div class="readouts-title"><h2>État du système</h2><small>Mis à jour en direct</small></div>
+<div aria-live="polite" class="stats">
+<div class="stat"><div class="k">Contact sec du relais</div><div class="v" id="s1">Ouvert</div></div>
+<div class="stat"><div class="k">État de la barrière</div><div class="v" id="s2">Fermée</div></div>
+<div class="stat"><div class="k">Tension fournie par le relais</div><div class="v good">Aucune</div></div>
+<div class="stat"><div class="k">Alimentation de l'armoire</div><div class="v good" id="s-230v">230 V présents</div></div>
+<div class="stat"><div class="k">Alimentation du contrôleur</div><div class="v good" id="s-12v">12 V présents</div></div>
+</div>
+<div class="supply-settings" aria-label="Simulation des coupures électriques">
+  <div class="supply-settings-heading">Coupures simulées <span>Commandes indépendantes</span></div>
+  <div class="supply-fields">
+    <label for="sel-12v">Contrôleur · 12 V
+      <select id="sel-12v" onchange="setPower('12v',this.value)" aria-label="Alimentation 12 volts du contrôleur">
+        <option value="on" selected>ON — alimenté</option>
+        <option value="off">OFF — coupé</option>
+      </select>
+    </label>
+    <label for="sel-230v">Armoire · 230 V
+      <select id="sel-230v" onchange="setPower('230v',this.value)" aria-label="Alimentation 230 volts de l'armoire">
+        <option value="on" selected>ON — alimentée</option>
+        <option value="off">OFF — coupée</option>
+      </select>
+    </label>
+  </div>
+  <button type="button" id="b-reset" onclick="resetSimulation()">Réinitialiser le cycle</button>
+  <p class="supply-help">12 V OFF : contrôleur et lecteur inactifs. 230 V OFF : motorisation indisponible. Simulation illustrative.</p>
+</div>
+<div class="lesson"><h3><span class="number">01</span> Le rôle du contrôleur</h3><p>Après validation du badge, le contrôleur ferme temporairement son relais <strong>COM / NO</strong>. Les deux conducteurs transmettent une <strong>commande</strong> à l'entrée « ouverture » de l'armoire. Le relais ne fournit pas de tension.</p></div>
+
+
+</aside></div>
+<div class="bottom-note"><span>© 2026 Patrick Paumard — Support pédagogique</span><span>Schéma pédagogique de principe : raccordements et réglages réels à vérifier dans la notice du modèle d'automatisme concerné.</span></div></section>
+</main>
+<script>
+const HOME = {x: 300, y: 222}, READER = {x: 350, y: 178};
+const PULSE = 800, TRAVEL = 1600, HOLD = 3000;
+let busy = false, state = 'closed', timers = [];
+let power12 = true, power230 = true, interrupted = false;
+let pendingBadgeTimer = null;
+
+function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+function clearAll(){ timers.forEach(clearTimeout); timers = []; }
+
+function setRelay(closed){
+  // Relais contrôleur : hors alimentation = COM / NO ouvert.
+  closed = Boolean(closed && power12);
+  const b = document.getElementById('blade');
+  b.setAttribute('x2', closed ? '241' : '238');
+  b.setAttribute('y2', closed ? '105' : '88');
+  ['sigA', 'sigB'].forEach(id => document.getElementById(id).classList.toggle('on', closed));
+  document.getElementById('s1').textContent = closed ? 'Fermé' : 'Ouvert';
+  if (closed) document.getElementById('explain-state').textContent = 'Le contact COM / NO est fermé : l’ordre est transmis. Aucune tension n’est fournie par le relais.';
+}
+
+function explain(text){ document.getElementById('explain-state').textContent=text; }
+function setBarrier(st){
+  if (!power230 && st !== 'stopped' && st !== 'closed') return;
+  state = st;
+  const labels = {closed:'Fermée', opening:'En ouverture', open:'Ouverte', closing:'En fermeture', stopped:'Immobilisée — 230 V coupé / cycle interrompu'};
+  const s2 = document.getElementById('s2');
+  s2.textContent=labels[st];
+  s2.style.color=(st==='stopped')?'var(--ko)':(st==='closed'?'var(--text)':'var(--ok)');
+  if(st !== 'stopped') document.getElementById('boom').classList.toggle('up',st==='opening'||st==='open');
+  document.getElementById('lamp').setAttribute('fill',power230&&(st==='opening'||st==='closing')?'#EF9F27':'#888780');
+  explain(({closed:'La barrière est fermée et attend une impulsion de commande.',opening:'Le contact sec a transmis la commande : la lisse se lève grâce à l’alimentation 230 V propre à l’armoire.',open:'La barrière est ouverte ; l’automatisme gère sa temporisation de fermeture.',closing:'La lisse redescend sous commande de l’automatisme.',stopped:'230 V absent : cycle interrompu. La position est figée à titre illustratif. Après rétablissement, utilise « Réinitialiser le cycle ».'})[st]);
+}
+function impulse(){
+  if (!power12){ explain('12 V absent : le contrôleur ne peut pas valider le badge ni fermer son relais.');return;}
+  if (!power230){ explain('230 V absent : l’armoire ne peut pas motoriser la barrière, même si le relais transmet une impulsion.');return;}
+  if (interrupted){explain('Cycle interrompu : réinitialise la simulation avant une nouvelle commande.');return;}
+  clearAll();
+  setRelay(true);
+  later(()=>setRelay(false),PULSE);
+  if(state!=='open'){
+    setBarrier('opening');
+    later(()=>setBarrier('open'),TRAVEL);
+    later(()=>setBarrier('closing'),TRAVEL+HOLD);
+    later(()=>setBarrier('closed'),TRAVEL*2+HOLD);
+  }else{
+    later(()=>setBarrier('closing'),HOLD);
+    later(()=>setBarrier('closed'),HOLD+TRAVEL);
+  }
+}
+function setPower(which,value){
+  const desired=value==='on';
+  const current=which==='12v'?power12:power230;
+  if(desired!==current)togglePower(which);
+  else updatePowerUI();
+}
+function togglePower(which){
+  if(which==='12v'){
+    power12=!power12;
+    if(!power12){
+      if(pendingBadgeTimer){clearTimeout(pendingBadgeTimer);pendingBadgeTimer=null;}
+      busy=false;
+      document.getElementById('led').setAttribute('fill','#343a41');
+      moveBadge(HOME.x,HOME.y,0);
+      setRelay(false);
+      explain('12 V coupé : lecteur et contrôleur inactifs ; COM / NO reste ouvert. Si le 230 V est présent, la barrière poursuit son cycle autonome déjà lancé.');
+    }else{explain('12 V rétabli : le lecteur et le contrôleur sont à nouveau opérationnels. Le relais reste ouvert au repos.');}
+  }else{
+    power230=!power230;
+    if(!power230){
+      clearAll();setRelay(false);
+      if(state!=='closed'){
+        // Figer la position courante, y compris pendant la transition CSS de la lisse.
+        const boom=document.getElementById('boom');
+        const transform=getComputedStyle(boom).transform;
+        boom.style.transition='none'; boom.style.transform=transform==='none'?'rotate(0deg)':transform;
+        interrupted=true;setBarrier('stopped');
+      }else{explain('230 V coupé : l’armoire ne peut pas actionner la lisse. Le contrôleur 12 V reste indépendant.');}
+    }else if(interrupted){
+      document.getElementById('s2').textContent='Cycle interrompu — réinitialisation requise';
+      explain('230 V rétabli : la position après perte secteur dépend du matériel réel. Ici, le cycle reste bloqué jusqu’à la réinitialisation manuelle de la simulation.');
+    }else{explain('230 V rétabli : armoire de nouveau disponible. Le relais conserve son rôle de simple commande sans alimentation.');}
+  }
+  updatePowerUI();
+}
+function updatePowerUI(){
+  for(const [name,on] of [['12v',power12],['230v',power230]]){
+    const select=document.getElementById('sel-'+name);
+    select.value=on?'on':'off';
+    select.classList.toggle('is-off',!on);
+    document.getElementById('s-'+name).textContent=on?(name==='12v'?'12 V présents':'230 V présents'):'Coupée';
+    document.getElementById('s-'+name).style.color=on?'var(--ok)':'var(--ko)';
+  }
+  document.getElementById('w1').classList.toggle('power-muted',!power12);
+  document.getElementById('led').setAttribute('fill',power12?'#888780':'#343a41');
+  // Représentation du câble 230 V vers l'armoire.
+  document.getElementById('supply230').classList.toggle('power-muted',!power230);
+  document.getElementById('b-badge').disabled=!power12||interrupted;
+}
+function resetSimulation(){
+  if(!power230){explain('Rétablis le 230 V avant de réinitialiser le cycle.');return;}
+  clearAll();
+  interrupted=false;
+  const boom=document.getElementById('boom');
+  boom.style.transition='none';boom.style.transform='rotate(0deg)';
+  boom.classList.remove('up');
+  // Reprendre ensuite la transition CSS normale.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{boom.style.transition='';boom.style.transform='';}));
+  setRelay(false);setBarrier('closed');updatePowerUI();
+}
+
+function placeBadge(x, y){
+  document.getElementById('badge').setAttribute('transform', `translate(${x} ${y})`);
+}
+
+function moveBadge(x, y, ms){
+  const g = document.getElementById('badge');
+  const m = g.transform.baseVal.consolidate();
+  const x0 = m ? m.matrix.e : x, y0 = m ? m.matrix.f : y;
+  if (!ms || matchMedia('(prefers-reduced-motion: reduce)').matches) { placeBadge(x, y); return; }
+  const t0 = performance.now();
+  (function step(now){
+    const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+    placeBadge(x0 + (x - x0) * e, y0 + (y - y0) * e);
+    if (k < 1) requestAnimationFrame(step);
+  })(t0);
+}
+
+function badgeRead(){
+  pendingBadgeTimer=null;
+  if(!power12||interrupted){busy=false;moveBadge(HOME.x,HOME.y,400);return;}
+  document.getElementById('led').setAttribute('fill', '#639922');
+  impulse();
+  setTimeout(() => {
+    document.getElementById('led').setAttribute('fill', '#888780');
+    moveBadge(HOME.x, HOME.y, 500);
+    busy = false;
+  }, 2000);
+}
+
+function presentBadge(){
+  if (busy||!power12||interrupted) return;
+  busy = true;
+  moveBadge(READER.x, READER.y, 500);
+  pendingBadgeTimer=setTimeout(badgeRead, 500);
+}
+
+(function setupDrag(){
+  const svg = document.getElementById('scene');
+  const g = document.getElementById('badge');
+  let dragging = false, off = {x: 0, y: 0};
+
+  function toSvg(evt){
+    const pt = svg.createSVGPoint();
+    pt.x = evt.clientX; pt.y = evt.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+
+  g.addEventListener('pointerdown', e => {
+    if (busy||!power12||interrupted) return;
+    e.preventDefault();
+    dragging = true;
+    g.classList.add('dragging');
+    g.setPointerCapture(e.pointerId);
+    const p = toSvg(e);
+    const m = g.transform.baseVal.consolidate().matrix;
+    off = {x: p.x - m.e, y: p.y - m.f};
+  });
+
+  g.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const p = toSvg(e);
+    placeBadge(p.x - off.x, p.y - off.y);
+  });
+
+  g.addEventListener('pointerup', e => {
+    if (!dragging) return;
+    dragging = false;
+    g.classList.remove('dragging');
+    const p = toSvg(e);
+    const cx = p.x - off.x, cy = p.y - off.y;
+    if (Math.hypot(cx - 350, cy - 168) < 45) {
+      busy = true;
+      moveBadge(READER.x, READER.y, 200);
+      pendingBadgeTimer=setTimeout(badgeRead, 200);
+    } else {
+      moveBadge(HOME.x, HOME.y, 400);
+    }
+  });
+
+  g.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); presentBadge(); }
+  });
+
+  placeBadge(HOME.x, HOME.y);
+  updatePowerUI();
+})();
+</script>
+</body>
+</html>

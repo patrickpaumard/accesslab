@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dépannage SM100+ - Défaut Communication</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #366092 0%, #2c4d7c 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+            font-style: italic;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-toggle {
+            background: #366092;
+            color: white;
+        }
+
+        .btn-toggle:hover {
+            background: #2c4d7c;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-reset {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background: #ee5a52;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-print {
+            background: #51cf66;
+            color: white;
+        }
+
+        .btn-print:hover {
+            background: #40c057;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #366092;
+            transition: all 0.3s ease;
+        }
+
+        .checklist-item:hover {
+            background: #e8f0f8;
+            transform: translateX(5px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .checklist-item.completed {
+            background: #e8f5e9;
+            border-left-color: #51cf66;
+            opacity: 0.8;
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            margin-right: 15px;
+            min-width: 30px;
+        }
+
+        .checkbox-wrapper input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #366092;
+        }
+
+        .item-content {
+            flex: 1;
+        }
+
+        .item-number {
+            display: inline-block;
+            background: #366092;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .item-text {
+            display: inline;
+            font-size: 15px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .checkbox-wrapper input[type="checkbox"]:checked + .item-content .item-text {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .expanded-content {
+            display: none;
+            margin-top: 12px;
+            padding: 12px;
+            background: #f0f4f8;
+            border-radius: 5px;
+        }
+
+        .checklist-item.expanded .expanded-content {
+            display: block;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .input-field {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .input-field label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #366092;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-field input[type="number"],
+        .input-field input[type="text"] {
+            padding: 8px 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .input-field input[type="number"]:focus,
+        .input-field input[type="text"]:focus {
+            border-color: #366092;
+            background: white;
+            box-shadow: 0 0 5px rgba(54, 96, 146, 0.2);
+            outline: none;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-badge.ok {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-badge.warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+
+        .status-badge.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status-badge.pending {
+            background: #e2e3e5;
+            color: #383d41;
+            border: 1px solid #d6d8db;
+        }
+
+        .observation-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 13px;
+            resize: vertical;
+            min-height: 50px;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .observation-input:focus {
+            border-color: #366092;
+            box-shadow: 0 0 5px rgba(54, 96, 146, 0.2);
+            outline: none;
+        }
+
+        .expand-btn {
+            background: none;
+            border: none;
+            color: #366092;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 5px 10px;
+            margin-left: 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .expand-btn.active {
+            transform: rotate(90deg);
+        }
+
+        .stats {
+            background: #e8f0f8;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+
+        .stat-item {
+            flex: 1;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #366092;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #51cf66 0%, #40c057 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .notes {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 30px;
+        }
+
+        .notes h3 {
+            color: #856404;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .notes ul {
+            list-style-position: inside;
+            color: #856404;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .notes li {
+            margin-bottom: 8px;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid #e9ecef;
+            color: #666;
+            font-size: 13px;
+        }
+
+        .category {
+            background: #e8f0f8;
+            padding: 8px 15px;
+            margin: 20px 0 15px 0;
+            border-radius: 5px;
+            font-weight: bold;
+            color: #366092;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+
+            .controls {
+                display: none;
+            }
+
+            .observation-input {
+                display: block !important;
+                border: 1px solid #ccc;
+                height: 40px;
+            }
+
+            .expand-btn {
+                display: none;
+            }
+
+            button {
+                display: none;
+            }
+
+            .checklist-item {
+                page-break-inside: avoid;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .stats {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 Dépannage Module SM100+</h1>
+            <p>Défaut de Communication - Checklist de Vérification Interactive</p>
+        </div>
+
+        <div class="controls">
+            <button class="btn-toggle" onclick="toggleAll()">📌 Afficher/Masquer les champs</button>
+            <button class="btn-reset" onclick="resetAll()">🔄 Réinitialiser</button>
+            <button class="btn-print" onclick="window.print()">🖨️ Imprimer</button>
+        </div>
+
+        <div class="content">
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="checked">0</div>
+                    <div class="stat-label">Vérifications complétées</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="total">14</div>
+                    <div class="stat-label">Total à vérifier</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="percentage">0%</div>
+                    <div class="stat-label">Progression</div>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+
+            <div class="checklist">
+                <div class="category">⚡ Alimentation</div>
+
+                <div class="checklist-item" id="item-1">
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" id="check-1" onchange="updateProgress()">
+                    </div>
+                    <div class="item-content">
+                        <span class="item-number">1</span>
+                        <span class="item-text">Alimentation +12 → +24V</span>
+                        <button class="expand-btn" onclick="toggleExpand(1)">▶</button>
+                    </div>
+                    <div class="expanded-content">
+                        <div class="input-group">
+                            <div class="input-field">
+                                <label>Tension mesurée (V)</label>
+                                <input type="number" id="tension-1" step="0.1" placeholder="Ex: 12.5" onchange="checkVoltage(1, 12, 24)">
+                            </div>
+                            <div class="input-field">
+                                <label>État</label>
+                                <div class="status-badge pending" id="status-1">À vérifier</div>
+                            </div>
+                        </div>
+                        <textarea class="observation-input" id="obs-1" placeholder="Observations / Résultat..."></textarea>
+                    </div>
+                </div>
+
+                <div class="checklist-item" id="item-2">
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" id="check-2" onchange="updateProgress()">
+                    </div>
+                    <div class="item-content">
+                        <span class="item-number">2</span>
+                        <span class="item-text">Alimentation Bus 0.3V entre A-B</span>
+                        <button class="expand-btn" onclick="toggleExpand(2)">▶</button>
+                    </div>
+                    <div class="expanded-content">
+                        <div class="input-group">
+                            <div class="input-field">
+                                <label>Tension mesurée (V)</label>
+                                <input type="number" id="tension-2" step="0.01" placeholder="Ex: 0.30" onchange="checkVoltage(2, 0.3, 0.3)">
+                            </div>
+                            <div class="input-field">
+                                <label>État</label>
+                                <div class="status-badge pending" id="status-2">À vérifier</div>
+                            </div>
+                        </div>
+                        <textarea class="observation-input" id="obs-2" placeholder="Observations / Résultat..."></textarea>
+                    </div>
+                </div>
+
+                <div class="checklist-item" id="item-3">
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" id="check-3" onchange="updateProgress()">
+                    </div>
+                    <div class="item-content">
+                        <span class="item-number">3</span>
+                        <span class="item-text">Adresse du Module SM100+ par lui-même (lecture avec le switch S3)</span>
+                        <button class="expand-btn" onclick="toggleExpand(3)">▶</button>
+                    </div>
+                    <div class="expanded-content">
+                        <div class="input-group">
+                            <div class="input-field">
+                                <label>Adresse détectée</label>
+                                <input type="text" id="adresse-3" placeholder="Ex: 10 ou 0x0A" onchange="saveData()">
+                            </div>
+                        </div>
+                        <textarea class="observation-input" id="obs-3" placeholder="Observations / Résultat..."></textarea>
+                    </div>
+                </div>
+
+                <div class="checklist-item" id="item-4">
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" id="check-4" onchange="updateProgress()">
+                    </div>
+                    <div class="item-content">
+                        <span class="item-number">4</span>
+                        <span class="item-text">Alimentation en sortie du connecteur du SM400</span>
+                        <button class="expand-btn" onclick="toggleExpand(4)">▶</button>
+                    </div>
+                    <div class="expanded-content">
+                        <div class="input-group">
+                            <div class="input-field">
+                                <label>Tension mesurée (V)</label>
+                                <input type="number" id="tension-4" step="0.1" placeholder="Ex: 24.0" onchange="checkVoltage(4, 20, 28)">
+                            </div>
+                            <div class="input-field">
+                                <label>État</label>
+                                <div class="status-badge pending" id="status-4">À vérifier</div>
+                            </div>
+                        </div>
+                        <textarea class="observation-input" id="obs-4" placeholder="Observations / Résultat..."></textarea>
+                    </div>
+                </div>
+
+                <div class="category">💡 Indicateurs Visuels</div>
+
+                <div class="checklist-item" id="item-5">
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" id="check-5" onchange="updateProgress()">
+                    </div>
+                    <div class="item-content">
+                        <span class="item-number">5</span>
+                        <span class="item-text">LED verte qui clignote au-dessus du ressort (LED de pooling)</span>
+                        <button class="expand-btn" onclick="toggleExpand(5)">▶</button>
+                    </div>
+                    <div class="expanded-content">
+                        <div class="input-group">
+                            <div class="input-field">
+                                <label>État observé</label>
+                                <input type="text" id="led-5" placeholder="Ex: Clignote normalement" onchange="saveData()">
+                            </div>
+                        </div>
+                        <textarea class="observation-input" id="obs-5" placeholder="Observations / Résultat..."></textarea>
+                    </div>
+                </div>
+
+                <div class="category">🔌 Connexions</div>
+
+                <div class="checklist-item" id="item-6">
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" id="check-6" onchange="updateProgress()">
+                    </div>
+                    <div class="item-content">
+                        <span class="item-number">6</span>
+                        <span class="item-text">Carte SAM branchée sur le SM100+ qui perturbe le module</span>
+                        <button class="expand-btn" onclick="toggleExpand(6)">▶</button>
+                    </div>
+                    <div class="expanded-content">
+                        <div class="input-group">
+                            <div class="input-field">
+                                <label>État</label>
+                                <input type="text" id="sam-6" placeholder="Ex: OK / À vérifier" onchange="saveData()">
+                            </div>
+                        </div>
+                        <textarea class="observation-input" id="obs-6" placeholder="Observations / Résultat..."></textarea>
+                    </div>
+                </div>
+
+                <div class="checklist-item" id="item-7">
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" id="check-7" onchange="updateProgress()">
+                    </div>
+                    <div class="item-content">
+                        <span class="item-number">7</span>
+                        <span class="item-text">Inversion d'accompagnant (bleu ciel → câble SYT1 / Câble SYT2)</span>
+                        <button class="expand-btn" onclick="toggleExpand(7)">▶</button>
+                    </div>
+                    <div class="expanded-content">
+                        <div class="input-group">
+                            <div class="input-field">
+                                <label>Vérification</label>
+                                <input type="text" id="cable-7" placeholder="Ex: Correct / Inversé détecté" onchange="saveData()">
+                            </div>
+                        </div>
+                        <textarea class="observation-input" id="obs-7" placeholder="Observations / Résultat..."></textarea>
+                    </div>
+                </div>
+
+                <div class="checklist-item" id="item-8">
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" id="check-8" onchange="updateProgress()">
+                    </div>
+                    <div class="item-content">
+                        <span class="item-number">8</span>
+                        <span class="item-text">Câble abimé</span>
+                        <button class="expand-btn" onclick="toggleExpand(8)">▶</button>
+                    </div>
+                    <div class="expanded-content">
+                        <div class="input-group">
+                            <div class="input-field">
+                                <label>État du câble</label>
+                                <input type="text" id="etat-cable-8" placeholder="Ex: Bon / Dégradé / Cassé" onchange="saveData()">
+                            </div>
+                        </div>
+                        <textarea class="observation-input" id="obs-8" placeholder="Observations / Résultat..."></textarea>
+                    </div>
+                </div>
+
+                <div class="checklist-item" id="item-9">
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" id="check-9" onchange="updateProgress()">
+                    </div>
+                    <div class="item-content">
+                        <span class="item-number">9</span>
+                        <span class="item-text">Alimentation d'un lecteur de badge Prostyl</span>
+                        <button class="expand-btn" onclick="toggleExpand(9)">▶</button>
+                    </div>
+                    <div class="expanded-content">
+                        <div class="input-group">
+                            <div class="input-field">
+                                <label>Tension mesurée (V)</label>
+                                <input type="number" id="tension-9" step="0.1" placeholder="Ex: 12.0" onchange="checkVoltage(9, 11, 13)">
+                            </div>
+                            <div class="input-field">
+                                <label>État</label>
+                                <div class="status-badge pending" id="status-9">À vérifier</div>
+                            </div>
+                        </div>
+                        <textarea class="observation-input" id="obs-9" placeholder="Observations / Résultat..."></textarea>
+                    </div>
+                </div>
+
+                <div class="category">🔧 Configuration & Firmware</div>
+
+                <div class="checklist-item" id="item-10">
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" id="check-10" onchange="updateProgress()">
+                    </div>
+                    <div class="item-content">
+                        <span class="item-number">10</span>
+                        <span class="item-text">Firmware du SM100+ (mini 3.5.7)</span>
+                        <button class="expand-btn" onclick="toggleExpand(10)">▶</button>
+                    </div>
+                    <div class="expanded-content">
+                        <div class="input-group">
+                            <div class="input-field">
+                                <label>Version détectée</label>
+                                <input type="text" id="firmware-10" placeholder="Ex: 3.5.7" onchange="checkFirmware(10)">
+                            </div>
+                            <div class="input-field">
+                                <label>État</label>
+                                <div class="status-badge pending" id="status-10">À vérifier</div>
+                            </div>
+                        </div>
+                        <textarea class="observation-input" id="obs-10" placeholder="Observations / Résultat..."></textarea>
+                    </div>
+                </div>
+
+                <div class="checklist-item" id="item-11">
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" id="check-11" onchange="updateProgress()">
+                    </div>
+                    <div class="item-content">
+                        <span class="item-number">11</span>
+                        <span class="item-text">Fusibles F1 / F2A / F2B / F3</span>
+                        <button class="expand-btn" onclick="toggleExpand(11)">▶</button>
+                    </div>
+                    <div class="expanded-content">
+                        <div class="input-group">
+                            <div class="input-field">
+                                <label>État des fusibles</label>
+                                <input type="text" id="fusibles-11" placeholder="Ex: Tous OK / F1 défaut" onchange="saveData()">
+                            </div>
+                        </div>
+                        <textarea class="observation-input" id="obs-11" placeholder="Observations / Résultat..."></textarea>
+                    </div>
+                </div>
+
+                <div class="checklist-item" id="item-12">
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" id="check-12" onchange="updateProgress()">
+                    </div>
+                    <div class="item-content">
+                        <span class="item-number">12</span>
+                        <span class="item-text">Autres modules SM100+ qui perturbent la communication</span>
+                        <button class="expand-btn" onclick="toggleExpand(12)">▶</button>
+                    </div>
+                    <div class="expanded-content">
+                        <div class="input-group">
+                            <div class="input-field">
+                                <label>Résultat</label>
+                                <input type="text" id="autres-modules-12" placeholder="Ex: Aucun détecté / 1 module détecté" onchange="saveData()">
+                            </div>
+                        </div>
+                        <textarea class="observation-input" id="obs-12" placeholder="Observations / Résultat..."></textarea>
+                    </div>
+                </div>
+
+                <div class="checklist-item" id="item-13">
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" id="check-13" onchange="updateProgress()">
+                    </div>
+                    <div class="item-content">
+                        <span class="item-number">13</span>
+                        <span class="item-text">Cavalier T485</span>
+                        <button class="expand-btn" onclick="toggleExpand(13)">▶</button>
+                    </div>
+                    <div class="expanded-content">
+                        <div class="input-group">
+                            <div class="input-field">
+                                <label>Position</label>
+                                <input type="text" id="cavalier-13" placeholder="Ex: Correct / À rectifier" onchange="saveData()">
+                            </div>
+                        </div>
+                        <textarea class="observation-input" id="obs-13" placeholder="Observations / Résultat..."></textarea>
+                    </div>
+                </div>
+
+                <div class="checklist-item" id="item-14">
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" id="check-14" onchange="updateProgress()">
+                    </div>
+                    <div class="item-content">
+                        <span class="item-number">14</span>
+                        <span class="item-text">Adresse du module SM100+ dans le logiciel SMI Server</span>
+                        <button class="expand-btn" onclick="toggleExpand(14)">▶</button>
+                    </div>
+                    <div class="expanded-content">
+                        <div class="input-group">
+                            <div class="input-field">
+                                <label>Adresse dans SMI Server</label>
+                                <input type="text" id="adresse-14" placeholder="Ex: 10 ou 0x0A" onchange="saveData()">
+                            </div>
+                        </div>
+                        <textarea class="observation-input" id="obs-14" placeholder="Observations / Résultat..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="notes">
+                <h3>📋 Notes Importantes</h3>
+                <ul>
+                    <li>En cas de défaut de communication persistant, vérifier l'ordre de priorité des vérifications</li>
+                    <li>Documenter chaque test effectué dans les champs "Observations"</li>
+                    <li>Vérifier les tensions avec un multimètre calibré</li>
+                    <li>Consulter la documentation SM100+ pour les valeurs nominales</li>
+                    <li>Contactez le support technique si le problème persiste après toutes les vérifications</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Document de formation - Dépannage Module SM100+ | © 2024</p>
+            <p style="margin-top: 10px; font-size: 12px;">💾 Les données sont sauvegardées localement dans votre navigateur</p>
+        </div>
+    </div>
+
+    <script>
+        // Valeurs de référence pour les tensions
+        const voltageRanges = {
+            1: { min: 11.5, max: 25, name: 'Alimentation +12 → +24V' },
+            2: { min: 0.25, max: 0.35, name: 'Alimentation Bus 0.3V' },
+            4: { min: 20, max: 28, name: 'Connecteur SM400' },
+            9: { min: 11, max: 13, name: 'Lecteur Prostyl' }
+        };
+
+        // Charger les données sauvegardées
+        window.addEventListener('load', function() {
+            loadData();
+            updateProgress();
+        });
+
+        function toggleExpand(itemNum) {
+            const item = document.getElementById(`item-${itemNum}`);
+            const btn = item.querySelector('.expand-btn');
+            item.classList.toggle('expanded');
+            btn.classList.toggle('active');
+        }
+
+        function toggleAll() {
+            const items = document.querySelectorAll('.checklist-item');
+            const allExpanded = Array.from(items).every(item => item.classList.contains('expanded'));
+            
+            items.forEach(item => {
+                if (allExpanded) {
+                    item.classList.remove('expanded');
+                    item.querySelector('.expand-btn').classList.remove('active');
+                } else {
+                    item.classList.add('expanded');
+                    item.querySelector('.expand-btn').classList.add('active');
+                }
+            });
+        }
+
+        function checkVoltage(itemNum, minVoltage, maxVoltage) {
+            const input = document.getElementById(`tension-${itemNum}`);
+            const status = document.getElementById(`status-${itemNum}`);
+            const value = parseFloat(input.value);
+
+            saveData();
+
+            if (input.value === '') {
+                status.className = 'status-badge pending';
+                status.textContent = 'À vérifier';
+                return;
+            }
+
+            if (isNaN(value)) {
+                status.className = 'status-badge error';
+                status.textContent = '❌ Valeur invalide';
+                return;
+            }
+
+            if (itemNum === 2) {
+                // Pour le bus 0.3V, on accepte ±0.05V
+                const tolerance = 0.05;
+                if (value >= minVoltage - tolerance && value <= maxVoltage + tolerance) {
+                    status.className = 'status-badge ok';
+                    status.textContent = '✓ OK (0.3V nominal)';
+                } else {
+                    status.className = 'status-badge error';
+                    status.textContent = `❌ Hors limites (0.25-0.35V)`;
+                }
+            } else {
+                // Pour les autres tensions
+                if (value >= minVoltage && value <= maxVoltage) {
+                    status.className = 'status-badge ok';
+                    status.textContent = `✓ OK (${minVoltage}-${maxVoltage}V)`;
+                } else if (value < minVoltage) {
+                    status.className = 'status-badge error';
+                    status.textContent = `❌ Trop bas (min: ${minVoltage}V)`;
+                } else {
+                    status.className = 'status-badge warning';
+                    status.textContent = `⚠ Trop haut (max: ${maxVoltage}V)`;
+                }
+            }
+        }
+
+        function checkFirmware(itemNum) {
+            const input = document.getElementById(`firmware-${itemNum}`);
+            const status = document.getElementById(`status-${itemNum}`);
+            const value = input.value.trim();
+
+            saveData();
+
+            if (value === '') {
+                status.className = 'status-badge pending';
+                status.textContent = 'À vérifier';
+                return;
+            }
+
+            // Vérifier si la version est >= 3.5.7
+            const parts = value.split('.');
+            const major = parseInt(parts[0]) || 0;
+            const minor = parseInt(parts[1]) || 0;
+            const patch = parseInt(parts[2]) || 0;
+
+            if (major > 3 || (major === 3 && minor > 5) || (major === 3 && minor === 5 && patch >= 7)) {
+                status.className = 'status-badge ok';
+                status.textContent = `✓ OK (>= 3.5.7)`;
+            } else {
+                status.className = 'status-badge error';
+                status.textContent = `❌ Version trop ancienne (< 3.5.7)`;
+            }
+        }
+
+        function updateProgress() {
+            const total = 14;
+            const checked = document.querySelectorAll('.checklist-item input[type="checkbox"]:checked').length;
+            const percentage = Math.round((checked / total) * 100);
+
+            document.getElementById('checked').textContent = checked;
+            document.getElementById('percentage').textContent = percentage + '%';
+            document.getElementById('progressBar').style.width = percentage + '%';
+
+            // Ajouter la classe 'completed' aux items cochés
+            document.querySelectorAll('.checklist-item').forEach((item, index) => {
+                const checkbox = item.querySelector('input[type="checkbox"]');
+                if (checkbox.checked) {
+                    item.classList.add('completed');
+                } else {
+                    item.classList.remove('completed');
+                }
+            });
+
+            saveData();
+        }
+
+        function resetAll() {
+            if (confirm('Êtes-vous sûr de vouloir réinitialiser tout ?')) {
+                document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+                document.querySelectorAll('textarea').forEach(ta => ta.value = '');
+                document.querySelectorAll('input[type="number"]').forEach(inp => inp.value = '');
+                document.querySelectorAll('input[type="text"]').forEach(inp => inp.value = '');
+                
+                // Réinitialiser les status badges
+                for (let i = 1; i <= 14; i++) {
+                    const status = document.getElementById(`status-${i}`);
+                    if (status) {
+                        status.className = 'status-badge pending';
+                        status.textContent = 'À vérifier';
+                    }
+                }
+                
+                updateProgress();
+                localStorage.removeItem('checklist-data');
+            }
+        }
+
+        function saveData() {
+            const data = {
+                checks: {},
+                observations: {},
+                values: {}
+            };
+
+            for (let i = 1; i <= 14; i++) {
+                const checkbox = document.getElementById(`check-${i}`);
+                const textarea = document.getElementById(`obs-${i}`);
+                
+                if (checkbox) data.checks[i] = checkbox.checked;
+                if (textarea) data.observations[i] = textarea.value;
+
+                // Sauvegarder tous les inputs (tension, adresse, texte, etc.)
+                const item = document.getElementById(`item-${i}`);
+                if (item) {
+                    const inputs = item.querySelectorAll('input[type="number"], input[type="text"]');
+                    data.values[i] = {};
+                    inputs.forEach((inp, idx) => {
+                        data.values[i][idx] = inp.value;
+                    });
+                }
+            }
+
+            try {
+                localStorage.setItem('checklist-data', JSON.stringify(data));
+            } catch (e) {
+                console.error('Erreur lors de la sauvegarde:', e);
+            }
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('checklist-data');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    
+                    for (let i = 1; i <= 14; i++) {
+                        const checkbox = document.getElementById(`check-${i}`);
+                        const textarea = document.getElementById(`obs-${i}`);
+                        
+                        if (checkbox && data.checks && data.checks[i]) checkbox.checked = data.checks[i];
+                        if (textarea && data.observations && data.observations[i]) textarea.value = data.observations[i];
+
+                        // Charger les valeurs des inputs
+                        const item = document.getElementById(`item-${i}`);
+                        if (item) {
+                            const inputs = item.querySelectorAll('input[type="number"], input[type="text"]');
+                            if (data.values && data.values[i]) {
+                                inputs.forEach((inp, idx) => {
+                                    if (data.values[i][idx]) {
+                                        inp.value = data.values[i][idx];
+                                        // Déclencher la validation si c'est un champ de tension
+                                        if (inp.id.startsWith('tension-')) {
+                                            const itemNum = parseInt(inp.id.split('-')[1]);
+                                            if (voltageRanges[itemNum]) {
+                                                checkVoltage(itemNum, 
+                                                    voltageRanges[itemNum].min,
+                                                    voltageRanges[itemNum].max
+                                                );
+                                            }
+                                        } else if (inp.id.startsWith('firmware-')) {
+                                            const itemNum = parseInt(inp.id.split('-')[1]);
+                                            checkFirmware(itemNum);
+                                        }
+                                    }
+                                });
+                            }
+                        }
+                    }
+                } catch (e) {
+                    console.error('Erreur lors du chargement des données:', e);
+                    localStorage.removeItem('checklist-data');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

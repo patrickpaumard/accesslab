@@ -1,0 +1,198 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SMI Dark — Atelier câblage ventouse V2.4</title><style>
+:root{--red:#AD343E;--gray:#474747;--amber:#F2AF29;--black:#000;--ivory:#E0E0CE;--bg:#171717;--panel:#242424;--wire:#f2af29}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ivory);font:15px/1.45 'Segoe UI',Arial,sans-serif}header{background:#080808;border-bottom:3px solid var(--amber);padding:24px max(20px,calc((100vw - 1350px)/2))}h1{margin:0;font-size:clamp(23px,3vw,34px);font-weight:600}header p{margin:6px 0 0;color:#bbb}.wrap{max-width:1350px;margin:auto;padding:20px}.intro{background:#242424;border-left:4px solid var(--amber);padding:14px 20px;border-radius:8px;margin-bottom:18px}.intro h2{margin:0 0 5px;font-size:19px}.intro p{margin:6px 0}.workspace{background:#202020;border:1px solid #505050;border-radius:12px;padding:15px}.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}button{border:1px solid #777;background:#343434;color:var(--ivory);border-radius:7px;padding:10px 14px;font:inherit;cursor:pointer}button:hover{border-color:var(--amber)}button.primary{background:var(--amber);color:#101010;border-color:var(--amber);font-weight:650}@keyframes verificationPulse{0%,100%{box-shadow:0 0 0 0 rgba(242,175,41,0);filter:brightness(1)}50%{box-shadow:0 0 0 7px rgba(242,175,41,.30);filter:brightness(1.20)}}button.primary.ready-to-check{animation:verificationPulse 1.15s ease-in-out infinite}@media(prefers-reduced-motion:reduce){button.primary.ready-to-check{animation:none;outline:3px solid var(--ivory);outline-offset:3px}}button:disabled{opacity:.45;cursor:not-allowed}.score{margin-left:auto;color:#d8d8d8;font-variant-numeric:tabular-nums}.diagram{position:relative;min-height:550px;background:radial-gradient(circle at 50% 30%,#303030,#1b1b1b);border:1px solid #484848;border-radius:10px;overflow:hidden}.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}.wire{fill:none;stroke:var(--amber);stroke-width:3.3;stroke-linecap:round;stroke-linejoin:round}.wire.negative{stroke:#8ebad0}.wire.control{stroke:#b8b0db}.wire.selected{stroke:#fff;stroke-width:5}.wires .wire{pointer-events:stroke;cursor:pointer}.wires .wire:hover,.wires .wire:focus{stroke:#AD343E;stroke-width:6;outline:none}.wires .wire:focus-visible{stroke:#fff;stroke-width:6}.component{position:absolute;background:#303030;border:1px solid #737373;border-radius:9px;padding:11px 13px;min-height:90px;z-index:2;box-shadow:0 5px 14px #0005}.component h3{margin:0;font-size:16px;font-weight:650}.component .sub{font-size:12px;color:#c6c6c6;margin-top:3px}.term{position:absolute;display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:12px;font-weight:600;color:#eee;cursor:pointer;z-index:4;background:#282828;border:1px solid #777;border-radius:20px;padding:4px 7px;transform:translateY(-50%);user-select:none}.term::before{content:'';display:block;width:13px;height:13px;border-radius:50%;background:#161616;border:2px solid #ddd}.term:hover,.term:focus-visible{outline:2px solid var(--amber);outline-offset:2px}.term.active{background:#614b1c;border-color:var(--amber)}.term.connected::before{background:var(--amber);border-color:var(--amber)}.term.right{right:-9px}.term.left{left:-9px}.term.bottom{bottom:-16px;top:auto!important;transform:none}.component.supply1{left:4%;top:9%;width:205px;height:150px}.component.controller{left:39%;top:9%;width:255px;height:212px}.component.supply2{left:4%;top:62%;width:205px;height:142px}.component.magnet{right:5%;top:62%;width:230px;height:142px}.component.bp{right:5%;top:9%;width:230px;height:142px}.term[data-t="a1p"],.term[data-t="a2p"],.term[data-t="cplus"],.term[data-t="mplus"],.term[data-t="b1"]{top:49%}.term[data-t="a1n"],.term[data-t="a2n"],.term[data-t="cminus"],.term[data-t="mminus"],.term[data-t="b2"]{top:77%}.term[data-t="com"]{top:46%}.term[data-t="nf"]{top:61%}.term[data-t="no"]{top:76%}.term[data-t="in"]{top:91%}.component.controller .term.right{right:-10px}.component.controller .term.left{left:-10px}.component.controller .term[data-t="cplus"]{top:43%}.component.controller .term[data-t="cminus"]{top:60%}.component.controller .term[data-t="in"]{top:92%}.component.controller .term[data-t="gnd"]{top:76%}.component.controller .term[data-t="com"]{top:43%}.component.controller .term[data-t="nf"]{top:60%}.component.controller .term[data-t="no"]{top:77%}.device{margin-top:12px;display:flex;gap:10px;align-items:center}.led{width:12px;height:12px;background:#666;border-radius:50%;box-shadow:0 0 0 3px #111}.led.on{background:#60ce91;box-shadow:0 0 12px #60ce91}.led.off{background:var(--red);box-shadow:0 0 12px var(--red)}.status{margin-top:14px;min-height:48px;padding:12px 15px;border-radius:8px;border:1px solid #555;background:#2c2c2c}.status.good{border-color:#5b9e72}.status.bad{border-color:var(--red)}.foot{color:#b9b9b9;font-size:13px;margin-top:12px}.foot details{margin-top:8px}.foot summary{cursor:pointer;color:var(--amber)}.hidden{display:none!important}.door-demo{display:flex;align-items:center;gap:15px;margin-top:14px;flex-wrap:wrap}.doorbox{width:95px;height:112px;border:7px solid #666;background:#151515;perspective:350px;position:relative}.doorleaf{width:100%;height:100%;transform-origin:left;transform:rotateY(0);transition:transform .75s;background:linear-gradient(100deg,#56636a,#29363b);border:3px solid #85939b;position:relative}.doorleaf:before{content:'';position:absolute;left:15px;right:15px;top:10px;height:42px;border:3px solid #aabac2;background:#71899666}.doorleaf:after{content:'';position:absolute;right:6px;top:62px;width:7px;height:4px;background:#ddd}.doorleaf.open{transform:rotateY(-67deg)}.help{font-size:13px;color:#bdbdbd}.legend{display:flex;gap:17px;flex-wrap:wrap;margin:10px 0 0;color:#c8c8c8;font-size:12px}.swatch{display:inline-block;width:24px;border-top:3px solid var(--amber);vertical-align:middle;margin-right:5px}.swatch.n{border-color:#8ebad0}.swatch.c{border-color:#b8b0db}@media(max-width:900px){.diagram{min-width:860px}.scroll{overflow-x:auto}.score{margin-left:0}.wrap{padding:10px}.component.supply1,.component.supply2{left:3%}}
+
+/* V1.2 : séparer physiquement les entrées et le bloc de sortie relais */
+.diagram{min-height:680px}
+.component.supply1{left:3%;top:9%;width:220px;height:150px}
+.component.controller{left:39%;top:8%;width:275px;height:200px}
+.component.bp{right:3%;top:9%;width:230px;height:150px}
+.component.supply2{left:3%;top:59%;width:220px;height:150px}
+.component.relay{left:39%;top:55%;width:275px;height:185px;border:2px solid var(--amber);background:#352e22}
+.component.magnet{right:3%;top:59%;width:230px;height:150px}
+.component.controller .term[data-t="cplus"]{top:43%}
+.component.controller .term[data-t="cminus"]{top:61%}
+.component.controller .term[data-t="gnd"]{top:78%}
+.component.controller .term[data-t="in"]{top:94%}
+.component.relay .term[data-t="com"]{top:42%}
+.component.relay .term[data-t="nf"]{top:66%}
+.component.relay .term[data-t="no"]{top:89%}
+.component.relay .term.left{left:-12px}
+.component.relay .term.right{right:-12px}
+.component.relay .term{background:#473b24;border-color:var(--amber)}
+.relay-internal{position:absolute;left:85px;right:65px;top:85px;height:55px;pointer-events:none}
+.relay-internal svg{width:100%;height:100%}
+.control-link{position:absolute;left:calc(39% + 136px);top:calc(8% + 200px);height:calc(47% - 200px);border-left:3px dashed #b8b0db;z-index:1;pointer-events:none}
+.control-link-label{position:absolute;left:calc(39% + 148px);top:46%;color:#d8d0ef;font-size:12px;z-index:3}
+.relay-sub{font-size:12px;color:#ffdfa2;margin-top:4px}
+@media(max-width:900px){.diagram{min-width:1060px}}
+
+/* V1.3 — ventouse 4 bornes : alimentation directe et commande séparée */
+.component.magnet{top:53%;right:2%;width:260px;height:235px}
+.component.supply2{top:58%}
+.component.relay{top:55%}
+.component.magnet .term[data-t="mplus"]{top:31%}
+.component.magnet .term[data-t="mminus"]{top:48%}
+.component.magnet .term[data-t="mcom"]{top:67%}
+.component.magnet .term[data-t="mouv"]{top:84%}
+.component.magnet .device{position:absolute;left:16px;bottom:3px;font-size:12px}
+.component.relay .term[data-t="nf"]{top:64%}
+.component.relay .term[data-t="no"]{top:85%}
+.diagram{min-height:720px}
+
+/* V1.6 — BP de sortie dessiné en CSS, interactif et autonome */
+.component.bp{height:215px;min-height:215px}
+.component.bp .term[data-t="b1"]{top:55%}
+.component.bp .term[data-t="b2"]{top:80%}
+.bp-housing{position:absolute;left:96px;top:55px;right:15px;bottom:10px;display:flex;justify-content:center;align-items:center}
+.component.bp .exit-push{position:relative;width:100px;height:145px;display:flex;align-items:center;flex-direction:column;justify-content:space-evenly;padding:6px;background:linear-gradient(105deg,#737b7f 0%,#e0e3e2 16%,#889195 37%,#c6ccce 60%,#6a7377 100%);border:3px ridge #aeb6b7;border-radius:8px;box-shadow:inset 1px 1px 4px #fff8,inset -3px -2px 6px #0006,2px 4px 7px #000a;color:#181f20;cursor:pointer}
+.component.bp .exit-push:hover:not(:disabled){border-color:#f2af29;filter:brightness(1.1)}
+.component.bp .exit-push:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.component.bp .exit-push:disabled{opacity:1;cursor:not-allowed;filter:saturate(.55) brightness(.75)}
+.bp-plate-title{font:700 12px 'Segoe UI',Arial,sans-serif;letter-spacing:.5px;color:#192923;background:#d7e1db;border:1px solid #556e64;border-radius:2px;padding:2px 7px}
+.bp-metal-button{position:relative;display:flex;align-items:center;justify-content:center;width:73px;height:73px;border-radius:50%;border:5px solid #858f92;background:conic-gradient(from 45deg,#e7eded,#747c80,#c5cecf,#727b7f,#f2f5f5);box-shadow:0 2px 5px #0009,inset 1px 1px 4px #fffc}
+.bp-led-ring{position:absolute;inset:3px;border-radius:50%;border:4px solid #5fbc84;box-shadow:0 0 7px #57d49077}
+.exit-push:disabled .bp-led-ring{border-color:#657b6b;box-shadow:none}
+.bp-inner-disc{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#ecf2f2,#979fa2 58%,#697276);border:1px solid #d6dada;box-shadow:inset -2px -2px 4px #0006}
+.exit-push:not(:disabled):active .bp-inner-disc{transform:scale(.92);box-shadow:inset 2px 2px 7px #0009}
+.bp-bottom-label{font:700 9px 'Segoe UI',Arial,sans-serif;letter-spacing:1px;color:#20352a}
+
+/* V1.7 — deux alimentations 12 V de style industriel, sans image externe */
+.component.supply1,.component.supply2{width:242px;height:200px;padding:10px 12px;background:linear-gradient(135deg,#3e4142,#262a2b);border-color:#6b7275}
+.component.supply1 h3,.component.supply2 h3{font-size:15px}
+.component.supply1 .sub,.component.supply2 .sub{font-size:11px}
+.psu-body{position:absolute;left:13px;top:58px;width:140px;height:125px;border:1px solid #8a9797;border-radius:5px;background:linear-gradient(125deg,#737e80 0%,#b7c1bf 12%,#8f9b9b 36%,#536064 100%);box-shadow:inset 2px 1px 4px #e7eded70,2px 4px 6px #0007;pointer-events:none}
+.psu-upper{display:flex;justify-content:space-between;align-items:center;padding:6px 7px 3px;color:#182323;font-size:10px;font-weight:800}
+.psu-led{height:9px;width:9px;border-radius:50%;background:#6be6a3;box-shadow:0 0 6px #6be6a3;display:inline-block;border:1px solid #294f41}
+.psu-model{color:#172322;display:block;margin:3px 7px 0;padding:3px 0;border-top:1px solid #3d5557;font-size:17px;letter-spacing:.8px;font-weight:800}
+.psu-caption{display:block;color:#273b3b;font-size:9px;font-weight:700;margin-left:7px;line-height:1.25}
+.psu-vents{display:flex;gap:4px;margin:9px 8px 0}
+.psu-vents i{display:block;width:7px;height:24px;border-radius:2px;background:linear-gradient(90deg,#29383b,#667778);box-shadow:inset 1px 1px 2px #182023}
+.psu-bottom{position:absolute;bottom:5px;left:7px;right:7px;display:flex;justify-content:space-between;color:#223334;font-size:9px;font-weight:800;border-top:1px solid #526668;padding-top:3px}
+.component.supply1 .term[data-t="a1p"],.component.supply2 .term[data-t="a2p"]{top:58%}
+.component.supply1 .term[data-t="a1n"],.component.supply2 .term[data-t="a2n"]{top:80%}
+.component.supply1 .term,.component.supply2 .term{background:#252b2c;border-color:#9ca7a7}
+.component.supply1 .term::before,.component.supply2 .term::before{border-color:#b9c2c1}
+
+/* V2.0 — représentation vectorielle de la ventouse et de sa contreplaque.
+   Illustration purement visuelle : les quatre bornes restent accessibles. */
+.component.magnet{right:2%;top:53%;width:320px;height:235px;background:linear-gradient(135deg,#363b3d,#262a2c);border-color:#879092;overflow:visible}
+.component.magnet h3{font-size:15px}
+.component.magnet .sub{font-size:11px;max-width:295px}
+.component.magnet .term{z-index:6}
+.component.magnet .term[data-t="mplus"]{top:31%}
+.component.magnet .term[data-t="mminus"]{top:48%}
+.component.magnet .term[data-t="mcom"]{top:67%}
+.component.magnet .term[data-t="mouv"]{top:84%}
+.magnet-illustration{position:absolute;left:88px;top:60px;right:8px;height:145px;pointer-events:none;z-index:2;filter:drop-shadow(2px 5px 5px #000a)}
+.magnet-illustration svg{display:block;width:100%;height:100%}
+.component.magnet .device{bottom:5px;left:110px;right:4px;white-space:nowrap;z-index:3;font-size:11px;gap:7px}
+.component.magnet .device .led{width:9px;height:9px;flex:0 0 auto}
+@media(max-width:900px){.diagram{min-width:1060px}}
+
+/* V2.0 — choisir le contact NO ou NF du relais (ventouse classique 2 bornes) */
+.component.magnet .term[data-t="mplus"]{top:32%}
+.component.magnet .term[data-t="mminus"]{top:49%}
+.component.magnet .magnet-illustration{top:77px}
+.component.relay .term[data-t="com"]{top:43%}
+.component.relay .term[data-t="nf"]{top:67%}
+.component.relay .term[data-t="no"]{top:88%}
+.component.relay{height:215px}
+.contact-choices{position:absolute;left:16px;top:100px;color:#f0d9a7;font-size:11px;line-height:1.5}
+.contact-sym{font-family:Consolas,monospace;font-size:12px;white-space:pre}
+.caution{font-size:13px;color:#d0c8b9}
+/* V2.0 : restaurer les quatre bornes de la ventouse, sans changer la logique NF de cet exercice. */
+.component.magnet{right:2%;top:53%;width:320px;height:238px;background:linear-gradient(135deg,#363b3d,#262a2c);border-color:#879092;overflow:visible}
+.component.magnet h3{font-size:15px}
+.component.magnet .sub{font-size:11px;max-width:300px}
+.component.magnet .term{z-index:6}
+.component.magnet .term[data-t="mplus"]{top:31%}
+.component.magnet .term[data-t="mminus"]{top:47%}
+.component.magnet .term[data-t="mcom"]{top:65%}
+.component.magnet .term[data-t="mouv"]{top:82%}
+.component.magnet .term[data-t="mcom"],.component.magnet .term[data-t="mouv"]{border-style:dashed;border-color:#8a8d8d}
+.magnet-illustration{position:absolute;left:88px;top:60px;right:8px;height:145px;pointer-events:none;z-index:2;filter:drop-shadow(2px 5px 5px #000a)}
+.magnet-illustration svg{display:block;width:100%;height:100%}
+.component.magnet .device{position:absolute;bottom:5px;left:110px;right:4px;white-space:nowrap;z-index:3;font-size:11px;gap:7px}
+.component.magnet .device .led{width:9px;height:9px;flex:0 0 auto}
+
+/* V2.1 — disposition demandée : ventouse centrée sous la sortie relais,
+   alimentation sur la gauche et commande COM/OUV sur la droite. */
+.diagram{min-height:950px}
+.component.supply1{top:6%}
+.component.controller{top:6%}
+.component.bp{top:6%}
+.component.relay{left:39%;top:38%;width:275px;height:215px}
+.component.supply2{left:3%;top:72%}
+.component.magnet{left:calc(39% - 38px);right:auto;top:70%;width:370px;height:248px}
+.component.magnet .term[data-t="mplus"]{left:-12px;right:auto;top:36%}
+.component.magnet .term[data-t="mminus"]{left:-12px;right:auto;top:57%}
+.component.magnet .term[data-t="mcom"]{left:auto;right:-12px;top:37%}
+.component.magnet .term[data-t="mouv"]{left:auto;right:-12px;top:59%}
+.component.magnet .magnet-illustration{left:82px;right:85px;top:67px;height:147px}
+.component.magnet .device{left:107px;right:50px;bottom:6px}
+.control-link{left:calc(39% + 136px);top:calc(6% + 200px);height:calc(32% - 200px)}
+.control-link-label{left:calc(39% + 148px);top:30%}
+@media(max-width:900px){.diagram{min-width:1120px}}
+
+/* V2.3 — sortie contact sec, bornes COM puis NF puis NO à droite. */
+.component.relay .term[data-t="com"]{left:auto;right:-12px;top:53%}
+.component.relay .term[data-t="nf"]{right:-12px;top:73%}
+.component.relay .term[data-t="no"]{right:-12px;top:91%}
+.component.relay .term[data-t="com"],.component.relay .term[data-t="nf"],.component.relay .term[data-t="no"]{background:#393346;border-color:#b8b0db}
+.component.magnet .term[data-t="mcom"],.component.magnet .term[data-t="mouv"]{background:#393346;border-color:#b8b0db}
+
+/* V2.4 — porte de simulation intégrée à droite de la ventouse. */
+.diagram-door{position:absolute;left:74%;right:2%;top:68%;height:270px;z-index:2;margin:0;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:nowrap;background:#2c3133;border:1px solid #707b80;border-radius:9px;text-align:center;box-shadow:0 5px 14px #0005}
+.diagram-door h3{margin:0;font-size:16px;font-weight:650}
+.diagram-door .doorbox{width:99px;height:134px;flex:0 0 auto}
+.diagram-door strong{font-size:12px;line-height:1.3}
+.diagram-door .help{font-size:11px;line-height:1.3;color:#ccd0d0;max-width:100%;max-height:59px;overflow:auto}
+@media(max-width:900px){.diagram-door{left:75%;right:1%}}
+</style></head><body><header><h1>SMI Dark — Atelier de câblage d'une ventouse</h1><p>Raccorde les alimentations et choisis NO ou NF pour la commande sèche COM/OUV de la ventouse.</p></header><div class="wrap"><section class="intro"><h2>Mission de l'apprenant</h2><p>Raccorde les <strong>deux alimentations 12 V DC</strong>, le <strong>BP de sortie</strong>, le <strong>relais du contrôleur</strong> et la <strong>ventouse électromagnétique</strong>. Clique sur une borne, puis sur la borne à relier : un fil apparaît. La sortie relais du SM100+ est représentée dans un bloc séparé pour la lisibilité, mais appartient au contrôleur. Pour corriger une erreur, <strong>clique directement sur le câble à retirer</strong>, ou utilise « Annuler le dernier fil ».</p><p><strong>Objectif :</strong> alimenter directement la ventouse en <strong>+12 V / 0 V</strong>, puis raccorder son entrée de commande <strong>COM / OUV</strong> au contact sec du relais SM100+. Pour cet exercice, on utilise <strong>COM–NF</strong> ; la sortie <strong>NO</strong> reste disponible comme autre choix.</p><p class="caution"><strong>Attention :</strong> exercice fondé sur le bornier à quatre bornes indiqué : <strong>+12 V, 0 V, COM et OUV</strong>. Les deux premières bornes assurent l’alimentation permanente ; COM/OUV constituent ici une <strong>commande par contact sec</strong> (fils violets, sans +12 V injecté). Le comportement réel de l’entrée OUV avec un contact NF, notamment son état au repos, <strong>reste à confirmer sur la notice de la ventouse</strong> avant tout câblage réel.</p></section><section class="workspace"><div class="toolbar"><button class="primary" id="verify">Vérifier mon câblage</button><button id="hint">Indice</button><button id="undo" disabled>Annuler le dernier fil</button><button id="clear">Effacer les fils</button><button id="sound" aria-pressed="false">Activer les sons</button><span class="score" id="score">0 / 8 liaisons correctes</span></div><div class="scroll"><div class="diagram" id="diagram"><svg class="wires" id="wires" aria-hidden="true"></svg>
+<div class="component supply1"><h3>Alimentation contrôleur</h3><div class="sub">12 V DC · circuit de commande</div><span class="term right" tabindex="0" role="button" data-t="a1p">+12 V</span><span class="term right" tabindex="0" role="button" data-t="a1n">0 V</span><div class="psu-body" aria-hidden="true"><div class="psu-upper"><span>DC POWER SUPPLY</span><span class="psu-led"></span></div><span class="psu-model">12 V DC</span><span class="psu-caption">SORTIE STABILISÉE</span><div class="psu-vents"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="psu-bottom"><span>+ V</span><span>− V</span><span>DC ON</span></div></div></div>
+<div class="component controller"><h3>Contrôleur · SM100+</h3><div class="sub">Alimentation et entrées de commande</div><span class="term left" tabindex="0" role="button" data-t="cplus">+12 V</span><span class="term left" tabindex="0" role="button" data-t="cminus">0 V</span><span class="term right" tabindex="0" role="button" data-t="gnd">Commun entrée</span><span class="term right" tabindex="0" role="button" data-t="in">Entrée BP</span></div>
+<div class="control-link" aria-hidden="true"></div><span class="control-link-label">Commande interne du relais</span>
+<div class="component relay"><h3>SORTIE RELAIS · SM100+</h3><div class="relay-sub">Contact sec inverseur · COM / NO / NF</div><div class="sub">Au repos : COM–NF fermé · COM–NO ouvert</div><div class="contact-choices" aria-hidden="true"><div><span class="contact-sym">○  ╱  ○</span> NO · ouvert au repos</div><div><span class="contact-sym">○ ━━━ ○</span> NF · fermé au repos</div></div><span class="term right" tabindex="0" role="button" data-t="com">COM</span><span class="term right" tabindex="0" role="button" data-t="nf">NF</span><span class="term right" tabindex="0" role="button" data-t="no">NO</span></div>
+<div class="component bp"><h3>Bouton-poussoir sortie</h3><div class="sub">Contact sec NO · sans polarité</div><span class="term left" tabindex="0" role="button" data-t="b1">Borne 1</span><span class="term left" tabindex="0" role="button" data-t="b2">Borne 2</span><div class="bp-housing"><button id="push" class="exit-push" disabled type="button" aria-label="Appuyer sur le bouton-poussoir de sortie" title="Appuyer sur le BP de sortie"><span class="bp-plate-title">SORTIE</span><span class="bp-metal-button"><span class="bp-led-ring"></span><span class="bp-inner-disc"></span></span><span class="bp-bottom-label">APPUYER</span></button></div></div>
+<div class="component supply2"><h3>Alimentation ventouse</h3><div class="sub">12 V DC · circuit de puissance</div><span class="term right" tabindex="0" role="button" data-t="a2p">+12 V</span><span class="term right" tabindex="0" role="button" data-t="a2n">0 V</span><div class="psu-body" aria-hidden="true"><div class="psu-upper"><span>DC POWER SUPPLY</span><span class="psu-led"></span></div><span class="psu-model">12 V DC</span><span class="psu-caption">SORTIE STABILISÉE</span><div class="psu-vents"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="psu-bottom"><span>+ V</span><span>− V</span><span>DC ON</span></div></div></div>
+<div class="component magnet"><h3>Ventouse électromagnétique</h3><div class="sub">4 bornes · commande COM / OUV conservée</div>
+<span class="term left" tabindex="0" role="button" data-t="mplus">+12 V</span><span class="term left" tabindex="0" role="button" data-t="mminus">0 V</span><span class="term right" tabindex="0" role="button" data-t="mcom" title="Commande COM — contact sec">COM</span><span class="term right" tabindex="0" role="button" data-t="mouv" title="Commande OUV — contact sec">OUV</span>
+<div class="magnet-illustration" aria-hidden="true"><svg viewBox="0 0 250 158" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="magMetal" x1="0" x2="0.8" y1="0" y2="1"><stop offset="0" stop-color="#f0f2f2"/><stop offset=".24" stop-color="#919da2"/><stop offset=".53" stop-color="#d9dfe0"/><stop offset="1" stop-color="#6d797d"/></linearGradient><linearGradient id="magPlate" x1="0" x2="0.9" y1="0" y2="1"><stop offset="0" stop-color="#e8eced"/><stop offset=".6" stop-color="#949fa3"/><stop offset="1" stop-color="#69767a"/></linearGradient></defs>
+<!-- Corps magnétique -->
+<path d="M11 31 L223 12 L244 25 L34 50 Z" fill="#edf0f0" stroke="#607076" stroke-width="1.2"/>
+<path d="M34 50 L244 25 L244 85 L34 111 Z" fill="url(#magMetal)" stroke="#5e6b70" stroke-width="1.2"/>
+<path d="M11 31 L34 50 L34 111 L11 93 Z" fill="#657176" stroke="#b5bec0"/>
+<path d="M41 56 L235 33 L235 81 L41 103 Z" fill="#1b2023" stroke="#4b555a"/>
+<path d="M50 59 L227 38 L227 45 L50 66 Z M50 75 L227 54 L227 61 L50 82 Z M50 90 L227 69 L227 76 L50 97 Z" fill="url(#magMetal)"/>
+<circle cx="27" cy="61" r="3.2" fill="#4f595d" stroke="#dce1e1"/><circle cx="237" cy="35" r="3" fill="#4b565a" stroke="#e6eaea"/>
+<!-- Contreplaque décalée en perspective -->
+<path d="M34 122 L206 101 L231 115 L58 137 Z" fill="url(#magPlate)" stroke="#c7cecf" stroke-width="1.5"/>
+<path d="M58 137 L231 115 L231 126 L58 148 Z" fill="#6b777d" stroke="#d2d7d8"/>
+<path d="M34 122 L58 137 L58 148 L34 133 Z" fill="#919da0"/>
+<ellipse cx="134" cy="119" rx="10" ry="4.8" transform="rotate(-7 134 119)" fill="#627075" stroke="#dce1e2" stroke-width="2"/>
+<circle cx="78" cy="128" r="3" fill="#7d898d" stroke="#e9ecec"/>
+</svg></div><div class="device"><span class="led" id="led"></span><span id="magstate">Non évaluée</span></div></div>
+<div class="door-demo diagram-door"><h3>Porte contrôlée</h3><div class="doorbox"><div class="doorleaf" id="door"></div></div><strong id="doorstate">Porte non testée</strong><div class="help" id="testhelp">Le test sera disponible après vérification des huit liaisons. Simulation de la commande COM/OUV par le contact NF.</div></div>
+</div></div><div class="legend"><strong style="color:#E0E0CE">Astuce : survole un câble puis clique dessus pour le supprimer individuellement.</strong><span><i class="swatch"></i> +12 V / alimentation</span><span><i class="swatch n"></i> 0 V</span><span><i class="swatch c"></i> Commande / contact sec</span></div><div class="status" id="feedback" role="status" aria-live="polite">Sélectionne deux bornes pour créer ta première liaison.</div><details class="foot"><summary>Afficher / retirer les fils posés</summary><div id="links" style="margin-top:8px">Aucune liaison.</div></details><div class="foot"><strong>Cadre pédagogique :</strong> bornes et alimentation du contrôleur schématisées, non représentatives d'un bornier constructeur vérifié. Le « commun entrée » et l'« entrée BP » sont des bornes fonctionnelles fictives ; vérifier la notice de la référence matérielle avant tout câblage réel. Les alimentations sont distinctes et leurs 0 V ne sont pas reliés dans cet exercice. La ventouse est alimentée directement en 12 V et la sortie COM–NF du contrôleur est raccordée uniquement aux bornes COM/OUV de commande. Cette logique est une hypothèse pédagogique : l’état de commande requis sur COM/OUV doit être confirmé sur la notice de la ventouse. Le BP agit sur une entrée du contrôleur. En situation réelle, prévoir les exigences applicables à l'évacuation, au déclenchement incendie et à la coupure de la ventouse. La porte animée s'ouvre fictivement pour illustrer le passage.</div></section></div>
+<script>
+(()=>{'use strict';const $=id=>document.getElementById(id),diagram=$('diagram'),svg=$('wires'),terms=[...document.querySelectorAll('.term')],map=Object.fromEntries(terms.map(t=>[t.dataset.t,t]));let selected=null,edges=[],valid=false,timer=null,soundOn=false,audio=null;const canonical=(a,b)=>[a,b].sort().join('|');const required=[['a1p','cplus'],['a1n','cminus'],['gnd','b1'],['in','b2'],['a2p','mplus'],['a2n','mminus'],['com','mcom'],['nf','mouv']].map(([a,b])=>canonical(a,b));
+const bpEquivalent=()=>{const fixed=required.slice(0,2).concat(required.slice(4));const bp1=[canonical('gnd','b1'),canonical('in','b2')],bp2=[canonical('gnd','b2'),canonical('in','b1')];const keys=edges.map(e=>canonical(...e));return fixed.every(k=>keys.includes(k))&&(bp1.every(k=>keys.includes(k))||bp2.every(k=>keys.includes(k)))&&keys.length===8};
+function count(){const keys=edges.map(e=>canonical(...e));let n=required.slice(0,2).concat(required.slice(4)).filter(k=>keys.includes(k)).length;n+=Math.max([canonical('gnd','b1'),canonical('in','b2')].filter(k=>keys.includes(k)).length,[canonical('gnd','b2'),canonical('in','b1')].filter(k=>keys.includes(k)).length);return n}
+function beep(f=650,d=.09){if(!soundOn)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,audio.currentTime);g.gain.exponentialRampToValueAtTime(.055,audio.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d+.01)}catch{}}function msg(s,type=''){const el=$('feedback');el.textContent=s;el.className='status '+type}function point(id){const a=map[id].getBoundingClientRect(),b=diagram.getBoundingClientRect();const x=a.left-b.left+(map[id].classList.contains('right')?a.width-6:6),y=a.top-b.top+a.height/2;return [x,y]}function wireRoute(a,b){
+ const k=canonical(a,b),[x1,y1]=point(a),[x2,y2]=point(b);
+ const rect=sel=>{const r=document.querySelector(sel).getBoundingClientRect(),d=diagram.getBoundingClientRect();return {l:r.left-d.left,r:r.right-d.left,t:r.top-d.top,b:r.bottom-d.top}};
+ const rel=rect('.component.relay'),mag=rect('.component.magnet');
+ // Les contacts secs COM et NF sortent de la droite du relais, puis passent
+ // par deux couloirs séparés, hors des boîtiers, vers COM/OUV à droite de la ventouse.
+ if(k===canonical('com','mcom')||k===canonical('nf','mouv')||k===canonical('no','mouv')){
+  const from=k===canonical('com','mcom')?'com':(k===canonical('nf','mouv')?'nf':'no');
+  const to=from==='com'?'mcom':'mouv';
+  const [sx,sy]=point(from),[tx,ty]=point(to);
+  const lane=mag.r+(from==='com'?32:56);
+  return `M${sx},${sy} H${lane} V${ty} H${tx}`;
+ }
+ const mid=(x1+x2)/2;
+ return `M${x1},${y1} C${mid},${y1} ${mid},${y2} ${x2},${y2}`;
+}function render(){svg.setAttribute('viewBox',`0 0 ${diagram.clientWidth} ${diagram.clientHeight}`);svg.innerHTML='';for(const [a,b] of edges){const [x1,y1]=point(a),[x2,y2]=point(b);const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',wireRoute(a,b));path.setAttribute('tabindex','0');path.setAttribute('role','button');path.setAttribute('aria-label',`Retirer le fil ${map[a].textContent.trim()} vers ${map[b].textContent.trim()}`);path.addEventListener('click',()=>removeEdge(a,b));path.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '||e.key==='Delete'){e.preventDefault();removeEdge(a,b)}});path.setAttribute('class','wire '+(['a1n','a2n','cminus','mminus'].includes(a)||['a1n','a2n','cminus','mminus'].includes(b)?'negative':(['gnd','in','b1','b2','com','nf','no','mcom','mouv'].includes(a)||['gnd','in','b1','b2','com','nf','no','mcom','mouv'].includes(b)?'control':'')));svg.append(path)}terms.forEach(t=>t.classList.toggle('connected',edges.some(e=>e.includes(t.dataset.t))));$('score').textContent=`${count()} / 8 liaisons correctes`;$('verify').classList.toggle('ready-to-check',bpEquivalent()&&!valid);$('undo').disabled=edges.length===0;$('links').innerHTML='';if(!edges.length)$('links').textContent='Aucune liaison.';edges.forEach(([a,b],i)=>{const btn=document.createElement('button');btn.style.margin='3px';btn.textContent=`${map[a].textContent.trim()} ↔ ${map[b].textContent.trim()} · retirer`;btn.title=`Retirer la liaison ${i+1}`;btn.onclick=()=>removeEdge(a,b);$('links').append(btn)})}function removeEdge(a,b){const index=edges.findIndex(e=>canonical(...e)===canonical(a,b));if(index<0)return;edges.splice(index,1);if(selected){map[selected].classList.remove('active');selected=null}invalidate();render();msg('Ce câble a été retiré. Tu peux refaire uniquement cette liaison.')}function invalidate(){valid=false;$('verify').classList.remove('ready-to-check');clearTimeout(timer);$('push').disabled=true;$('led').className='led';$('magstate').textContent='Non évaluée';$('doorstate').textContent='Porte non testée';$('testhelp').textContent='Vérifie ton câblage pour activer le test.';$('door').classList.remove('open')}function choose(id){if(!selected){selected=id;map[id].classList.add('active');msg(`Borne « ${map[id].textContent.trim()} » sélectionnée. Choisis la deuxième borne.`);return}const a=selected;map[a].classList.remove('active');selected=null;if(a===id){msg('Sélection annulée.');return}if(edges.some(e=>e.includes(a))||edges.some(e=>e.includes(id))){msg('Une borne est déjà utilisée. Retire d’abord le fil concerné dans « Afficher / retirer les fils posés ».','bad');return}edges.push([a,id]);invalidate();render();beep(470,.04);msg('Fil posé. Continue ton câblage.')}terms.forEach(t=>{t.addEventListener('click',()=>choose(t.dataset.t));t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(t.dataset.t)}})});$('verify').onclick=()=>{if(bpEquivalent()){valid=true;$('verify').classList.remove('ready-to-check');$('push').disabled=false;$('led').className='led on';$('magstate').textContent='Alimentée · maintien actif';$('doorstate').textContent='PORTE VERROUILLÉE';$('testhelp').textContent='Câblage validé. Appuie maintenant sur le BP de sortie.';msg('Câblage correct : les 8 liaisons sont conformes. La ventouse reçoit son alimentation directement ; COM–NF assure la commande sèche COM/OUV. Teste le BP.','good');beep(790,.11)}else{invalidate();const n=count();msg(`Câblage à corriger : ${n} liaison(s) correcte(s) sur 8. Vérifie l’alimentation directe +12 V / 0 V et les deux fils COM–NF vers COM/OUV. Aucun fil incorrect ne doit être présent.`,'bad');beep(210,.15)}};$('hint').onclick=()=>{const keys=edges.map(e=>canonical(...e));if(!keys.includes(canonical('a1p','cplus'))||!keys.includes(canonical('a1n','cminus')))msg('Indice 1 : commence par alimenter le contrôleur en +12 V et 0 V avec son alimentation dédiée.');else if(!keys.includes(canonical('a2n','mminus'))||!keys.includes(canonical('a2p','mplus')))msg('Indice 2 : raccorde directement le +12 V et le 0 V de l’alimentation aux bornes d’alimentation de la ventouse.');else if(!keys.includes(canonical('com','mcom'))||!keys.includes(canonical('nf','mouv')))msg('Indice 3 : contact sec de commande, sans +12 V : COM relais vers COM ventouse et NF relais vers OUV ventouse.');else msg('Indice 4 : le BP, contact sec, se câble entre commun d’entrée et entrée BP du contrôleur ; les deux fils sont interchangeables.')};$('undo').onclick=()=>{if(!edges.length)return;const [a,b]=edges[edges.length-1];removeEdge(a,b)};$('clear').onclick=()=>{edges=[];if(selected)map[selected].classList.remove('active');selected=null;invalidate();render();msg('Tous les fils ont été retirés.')};$('push').onclick=()=>{if(!valid)return;clearTimeout(timer);beep(360,.06);$('led').className='led off';$('magstate').textContent='12 V maintenu · ouverture simulée';$('doorstate').textContent='PORTE DÉVERROUILLÉE';$('testhelp').textContent='BP actionné → contrôleur → basculement du contact sec COM–NF → ouverture simulée (alimentation 12 V maintenue).';$('door').classList.add('open');msg('Simulation : le BP commande le contrôleur ; COM–NF change d’état sur l’entrée COM/OUV, sans couper le 12 V.','good');$('push').disabled=true;timer=setTimeout(()=>{if(!valid)return;$('door').classList.remove('open');$('led').className='led on';$('magstate').textContent='Alimentée · maintien actif';$('doorstate').textContent='PORTE VERROUILLÉE';$('testhelp').textContent='Fin de commande : COM–NF revient au repos. Le 12 V est resté présent.';$('push').disabled=false;msg('Retour au repos : COM–NF fermé, alimentation 12 V permanente.','good');beep(490,.06)},2600)};$('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'Couper les sons':'Activer les sons';$('sound').setAttribute('aria-pressed',String(soundOn));if(soundOn)beep(740,.07)};window.addEventListener('resize',render);render();})();
+</script></body></html>
