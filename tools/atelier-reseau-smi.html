@@ -1,0 +1,1519 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Atelier réseau SMI — V0.7</title>
+  <style>
+    :root {
+      --bg:#050505;
+      --panel:#111;
+      --panel2:#191919;
+      --line:#333;
+      --text:#f2f2f2;
+      --muted:#aaa;
+      --blue:#4388e8;
+      --green:#3ecf72;
+      --orange:#f0a23a;
+      --red:#ef5350;
+      --cable:#47a1ff;
+    }
+    * { box-sizing:border-box; }
+    html, body { height:100%; margin:0; }
+    body {
+      background:var(--bg);
+      color:var(--text);
+      font-family:Arial, Helvetica, sans-serif;
+      overflow:hidden;
+    }
+    button, input { font:inherit; }
+    button { cursor:pointer; }
+    .app {
+      height:100%;
+      display:grid;
+      grid-template-rows:auto 1fr;
+    }
+    header {
+      min-height:70px;
+      padding:14px 18px;
+      border-bottom:1px solid var(--line);
+      background:#080808;
+      display:flex;
+      align-items:center;
+      gap:20px;
+      flex-wrap:wrap;
+    }
+    .brand { min-width:260px; }
+    h1 { font-size:20px; margin:0 0 5px; font-weight:700; }
+    .subtitle { color:var(--muted); font-size:13px; }
+    .toolbar {
+      margin-left:auto;
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .btn {
+      border:1px solid #444;
+      background:#191919;
+      color:#fff;
+      padding:9px 12px;
+      border-radius:5px;
+      min-height:38px;
+    }
+    .btn:hover, .btn:focus-visible { border-color:#777; outline:none; }
+    .btn.primary { background:var(--blue); border-color:var(--blue); }
+    .btn.success { background:#18662e; border-color:#268b43; }
+    .btn.active { background:#174f82; border-color:#58aaff; box-shadow:0 0 0 2px #164368 inset; }
+    .layout {
+      min-height:0;
+      display:grid;
+      grid-template-columns:250px 1fr 320px;
+    }
+    aside {
+      background:var(--panel);
+      min-height:0;
+      overflow:auto;
+      padding:16px;
+    }
+    .left { border-right:1px solid var(--line); }
+    .right { border-left:1px solid var(--line); }
+    .section { margin-bottom:22px; }
+    .section h2 {
+      font-size:13px;
+      margin:0 0 10px;
+      color:#ddd;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+    }
+    .mission {
+      border-left:3px solid var(--blue);
+      background:#171717;
+      padding:12px;
+      line-height:1.45;
+      font-size:14px;
+    }
+    .steps {
+      margin:0;
+      padding-left:21px;
+      color:#d3d3d3;
+      font-size:13px;
+      line-height:1.55;
+    }
+    .legend {
+      display:grid;
+      gap:8px;
+      font-size:13px;
+      color:#ccc;
+    }
+    .legend-row { display:flex; align-items:center; gap:9px; }
+    .dot { width:12px; height:12px; border-radius:50%; background:#777; border:2px solid #bbb; }
+    .dot.blue { background:var(--cable); border-color:#b8dcff; }
+    .dot.green { background:var(--green); border-color:#baf3ca; }
+    .dot.red { background:var(--red); border-color:#ffc0be; }
+    main {
+      min-width:0;
+      min-height:0;
+      position:relative;
+      background:
+        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px),
+        #0a0a0a;
+      background-size:24px 24px;
+      overflow:hidden;
+    }
+    #workspace {
+      position:absolute;
+      inset:0;
+      overflow:hidden;
+      touch-action:none;
+    }
+    #wires {
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      overflow:visible;
+      pointer-events:none;
+      z-index:2;
+    }
+    .wire {
+      fill:none;
+      stroke:var(--cable);
+      stroke-width:5;
+      stroke-linecap:round;
+      filter:drop-shadow(0 0 3px rgba(71,161,255,.45));
+    }
+    .wire-hit {
+      fill:none;
+      stroke:transparent;
+      stroke-width:18;
+      pointer-events:stroke;
+      cursor:pointer;
+    }
+    .wire-temp { stroke:#eee; stroke-dasharray:7 6; opacity:.8; }
+    .device {
+      position:absolute;
+      width:210px;
+      min-height:150px;
+      background:#161616;
+      border:1px solid #454545;
+      border-radius:7px;
+      box-shadow:0 10px 30px rgba(0,0,0,.4);
+      z-index:3;
+      user-select:none;
+    }
+    .device[data-status="ok"] { border-color:var(--green); }
+    .device[data-status="error"] { border-color:var(--red); }
+    .device-header {
+      padding:10px 12px;
+      background:#222;
+      border-bottom:1px solid #3b3b3b;
+      border-radius:6px 6px 0 0;
+      display:flex;
+      align-items:center;
+      gap:9px;
+      cursor:grab;
+    }
+    .device-header:active { cursor:grabbing; }
+    .icon {
+      width:28px;
+      height:28px;
+      display:grid;
+      place-items:center;
+      border:1px solid #555;
+      border-radius:4px;
+      color:#ddd;
+      font-size:16px;
+      background:#101010;
+    }
+    .device-title { font-size:14px; font-weight:700; flex:1; }
+    .led {
+      width:10px; height:10px; border-radius:50%;
+      background:#777;
+      box-shadow:0 0 0 2px #333;
+    }
+    .device[data-status="ok"] .led { background:var(--green); box-shadow:0 0 8px var(--green); }
+    .device[data-status="error"] .led { background:var(--red); box-shadow:0 0 8px var(--red); }
+    .device-body { padding:12px; font-size:12px; color:#cfcfcf; }
+    .property-row {
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      padding:4px 0;
+      border-bottom:1px solid #242424;
+    }
+    .property-row span:first-child { color:#888; }
+    .ports {
+      padding:0 12px 12px;
+      display:flex;
+      gap:12px;
+      align-items:flex-end;
+      min-height:45px;
+    }
+    .port-wrap { text-align:center; }
+    .port {
+      width:30px;
+      height:25px;
+      border:2px solid #777;
+      border-radius:3px;
+      background:#202020;
+      position:relative;
+      display:block;
+      margin:auto;
+    }
+    .port::after {
+      content:"";
+      position:absolute;
+      inset:5px 4px 4px;
+      border-top:4px solid #777;
+      border-left:2px solid #777;
+      border-right:2px solid #777;
+    }
+    .port:hover, .port:focus-visible { border-color:#fff; outline:none; }
+    .port.selected { border-color:var(--orange); box-shadow:0 0 0 3px rgba(240,162,58,.2); }
+    .port.connected { border-color:var(--cable); }
+    .port-label { color:#8f8f8f; font-size:10px; margin-top:4px; }
+    .device-help {
+      position:absolute;
+      right:8px;
+      bottom:8px;
+      color:#888;
+      font-size:10px;
+    }
+    .device-tip {
+      position:absolute;
+      left:8px;
+      bottom:6px;
+      border:1px solid #725a27;
+      background:#211b0e;
+      color:#f5c767;
+      border-radius:4px;
+      padding:4px 7px;
+      font-size:10px;
+      line-height:1;
+      z-index:4;
+    }
+    .device-tip:hover, .device-tip:focus-visible {
+      border-color:#f0b94f;
+      outline:none;
+      background:#302511;
+    }
+    .canvas-hint {
+      position:absolute;
+      left:50%;
+      top:18px;
+      transform:translateX(-50%);
+      z-index:5;
+      background:rgba(0,0,0,.78);
+      color:#ccc;
+      border:1px solid #333;
+      padding:8px 12px;
+      font-size:12px;
+      border-radius:4px;
+      pointer-events:none;
+    }
+    .status-card {
+      background:#181818;
+      border:1px solid #333;
+      border-radius:5px;
+      padding:10px;
+      margin-bottom:9px;
+      font-size:13px;
+    }
+    .status-card strong { display:block; margin-bottom:5px; }
+    .status-line { color:#aaa; line-height:1.45; word-break:break-word; }
+    .status-line.ok { color:#7ee89a; }
+    .status-line.error { color:#ff8784; }
+    .connection {
+      display:flex;
+      align-items:center;
+      gap:7px;
+      padding:8px 0;
+      border-bottom:1px solid #292929;
+      font-size:12px;
+    }
+    .connection span { flex:1; }
+    .mini-btn {
+      border:1px solid #555;
+      background:#222;
+      color:#ddd;
+      border-radius:3px;
+      padding:3px 7px;
+    }
+    .console {
+      height:190px;
+      background:#050505;
+      border:1px solid #333;
+      border-radius:5px;
+      padding:9px;
+      overflow:auto;
+      font:12px/1.45 Consolas, "Courier New", monospace;
+    }
+    .log { margin-bottom:3px; color:#cfcfcf; }
+    .log.ok { color:#61dd84; }
+    .log.error { color:#ff7370; }
+    .log.warn { color:#f5ba58; }
+    dialog {
+      color:#fff;
+      background:#151515;
+      border:1px solid #555;
+      border-radius:7px;
+      padding:0;
+      width:min(450px, calc(100vw - 30px));
+      box-shadow:0 20px 70px #000;
+    }
+    dialog::backdrop { background:rgba(0,0,0,.72); }
+    .modal-header { padding:15px 18px; border-bottom:1px solid #333; font-weight:700; }
+    .modal-body { padding:18px; display:grid; gap:13px; }
+    label { display:grid; gap:6px; font-size:13px; color:#bbb; }
+    input {
+      background:#080808;
+      border:1px solid #555;
+      color:#fff;
+      padding:9px;
+      border-radius:4px;
+    }
+    input:focus { outline:2px solid #2d75be; border-color:#6fb5ff; }
+    .modal-actions { padding:13px 18px; border-top:1px solid #333; display:flex; justify-content:flex-end; gap:8px; }
+    .hint-level {
+      color:#f5c767;
+      font-size:12px;
+      font-weight:700;
+      letter-spacing:.05em;
+      text-transform:uppercase;
+    }
+    .hint-text {
+      min-height:92px;
+      padding:14px;
+      border:1px solid #3f3a2e;
+      border-left:3px solid #d69a2d;
+      border-radius:5px;
+      background:#19160f;
+      color:#e7e1d4;
+      font-size:14px;
+      line-height:1.55;
+    }
+    .hint-note { color:#999; font-size:12px; line-height:1.45; }
+    .assistance-box {
+      display:none;
+      padding:11px;
+      border:1px solid #725a27;
+      border-radius:5px;
+      background:#19160f;
+    }
+    .assistance-box.ready { border-color:#d69a2d; }
+    .assistance-time { color:#d8c69f; font-size:12px; line-height:1.45; margin-bottom:9px; }
+    .solution-intro { color:#bbb; font-size:13px; line-height:1.5; }
+    .solution-grid { display:grid; gap:9px; }
+    .solution-card { border:1px solid #3c3c3c; border-radius:5px; background:#101010; padding:10px; }
+    .solution-card strong { display:block; color:#fff; margin-bottom:7px; }
+    .solution-row { display:flex; justify-content:space-between; gap:14px; padding:3px 0; font-size:12px; }
+    .solution-row span:first-child { color:#888; }
+    .solution-row span:last-child { color:#e8e8e8; text-align:right; }
+    .solution-warning { color:#f5ba58; font-size:12px; line-height:1.45; }
+    .intro-screen {
+      position:fixed;
+      inset:0;
+      z-index:1000;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:28px;
+      overflow:auto;
+      background:#000;
+    }
+    .intro-card {
+      width:min(880px,100%);
+      border:1px solid #3b3b3b;
+      border-radius:8px;
+      background:#0d0d0d;
+      box-shadow:0 24px 90px rgba(0,0,0,.8);
+    }
+    .intro-header { padding:28px 30px 22px; border-bottom:1px solid #2d2d2d; }
+    .intro-kicker { color:#6ca9f4; font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+    .intro-header h2 { margin:8px 0 7px; color:#fff; font-size:29px; }
+    .intro-header p { margin:0; color:#999; font-size:14px; line-height:1.5; }
+    .intro-body { padding:25px 30px; display:grid; grid-template-columns:1.2fr 1fr; gap:26px; }
+    .intro-block { margin-bottom:22px; }
+    .intro-block:last-child { margin-bottom:0; }
+    .intro-block h3 { margin:0 0 9px; color:#ddd; font-size:13px; letter-spacing:.06em; text-transform:uppercase; }
+    .intro-block p { margin:0; color:#c9c9c9; font-size:14px; line-height:1.55; }
+    .intro-list { margin:0; padding-left:20px; color:#c9c9c9; font-size:14px; line-height:1.65; }
+    .intro-objective { border-left:3px solid var(--blue); background:#151515; padding:14px; color:#eee; font-size:15px; line-height:1.55; }
+    .intro-support { border:1px solid #3f3a2e; background:#17140d; border-radius:5px; padding:13px; color:#d9c89f; font-size:13px; line-height:1.55; }
+    .intro-actions { padding:18px 30px; border-top:1px solid #2d2d2d; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+    .intro-actions span { color:#777; font-size:12px; }
+    .intro-start { min-width:210px; font-weight:700; }
+    .sr-only {
+      position:absolute!important;
+      width:1px!important;
+      height:1px!important;
+      padding:0!important;
+      margin:-1px!important;
+      overflow:hidden!important;
+      clip:rect(0,0,0,0)!important;
+      white-space:nowrap!important;
+      border:0!important;
+    }
+    @media (max-width:1050px) {
+      .layout { grid-template-columns:210px 1fr 275px; }
+      .device { width:190px; }
+    }
+    @media (max-width:800px) {
+      body { overflow:auto; }
+      .app { min-height:1000px; }
+      .layout { grid-template-columns:1fr; grid-template-rows:auto 600px auto; }
+      .left, .right { border:0; border-bottom:1px solid var(--line); }
+      .intro-screen { align-items:flex-start; padding:14px; }
+      .intro-body { grid-template-columns:1fr; }
+      .intro-header, .intro-body, .intro-actions { padding-left:19px; padding-right:19px; }
+      .intro-actions { align-items:stretch; flex-direction:column; }
+    }
+  </style>
+</head>
+<body>
+  <section class="intro-screen" id="introScreen" aria-labelledby="introTitle">
+    <div class="intro-card">
+      <div class="intro-header">
+        <div class="intro-kicker">Atelier pratique autonome</div>
+        <h2 id="introTitle">Mettre en réseau un serveur SMI et un SM400</h2>
+        <p>Vous prenez en charge une installation qui n’a encore reçu aucune configuration réseau.</p>
+      </div>
+      <div class="intro-body">
+        <div>
+          <div class="intro-block">
+            <h3>Votre mission</h3>
+            <div class="intro-objective">Établir une communication fonctionnelle entre le serveur SMI et le SM400, puis la valider avec l’outil de test.</div>
+          </div>
+          <div class="intro-block">
+            <h3>Travail à réaliser</h3>
+            <ol class="intro-list">
+              <li>Choisir une architecture réseau cohérente.</li>
+              <li>Relier physiquement les équipements.</li>
+              <li>Attribuer les adresses IP et les masques.</li>
+              <li>Configurer le routeur et les passerelles si nécessaire.</li>
+              <li>Lancer le test et corriger les défauts observés.</li>
+            </ol>
+          </div>
+        </div>
+        <div>
+          <div class="intro-block">
+            <h3>Point de départ</h3>
+            <p>Aucune adresse IP, aucun masque, aucune passerelle et aucune interface du routeur ne sont préconfigurés. Vous devez tout déterminer.</p>
+          </div>
+          <div class="intro-block">
+            <h3>Accompagnement</h3>
+            <div class="intro-support">Des indices progressifs sont disponibles sur le serveur, le SM400 et le routeur. Lorsque les deux adresses IP sont saisies, une solution de secours devient accessible après cinq minutes si la communication n’est toujours pas établie.</div>
+          </div>
+          <div class="intro-block">
+            <h3>Critère de réussite</h3>
+            <p>Le câblage, l’adressage, les masques et le routage éventuel doivent être cohérents. Le test final doit afficher : <strong>Communication SMI ↔ SM400 établie</strong>.</p>
+          </div>
+        </div>
+      </div>
+      <div class="intro-actions">
+        <span>Vous pourrez revoir cette consigne depuis l’atelier.</span>
+        <button class="btn primary intro-start" type="button" id="startWorkshop">Commencer l’atelier</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>Atelier réseau SMI <span style="color:#888;font-weight:400">V0.7</span></h1>
+        <div class="subtitle">Relier, adresser, router et tester — aucun questionnaire</div>
+      </div>
+      <div class="toolbar">
+        <button id="introBtn" class="btn" type="button">Consigne</button>
+        <button id="wireTool" class="btn" type="button">Tracer un câble RJ45</button>
+        <button id="testBtn" class="btn success" type="button">Tester la communication</button>
+        <button id="clearBtn" class="btn" type="button">Retirer les câbles</button>
+        <button id="resetBtn" class="btn" type="button">Réinitialiser</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="left">
+        <div class="section">
+          <h2>Mission</h2>
+          <div class="mission">
+            Aucun équipement n’est adressé. Établissez la communication entre le serveur SMI et le SM400. Choisissez votre architecture, réalisez le câblage, configurez toutes les adresses, les masques et les éventuelles passerelles, puis testez l’installation.
+          </div>
+        </div>
+        <div class="section">
+          <h2>Mode opératoire</h2>
+          <ol class="steps">
+            <li>Activez l’outil câble.</li>
+            <li>Cliquez sur deux ports RJ45.</li>
+            <li>Double-cliquez sur un équipement pour saisir son adresse et sa passerelle.</li>
+            <li>Lancez le test.</li>
+          </ol>
+        </div>
+        <div class="section">
+          <h2>Repères</h2>
+          <div class="legend">
+            <div class="legend-row"><span class="dot blue"></span>Câble Ethernet</div>
+            <div class="legend-row"><span class="dot green"></span>Équipement opérationnel</div>
+            <div class="legend-row"><span class="dot red"></span>Défaut observé</div>
+          </div>
+        </div>
+        <div class="section">
+          <h2>Principe</h2>
+          <div style="font-size:12px;color:#999;line-height:1.5">
+            Le simulateur présente les conséquences observables. Il ne fournit pas immédiatement la correction.
+          </div>
+        </div>
+      </aside>
+
+      <main>
+        <div id="workspace" aria-label="Établi de câblage virtuel">
+          <div class="canvas-hint">Déplacez les équipements par leur bandeau supérieur</div>
+          <svg id="wires" aria-hidden="true"></svg>
+
+          <article class="device" id="server" data-status="idle" style="left:7%;top:30%">
+            <div class="device-header">
+              <div class="icon">▣</div>
+              <div class="device-title" data-title>Serveur SMI</div>
+              <span class="led"></span>
+            </div>
+            <div class="device-body">
+              <div class="property-row"><span>Adresse</span><span data-ip>Non configurée</span></div>
+              <div class="property-row"><span>Masque</span><span data-mask>Non configuré</span></div>
+              <div class="property-row"><span>Passerelle</span><span data-gateway>Non configurée</span></div>
+              <div class="property-row"><span>État</span><span data-device-state>Non testé</span></div>
+            </div>
+            <div class="ports">
+              <div class="port-wrap">
+                <button class="port" type="button" data-port="server-eth0" data-device="server" aria-label="Port Ethernet du serveur"></button>
+                <div class="port-label">ETH 0</div>
+              </div>
+            </div>
+            <button class="device-tip" type="button" data-hint="server">💡 Indice</button>
+            <div class="device-help">Double-clic : propriétés</div>
+          </article>
+
+          <article class="device" id="switch" data-status="idle" style="left:39%;top:35%">
+            <div class="device-header">
+              <div class="icon">⇄</div>
+              <div class="device-title" data-title>Switch L3 / routeur</div>
+              <span class="led"></span>
+            </div>
+            <div class="device-body">
+              <div class="property-row"><span>Interface 1</span><span data-router-ip1>Non configurée</span></div>
+              <div class="property-row"><span>Interface 2</span><span data-router-ip2>Non configurée</span></div>
+              <div class="property-row"><span>État</span><span data-device-state>Non testé</span></div>
+            </div>
+            <div class="ports">
+              <div class="port-wrap">
+                <button class="port" type="button" data-port="switch-p1" data-device="switch" aria-label="Port 1 du switch"></button>
+                <div class="port-label">PORT 1</div>
+              </div>
+              <div class="port-wrap">
+                <button class="port" type="button" data-port="switch-p2" data-device="switch" aria-label="Port 2 du switch"></button>
+                <div class="port-label">PORT 2</div>
+              </div>
+              <div class="port-wrap">
+                <button class="port" type="button" data-port="switch-p3" data-device="switch" aria-label="Port 3 du switch"></button>
+                <div class="port-label">PORT 3</div>
+              </div>
+            </div>
+            <button class="device-tip" type="button" data-hint="switch">💡 Indice</button>
+            <div class="device-help">Double-clic : interfaces</div>
+          </article>
+
+          <article class="device" id="sm400" data-status="idle" style="left:72%;top:30%">
+            <div class="device-header">
+              <div class="icon">S4</div>
+              <div class="device-title" data-title>SM400 Porte principale</div>
+              <span class="led"></span>
+            </div>
+            <div class="device-body">
+              <div class="property-row"><span>Adresse</span><span data-ip>Non configurée</span></div>
+              <div class="property-row"><span>Masque</span><span data-mask>Non configuré</span></div>
+              <div class="property-row"><span>Passerelle</span><span data-gateway>Non configurée</span></div>
+              <div class="property-row"><span>État</span><span data-device-state>Non testé</span></div>
+            </div>
+            <div class="ports">
+              <div class="port-wrap">
+                <button class="port" type="button" data-port="sm400-eth0" data-device="sm400" aria-label="Port Ethernet du SM400"></button>
+                <div class="port-label">ETH</div>
+              </div>
+            </div>
+            <button class="device-tip" type="button" data-hint="sm400">💡 Indice</button>
+            <div class="device-help">Double-clic : propriétés</div>
+          </article>
+        </div>
+      </main>
+
+      <aside class="right">
+        <div class="section">
+          <h2>État des équipements</h2>
+          <div id="statusCards"></div>
+        </div>
+        <div class="section">
+          <h2>Câblage réalisé</h2>
+          <div id="connections"><div class="status-line">Aucun câble.</div></div>
+        </div>
+        <div class="section assistance-box" id="solutionAssistance">
+          <h2>Solution de secours</h2>
+          <div class="assistance-time" id="solutionTimerText"></div>
+          <button class="btn primary" type="button" id="solutionBtn" style="display:none;width:100%">Afficher une solution</button>
+        </div>
+        <div class="section">
+          <h2>Console de test</h2>
+          <div id="console" class="console" aria-live="polite">
+            <div class="log">Atelier prêt.</div>
+            <div class="log">Construisez l’installation puis lancez le test.</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <dialog id="configDialog">
+    <form method="dialog" id="configForm">
+      <div class="modal-header">Propriétés de l’équipement</div>
+      <div class="modal-body">
+        <input type="hidden" id="editDevice">
+        <label>Nom
+          <input id="deviceName" autocomplete="off">
+        </label>
+        <div id="hostFields" style="display:grid;gap:13px">
+          <label>Adresse IP
+            <input id="deviceIp" inputmode="decimal" autocomplete="off" placeholder="À définir">
+          </label>
+          <label>Masque de sous-réseau
+            <input id="deviceMask" inputmode="decimal" autocomplete="off" placeholder="À définir">
+          </label>
+          <label>Passerelle
+            <input id="deviceGateway" inputmode="decimal" autocomplete="off" placeholder="Facultative si réseau local unique">
+          </label>
+        </div>
+        <div id="routerFields" style="display:none;gap:13px">
+          <label>Interface routée 1 — Adresse IP
+            <input id="routerIp1" inputmode="decimal" autocomplete="off" placeholder="À définir">
+          </label>
+          <label>Interface routée 1 — Masque
+            <input id="routerMask1" inputmode="decimal" autocomplete="off" placeholder="À définir">
+          </label>
+          <label>Interface routée 2 — Adresse IP
+            <input id="routerIp2" inputmode="decimal" autocomplete="off" placeholder="À définir">
+          </label>
+          <label>Interface routée 2 — Masque
+            <input id="routerMask2" inputmode="decimal" autocomplete="off" placeholder="À définir">
+          </label>
+          <div style="font-size:12px;color:#999;line-height:1.45">
+            Ces interfaces ne sont nécessaires que si le serveur et le SM400 sont placés dans des sous-réseaux différents.
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" value="cancel" type="button" id="cancelConfig">Annuler</button>
+        <button class="btn primary" value="default" type="submit">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="hintDialog">
+    <div class="modal-header" id="hintTitle">Indice</div>
+    <div class="modal-body">
+      <div class="hint-level" id="hintLevel"></div>
+      <div class="hint-text" id="hintText"></div>
+      <div class="hint-note" id="hintNote">Commencez par la piste proposée. Demandez l’indice suivant seulement si elle ne suffit pas.</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" type="button" id="closeHint">Fermer</button>
+      <button class="btn primary" type="button" id="nextHint">Indice suivant</button>
+    </div>
+  </dialog>
+
+  <dialog id="solutionDialog">
+    <div class="modal-header">Une solution possible</div>
+    <div class="modal-body">
+      <div class="solution-intro" id="solutionIntro"></div>
+      <div class="solution-grid" id="solutionContent"></div>
+      <div class="solution-warning" id="solutionWarning"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn primary" type="button" id="closeSolution">Reprendre l’atelier</button>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var defaults = {
+        devices: {
+          server: {name:"Serveur SMI", ip:"", mask:"", gateway:"", left:"7%", top:"30%"},
+          sm400: {name:"SM400 Porte principale", ip:"", mask:"", gateway:"", left:"72%", top:"30%"},
+          switch: {
+            name:"Switch L3 / routeur",
+            interfaces:[{ip:"",mask:""},{ip:"",mask:""}],
+            left:"39%",
+            top:"35%"
+          }
+        },
+        connections: [],
+        assistance: {startedAt:null, solved:false}
+      };
+
+      var state = JSON.parse(JSON.stringify(defaults));
+      var workspace = document.getElementById("workspace");
+      var svg = document.getElementById("wires");
+      var wireTool = document.getElementById("wireTool");
+      var consoleEl = document.getElementById("console");
+      var selectedPort = null;
+      var wireMode = false;
+      var pointer = {x:0,y:0};
+      var drag = null;
+      var currentHintDevice = null;
+      var hintLevels = {server:0,switch:0,sm400:0};
+      var SOLUTION_DELAY_MS = 5 * 60 * 1000;
+      var solutionTimerHandle = null;
+      var introVisible = true;
+      var introOpenedAt = Date.now();
+
+      var hints = {
+        server: {
+          title:"Serveur SMI",
+          levels:[
+            "Avant de saisir une passerelle, demandez-vous si le SM400 est dans le même sous-réseau que le serveur.",
+            "L’adresse IP et le masque déterminent le réseau local du serveur. La passerelle n’est utile que pour joindre une adresse située hors de ce réseau local.",
+            "Exemple de raisonnement : avec 192.168.10.10 et le masque 255.255.255.0, les adresses 192.168.10.x sont locales. Pour joindre un autre réseau, la passerelle du serveur doit être une adresse du réseau 192.168.10.x."
+          ]
+        },
+        sm400: {
+          title:"SM400",
+          levels:[
+            "Le SM400 doit posséder sa propre adresse. Vérifiez qu’elle est unique et qu’elle correspond à l’architecture que vous avez choisie.",
+            "Si le serveur est hors du sous-réseau du SM400, celui-ci doit connaître une passerelle. Cette passerelle doit elle-même appartenir au réseau local du SM400.",
+            "Exemple de raisonnement : un SM400 en 192.168.20.20 avec le masque 255.255.255.0 utilisera comme passerelle une interface du routeur en 192.168.20.x, par exemple 192.168.20.254."
+          ]
+        },
+        switch: {
+          title:"Switch L3 / routeur",
+          levels:[
+            "Un routeur relie des réseaux différents. Chacune de ses interfaces doit donc se trouver dans le réseau de l’équipement auquel elle donne accès.",
+            "L’adresse de passerelle configurée sur chaque équipement doit correspondre à l’adresse de l’interface du routeur située dans son propre sous-réseau.",
+            "Exemple de raisonnement : pour relier 192.168.10.0/24 à 192.168.20.0/24, le routeur peut avoir une interface 192.168.10.254/24 et une interface 192.168.20.254/24. Chaque équipement utilise l’interface locale comme passerelle."
+          ]
+        }
+      };
+
+      function loadState() {
+        try {
+          var saved = JSON.parse(localStorage.getItem("atelier-smi-v03"));
+          if (saved && saved.devices && Array.isArray(saved.connections)) state = saved;
+        } catch (e) {}
+        if (!state.assistance) state.assistance = {startedAt:null, solved:false};
+      }
+
+      function saveState() {
+        localStorage.setItem("atelier-smi-v03", JSON.stringify(state));
+      }
+
+      function showIntro() {
+        if (!introVisible) introOpenedAt=Date.now();
+        introVisible=true;
+        document.getElementById("introScreen").style.display="flex";
+        updateSolutionAssistance();
+      }
+
+      function hideIntro() {
+        if (!introVisible) return;
+        if (state.assistance && state.assistance.startedAt!==null) {
+          state.assistance.startedAt+=Date.now()-introOpenedAt;
+          saveState();
+        }
+        introVisible=false;
+        document.getElementById("introScreen").style.display="none";
+        updateSolutionAssistance();
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, function (c) {
+          return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c];
+        });
+      }
+
+      function hydrate() {
+        Object.keys(state.devices).forEach(function (id) {
+          var el = document.getElementById(id);
+          var d = state.devices[id];
+          el.style.left = d.left;
+          el.style.top = d.top;
+          el.querySelector("[data-title]").textContent = d.name;
+          if (id !== "switch") {
+            el.querySelector("[data-ip]").textContent = d.ip || "Non configurée";
+            el.querySelector("[data-mask]").textContent = d.mask || "Non configuré";
+            el.querySelector("[data-gateway]").textContent = d.gateway || "Non configurée";
+          } else {
+            el.querySelector("[data-router-ip1]").textContent = d.interfaces[0].ip || "Non configurée";
+            el.querySelector("[data-router-ip2]").textContent = d.interfaces[1].ip || "Non configurée";
+          }
+        });
+        setIdle();
+        renderAll();
+        updateSolutionAssistance();
+      }
+
+      function setIdle() {
+        document.querySelectorAll(".device").forEach(function (el) {
+          el.dataset.status = "idle";
+          el.querySelector("[data-device-state]").textContent = "Non testé";
+        });
+      }
+
+      function portCenter(portId) {
+        var port = document.querySelector('[data-port="' + portId + '"]');
+        var pr = port.getBoundingClientRect();
+        var wr = workspace.getBoundingClientRect();
+        return {x:pr.left - wr.left + pr.width / 2, y:pr.top - wr.top + pr.height / 2};
+      }
+
+      function curve(a,b) {
+        var dx = Math.max(55, Math.abs(b.x-a.x) * .45);
+        var c1 = a.x <= b.x ? a.x + dx : a.x - dx;
+        var c2 = a.x <= b.x ? b.x - dx : b.x + dx;
+        return "M " + a.x + " " + a.y + " C " + c1 + " " + a.y + ", " + c2 + " " + b.y + ", " + b.x + " " + b.y;
+      }
+
+      function renderWires() {
+        svg.innerHTML = "";
+        state.connections.forEach(function (c) {
+          var a = portCenter(c.a);
+          var b = portCenter(c.b);
+          var d = curve(a,b);
+          var p = document.createElementNS("http://www.w3.org/2000/svg","path");
+          p.setAttribute("class","wire");
+          p.setAttribute("d",d);
+          svg.appendChild(p);
+          var hit = document.createElementNS("http://www.w3.org/2000/svg","path");
+          hit.setAttribute("class","wire-hit");
+          hit.setAttribute("d",d);
+          hit.dataset.connection = c.id;
+          hit.addEventListener("click", function () {
+            removeConnection(c.id);
+          });
+          svg.appendChild(hit);
+        });
+        if (selectedPort && wireMode) {
+          var start = portCenter(selectedPort.dataset.port);
+          var temp = document.createElementNS("http://www.w3.org/2000/svg","path");
+          temp.setAttribute("class","wire wire-temp");
+          temp.setAttribute("d",curve(start,pointer));
+          svg.appendChild(temp);
+        }
+        updatePortClasses();
+      }
+
+      function renderConnections() {
+        var box = document.getElementById("connections");
+        if (!state.connections.length) {
+          box.innerHTML = '<div class="status-line">Aucun câble.</div>';
+          return;
+        }
+        box.innerHTML = state.connections.map(function (c) {
+          return '<div class="connection"><span>' + escapeHtml(portLabel(c.a)) + ' ↔ ' + escapeHtml(portLabel(c.b)) +
+            '</span><button class="mini-btn" type="button" data-remove="' + c.id + '">Retirer</button></div>';
+        }).join("");
+        box.querySelectorAll("[data-remove]").forEach(function (btn) {
+          btn.addEventListener("click", function () { removeConnection(btn.dataset.remove); });
+        });
+      }
+
+      function renderStatusCards() {
+        var box = document.getElementById("statusCards");
+        box.innerHTML = ["server","switch","sm400"].map(function (id) {
+          var d = state.devices[id];
+          var extra = id === "switch"
+            ? "IF1 " + (d.interfaces[0].ip || "vide") + " — IF2 " + (d.interfaces[1].ip || "vide")
+            : (d.ip || "IP absente") + " /" + maskToPrefix(d.mask) + " — GW " + (d.gateway || "absente");
+          return '<div class="status-card"><strong>' + escapeHtml(d.name) + '</strong><div class="status-line">' +
+            escapeHtml(extra) + '</div></div>';
+        }).join("");
+      }
+
+      function renderAll() {
+        renderWires();
+        renderConnections();
+        renderStatusCards();
+      }
+
+      function updatePortClasses() {
+        var used = {};
+        state.connections.forEach(function (c) { used[c.a]=true; used[c.b]=true; });
+        document.querySelectorAll(".port").forEach(function (p) {
+          p.classList.toggle("connected",!!used[p.dataset.port]);
+          p.classList.toggle("selected",selectedPort === p);
+        });
+      }
+
+      function portLabel(id) {
+        var p = document.querySelector('[data-port="' + id + '"]');
+        var dev = state.devices[p.dataset.device];
+        return dev.name + " / " + p.parentElement.querySelector(".port-label").textContent;
+      }
+
+      function portAlreadyUsed(id) {
+        return state.connections.some(function (c) { return c.a === id || c.b === id; });
+      }
+
+      function connectPorts(a,b) {
+        if (a.dataset.device === b.dataset.device) {
+          log("Impossible de relier deux ports du même équipement.","warn");
+          return false;
+        }
+        if (portAlreadyUsed(a.dataset.port) || portAlreadyUsed(b.dataset.port)) {
+          log("Un des ports sélectionnés est déjà occupé.","warn");
+          return false;
+        }
+        state.connections.push({
+          id:"c" + Date.now() + Math.random().toString(16).slice(2),
+          a:a.dataset.port,
+          b:b.dataset.port
+        });
+        saveState();
+        renderAll();
+        log("Câble raccordé : " + portLabel(a.dataset.port) + " ↔ " + portLabel(b.dataset.port) + ".","ok");
+        return true;
+      }
+
+      function removeConnection(id) {
+        state.connections = state.connections.filter(function (c) { return c.id !== id; });
+        selectedPort = null;
+        setIdle();
+        saveState();
+        renderAll();
+        log("Câble retiré.","warn");
+      }
+
+      function setWireMode(value) {
+        wireMode = value;
+        wireTool.classList.toggle("active",value);
+        wireTool.textContent = value ? "Câble RJ45 actif" : "Tracer un câble RJ45";
+        if (!value) selectedPort = null;
+        renderWires();
+      }
+
+      document.querySelectorAll(".port").forEach(function (port) {
+        port.addEventListener("click", function (event) {
+          event.stopPropagation();
+          if (!wireMode) {
+            log("Activez d’abord l’outil « Tracer un câble RJ45 ».","warn");
+            return;
+          }
+          if (!selectedPort) {
+            if (portAlreadyUsed(port.dataset.port)) {
+              log("Ce port est déjà occupé.","warn");
+              return;
+            }
+            selectedPort = port;
+            pointer = portCenter(port.dataset.port);
+            renderWires();
+            log("Premier port sélectionné. Choisissez le second port.");
+          } else if (selectedPort === port) {
+            selectedPort = null;
+            renderWires();
+          } else {
+            if (connectPorts(selectedPort,port)) {
+              selectedPort = null;
+              renderWires();
+            }
+          }
+        });
+      });
+
+      wireTool.addEventListener("click", function () { setWireMode(!wireMode); });
+
+      workspace.addEventListener("pointermove", function (e) {
+        var wr = workspace.getBoundingClientRect();
+        pointer = {x:e.clientX-wr.left,y:e.clientY-wr.top};
+        if (selectedPort && wireMode) renderWires();
+        if (drag) {
+          var x = Math.max(0, Math.min(wr.width-drag.el.offsetWidth, e.clientX-wr.left-drag.dx));
+          var y = Math.max(0, Math.min(wr.height-drag.el.offsetHeight, e.clientY-wr.top-drag.dy));
+          drag.el.style.left = x + "px";
+          drag.el.style.top = y + "px";
+          state.devices[drag.el.id].left = x + "px";
+          state.devices[drag.el.id].top = y + "px";
+          renderWires();
+        }
+      });
+
+      document.querySelectorAll(".device-header").forEach(function (handle) {
+        handle.addEventListener("pointerdown", function (e) {
+          var el = handle.closest(".device");
+          var r = el.getBoundingClientRect();
+          drag = {el:el,dx:e.clientX-r.left,dy:e.clientY-r.top};
+          handle.setPointerCapture(e.pointerId);
+        });
+        handle.addEventListener("pointerup", function () {
+          if (drag) {
+            saveState();
+            drag = null;
+          }
+        });
+        handle.addEventListener("pointercancel", function () { drag = null; });
+      });
+
+      var dialog = document.getElementById("configDialog");
+      ["server","switch","sm400"].forEach(function (id) {
+        document.getElementById(id).addEventListener("dblclick", function (e) {
+          if (e.target.closest(".port")) return;
+          openConfig(id);
+        });
+      });
+
+      function openConfig(id) {
+        var d = state.devices[id];
+        document.getElementById("editDevice").value = id;
+        document.getElementById("deviceName").value = d.name;
+        var isRouter = id === "switch";
+        document.getElementById("hostFields").style.display = isRouter ? "none" : "grid";
+        document.getElementById("routerFields").style.display = isRouter ? "grid" : "none";
+        if (isRouter) {
+          document.getElementById("routerIp1").value = d.interfaces[0].ip;
+          document.getElementById("routerMask1").value = d.interfaces[0].mask;
+          document.getElementById("routerIp2").value = d.interfaces[1].ip;
+          document.getElementById("routerMask2").value = d.interfaces[1].mask;
+        } else {
+          document.getElementById("deviceIp").value = d.ip;
+          document.getElementById("deviceMask").value = d.mask;
+          document.getElementById("deviceGateway").value = d.gateway || "";
+        }
+        dialog.showModal();
+      }
+
+      document.getElementById("cancelConfig").addEventListener("click", function () { dialog.close(); });
+      document.getElementById("configForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var id = document.getElementById("editDevice").value;
+        state.devices[id].name = document.getElementById("deviceName").value.trim() || state.devices[id].name;
+        if (id === "switch") {
+          state.devices.switch.interfaces[0].ip = document.getElementById("routerIp1").value.trim();
+          state.devices.switch.interfaces[0].mask = document.getElementById("routerMask1").value.trim();
+          state.devices.switch.interfaces[1].ip = document.getElementById("routerIp2").value.trim();
+          state.devices.switch.interfaces[1].mask = document.getElementById("routerMask2").value.trim();
+        } else {
+          state.devices[id].ip = document.getElementById("deviceIp").value.trim();
+          state.devices[id].mask = document.getElementById("deviceMask").value.trim();
+          state.devices[id].gateway = document.getElementById("deviceGateway").value.trim();
+        }
+        saveState();
+        hydrate();
+        dialog.close();
+        log("Configuration enregistrée pour " + state.devices[id].name + ".");
+      });
+
+      var hintDialog = document.getElementById("hintDialog");
+
+      function renderHint() {
+        var item = hints[currentHintDevice];
+        var level = hintLevels[currentHintDevice];
+        document.getElementById("hintTitle").textContent = "Aide — " + item.title;
+        document.getElementById("hintLevel").textContent = "Niveau " + (level + 1) + " sur " + item.levels.length;
+        document.getElementById("hintText").textContent = item.levels[level];
+        var next = document.getElementById("nextHint");
+        var last = level >= item.levels.length - 1;
+        next.disabled = last;
+        next.textContent = last ? "Dernier indice affiché" : "Indice suivant";
+      }
+
+      document.querySelectorAll("[data-hint]").forEach(function (button) {
+        button.addEventListener("click", function (e) {
+          e.stopPropagation();
+          currentHintDevice = button.dataset.hint;
+          renderHint();
+          hintDialog.showModal();
+        });
+        button.addEventListener("dblclick", function (e) { e.stopPropagation(); });
+      });
+
+      document.getElementById("nextHint").addEventListener("click", function () {
+        if (!currentHintDevice) return;
+        var maximum = hints[currentHintDevice].levels.length - 1;
+        hintLevels[currentHintDevice] = Math.min(maximum, hintLevels[currentHintDevice] + 1);
+        renderHint();
+      });
+
+      document.getElementById("closeHint").addEventListener("click", function () {
+        hintDialog.close();
+      });
+
+      function ipv4(value) {
+        var parts = String(value).split(".");
+        if (parts.length !== 4) return null;
+        var nums = parts.map(function (v) {
+          if (!/^\d+$/.test(v)) return NaN;
+          return Number(v);
+        });
+        if (nums.some(function (n) { return !Number.isInteger(n) || n < 0 || n > 255; })) return null;
+        return nums;
+      }
+
+      function ipInt(value) {
+        var p = ipv4(value);
+        if (!p) return null;
+        return (((p[0]<<24)>>>0) + (p[1]<<16) + (p[2]<<8) + p[3]) >>> 0;
+      }
+
+      function validMask(value) {
+        var n = ipInt(value);
+        if (n === null) return false;
+        var inv = (~n) >>> 0;
+        return (inv & (inv + 1)) === 0 && n !== 0;
+      }
+
+      function maskToPrefix(mask) {
+        var n = ipInt(mask);
+        if (n === null || !validMask(mask)) return "?";
+        var count = 0;
+        for (var i=31;i>=0;i--) if ((n >>> i) & 1) count++;
+        return count;
+      }
+
+      function sameSubnet(a,b,mask) {
+        var ai=ipInt(a), bi=ipInt(b), mi=ipInt(mask);
+        if (ai===null || bi===null || mi===null) return false;
+        return ((ai & mi) >>> 0) === ((bi & mi) >>> 0);
+      }
+
+      function usableHostIp(ip,mask) {
+        var ii=ipInt(ip), mi=ipInt(mask);
+        if (ii===null || mi===null || !validMask(mask)) return false;
+        var network=(ii & mi) >>> 0;
+        var broadcast=(network | ((~mi) >>> 0)) >>> 0;
+        return ii!==network && ii!==broadcast;
+      }
+
+      function subnetsOverlap(aIp,aMask,bIp,bMask) {
+        if (!ipv4(aIp) || !ipv4(bIp) || !validMask(aMask) || !validMask(bMask)) return false;
+        return sameSubnet(aIp,bIp,aMask) || sameSubnet(aIp,bIp,bMask);
+      }
+
+      function formatRemaining(milliseconds) {
+        var total=Math.max(0,Math.ceil(milliseconds/1000));
+        var minutes=Math.floor(total/60);
+        var seconds=total%60;
+        return String(minutes).padStart(2,"0") + ":" + String(seconds).padStart(2,"0");
+      }
+
+      function updateSolutionAssistance() {
+        var box=document.getElementById("solutionAssistance");
+        var textEl=document.getElementById("solutionTimerText");
+        var button=document.getElementById("solutionBtn");
+        if (!box || !state.assistance) return;
+
+        if (introVisible) {
+          box.style.display="none";
+          return;
+        }
+
+        if (state.assistance.solved) {
+          box.style.display="none";
+          return;
+        }
+
+        var ready=!!ipv4(state.devices.server.ip) && !!ipv4(state.devices.sm400.ip);
+        if (!ready) {
+          if (state.assistance.startedAt!==null) {
+            state.assistance.startedAt=null;
+            saveState();
+          }
+          box.style.display="none";
+          button.style.display="none";
+          box.classList.remove("ready");
+          return;
+        }
+
+        if (state.assistance.startedAt===null) {
+          state.assistance.startedAt=Date.now();
+          saveState();
+        }
+
+        var remaining=SOLUTION_DELAY_MS-(Date.now()-state.assistance.startedAt);
+        box.style.display="block";
+        if (remaining>0) {
+          box.classList.remove("ready");
+          button.style.display="none";
+          textEl.textContent="Les deux adresses sont saisies. Une solution de secours sera disponible dans " + formatRemaining(remaining) + ".";
+        } else {
+          box.classList.add("ready");
+          button.style.display="block";
+          textEl.textContent="Vous pouvez maintenant consulter une configuration cohérente construite à partir de vos adresses.";
+        }
+      }
+
+      function prefix24(ip) {
+        return ipv4(ip).slice(0,3).join(".");
+      }
+
+      function pickLastOctet(used,preferred) {
+        var candidates=[preferred,10,20,50,100,200,253,254,1,2,3,4,5];
+        for (var i=0;i<candidates.length;i++) {
+          var value=candidates[i];
+          if (value>0 && value<255 && used.indexOf(value)<0) return value;
+        }
+        for (var n=1;n<255;n++) if (used.indexOf(n)<0) return n;
+        return 1;
+      }
+
+      function proposedHost(original,prefix,used,preferred,warnings,label) {
+        var parts=ipv4(original);
+        var last=parts && parts.slice(0,3).join(".")===prefix ? parts[3] : -1;
+        if (last<=0 || last>=255 || used.indexOf(last)>=0) {
+          last=pickLastOctet(used,preferred);
+          warnings.push(label + " : l’adresse saisie ne peut pas être conservée avec le masque /24 ; proposition " + prefix + "." + last + ".");
+        }
+        used.push(last);
+        return prefix + "." + last;
+      }
+
+      function solutionCard(title,rows) {
+        return '<div class="solution-card"><strong>' + escapeHtml(title) + '</strong>' + rows.map(function (row) {
+          return '<div class="solution-row"><span>' + escapeHtml(row[0]) + '</span><span>' + escapeHtml(row[1]) + '</span></div>';
+        }).join("") + '</div>';
+      }
+
+      function showProposedSolution() {
+        var serverIp=state.devices.server.ip;
+        var smIp=state.devices.sm400.ip;
+        if (!ipv4(serverIp) || !ipv4(smIp)) return;
+
+        var serverPrefix=prefix24(serverIp);
+        var smPrefix=prefix24(smIp);
+        var sameNetwork=serverPrefix===smPrefix;
+        var warnings=[];
+        var html="";
+
+        if (sameNetwork) {
+          var used=[];
+          var proposedServer=proposedHost(serverIp,serverPrefix,used,10,warnings,"Serveur");
+          var proposedSm=proposedHost(smIp,smPrefix,used,20,warnings,"SM400");
+          document.getElementById("solutionIntro").textContent="Une solution simple consiste à placer le serveur et le SM400 dans le même réseau /24. Le routeur fonctionne alors comme un switch et aucune passerelle n’est nécessaire.";
+          html+=solutionCard("Serveur SMI",[["Adresse IP",proposedServer],["Masque","255.255.255.0"],["Passerelle","Aucune"]]);
+          html+=solutionCard("SM400",[["Adresse IP",proposedSm],["Masque","255.255.255.0"],["Passerelle","Aucune"]]);
+          html+=solutionCard("Switch L3 / routeur",[["Fonction","Commutation locale"],["Interfaces IP","Non nécessaires"]]);
+          html+=solutionCard("Câblage",[["Liaison 1","Serveur ETH0 ↔ Port 1"],["Liaison 2","SM400 ETH ↔ Port 2"]]);
+        } else {
+          var serverUsed=[];
+          var smUsed=[];
+          var routedServer=proposedHost(serverIp,serverPrefix,serverUsed,10,warnings,"Serveur");
+          var routedSm=proposedHost(smIp,smPrefix,smUsed,20,warnings,"SM400");
+          var gatewayServer=serverPrefix + "." + pickLastOctet(serverUsed,254);
+          serverUsed.push(Number(gatewayServer.split(".")[3]));
+          var gatewaySm=smPrefix + "." + pickLastOctet(smUsed,254);
+          document.getElementById("solutionIntro").textContent="Vos adresses appartiennent à deux réseaux /24 différents. Une solution consiste à utiliser les deux interfaces du routeur et une passerelle locale pour chaque équipement.";
+          html+=solutionCard("Serveur SMI",[["Adresse IP",routedServer],["Masque","255.255.255.0"],["Passerelle",gatewayServer]]);
+          html+=solutionCard("SM400",[["Adresse IP",routedSm],["Masque","255.255.255.0"],["Passerelle",gatewaySm]]);
+          html+=solutionCard("Switch L3 / routeur",[["Interface 1",gatewayServer],["Masque IF1","255.255.255.0"],["Interface 2",gatewaySm],["Masque IF2","255.255.255.0"]]);
+          html+=solutionCard("Câblage",[["Liaison 1","Serveur ETH0 ↔ Port 1"],["Liaison 2","SM400 ETH ↔ Port 2"]]);
+        }
+
+        document.getElementById("solutionContent").innerHTML=html;
+        document.getElementById("solutionWarning").textContent=warnings.length
+          ? warnings.join(" ")
+          : "Cette proposition conserve les deux adresses saisies et utilise un masque 255.255.255.0.";
+        document.getElementById("solutionDialog").showModal();
+      }
+
+      function deviceGraph() {
+        var graph = {server:[],switch:[],sm400:[]};
+        state.connections.forEach(function (c) {
+          var pa=document.querySelector('[data-port="' + c.a + '"]');
+          var pb=document.querySelector('[data-port="' + c.b + '"]');
+          var a=pa.dataset.device, b=pb.dataset.device;
+          graph[a].push(b);
+          graph[b].push(a);
+        });
+        return graph;
+      }
+
+      function reachable(from,to) {
+        var graph=deviceGraph(), seen={}, queue=[from];
+        while(queue.length) {
+          var n=queue.shift();
+          if(n===to) return true;
+          if(seen[n]) continue;
+          seen[n]=true;
+          graph[n].forEach(function (x) { if(!seen[x]) queue.push(x); });
+        }
+        return false;
+      }
+
+      function setDeviceStatus(id,status,text) {
+        var el=document.getElementById(id);
+        el.dataset.status=status;
+        el.querySelector("[data-device-state]").textContent=text;
+      }
+
+      function clearConsole() { consoleEl.innerHTML=""; }
+      function log(text,type) {
+        var div=document.createElement("div");
+        div.className="log " + (type || "");
+        div.textContent=text;
+        consoleEl.appendChild(div);
+        consoleEl.scrollTop=consoleEl.scrollHeight;
+      }
+
+      function runTest() {
+        clearConsole();
+        log("Démarrage du test réseau…");
+        setDeviceStatus("server","idle","Test en cours");
+        setDeviceStatus("switch","idle","Test en cours");
+        setDeviceStatus("sm400","idle","Test en cours");
+
+        var server=state.devices.server;
+        var sm=state.devices.sm400;
+        var errors=[];
+
+        if (!ipv4(server.ip)) errors.push({target:"server",message:"Adresse IP du serveur inexploitable."});
+        if (!ipv4(sm.ip)) errors.push({target:"sm400",message:"Adresse IP du SM400 inexploitable."});
+        if (!validMask(server.mask)) errors.push({target:"server",message:"Masque du serveur inexploitable."});
+        if (!validMask(sm.mask)) errors.push({target:"sm400",message:"Masque du SM400 inexploitable."});
+        if (ipv4(server.ip) && validMask(server.mask) && !usableHostIp(server.ip,server.mask)) {
+          errors.push({target:"server",message:"L’adresse du serveur correspond à une adresse de réseau ou de diffusion."});
+        }
+        if (ipv4(sm.ip) && validMask(sm.mask) && !usableHostIp(sm.ip,sm.mask)) {
+          errors.push({target:"sm400",message:"L’adresse du SM400 correspond à une adresse de réseau ou de diffusion."});
+        }
+
+        var networkOk=reachable("server","sm400");
+        if (!networkOk) errors.push({target:"both",message:"Aucun chemin Ethernet complet entre le serveur et le SM400."});
+
+        if (ipv4(server.ip) && ipv4(sm.ip) && server.ip===sm.ip) {
+          errors.push({target:"both",message:"Conflit d’adresses IP détecté."});
+        }
+        var graph=deviceGraph();
+        var switchUsed=graph.switch.length>0;
+        if (switchUsed && graph.switch.length<2) {
+          errors.push({target:"switch",message:"Le switch ne possède qu’une seule liaison active."});
+        }
+
+        var addressesValid = ipv4(server.ip) && ipv4(sm.ip) && validMask(server.mask) && validMask(sm.mask);
+        var directSubnet = addressesValid &&
+          sameSubnet(server.ip,sm.ip,server.mask) &&
+          sameSubnet(server.ip,sm.ip,sm.mask);
+
+        if (directSubnet && server.mask !== sm.mask) {
+          errors.push({target:"both",message:"Le serveur et le SM400 communiquent localement avec des masques différents. Configuration incohérente pour cet atelier."});
+        }
+
+        if (addressesValid && !directSubnet) {
+          log("Sous-réseaux distincts détectés : recherche d’un chemin routé.","warn");
+          var routerInterfaces = state.devices.switch.interfaces;
+          var routerConfigurationValid = true;
+
+          if (!switchUsed || graph.switch.indexOf("server")<0 || graph.switch.indexOf("sm400")<0) {
+            errors.push({target:"switch",message:"Aucun équipement de routage ne relie les deux sous-réseaux."});
+          }
+
+          routerInterfaces.forEach(function (itf,index) {
+            if (!ipv4(itf.ip)) {
+              errors.push({target:"switch",message:"Adresse IP de l’interface routée " + (index+1) + " absente ou inexploitable."});
+              routerConfigurationValid=false;
+            }
+            if (!validMask(itf.mask)) {
+              errors.push({target:"switch",message:"Masque de l’interface routée " + (index+1) + " absent ou inexploitable."});
+              routerConfigurationValid=false;
+            }
+            if (ipv4(itf.ip) && validMask(itf.mask) && !usableHostIp(itf.ip,itf.mask)) {
+              errors.push({target:"switch",message:"L’interface routée " + (index+1) + " utilise une adresse de réseau ou de diffusion."});
+              routerConfigurationValid=false;
+            }
+          });
+          if (routerConfigurationValid && routerInterfaces[0].ip === routerInterfaces[1].ip) {
+            errors.push({target:"switch",message:"Les deux interfaces routées utilisent la même adresse IP."});
+            routerConfigurationValid=false;
+          }
+          if (routerConfigurationValid && subnetsOverlap(routerInterfaces[0].ip,routerInterfaces[0].mask,routerInterfaces[1].ip,routerInterfaces[1].mask)) {
+            errors.push({target:"switch",message:"Les sous-réseaux des deux interfaces du routeur se chevauchent."});
+            routerConfigurationValid=false;
+          }
+          if (routerInterfaces.some(function (itf) { return itf.ip === server.ip; })) {
+            errors.push({target:"server",message:"L’adresse IP du serveur est déjà utilisée par une interface du routeur."});
+          }
+          if (routerInterfaces.some(function (itf) { return itf.ip === sm.ip; })) {
+            errors.push({target:"sm400",message:"L’adresse IP du SM400 est déjà utilisée par une interface du routeur."});
+          }
+
+          if (!ipv4(server.gateway)) {
+            errors.push({target:"server",message:"Passerelle du serveur absente ou inexploitable."});
+          } else if (!sameSubnet(server.ip,server.gateway,server.mask)) {
+            errors.push({target:"server",message:"La passerelle du serveur n’appartient pas à son sous-réseau local."});
+          } else if (!usableHostIp(server.gateway,server.mask)) {
+            errors.push({target:"server",message:"La passerelle du serveur correspond à une adresse de réseau ou de diffusion."});
+          }
+
+          if (!ipv4(sm.gateway)) {
+            errors.push({target:"sm400",message:"Passerelle du SM400 absente ou inexploitable."});
+          } else if (!sameSubnet(sm.ip,sm.gateway,sm.mask)) {
+            errors.push({target:"sm400",message:"La passerelle du SM400 n’appartient pas à son sous-réseau local."});
+          } else if (!usableHostIp(sm.gateway,sm.mask)) {
+            errors.push({target:"sm400",message:"La passerelle du SM400 correspond à une adresse de réseau ou de diffusion."});
+          }
+
+          if (routerConfigurationValid) {
+            var serverRouteIndex = routerInterfaces.findIndex(function (itf) {
+              return itf.ip === server.gateway &&
+                sameSubnet(server.ip,itf.ip,server.mask) &&
+                sameSubnet(server.ip,itf.ip,itf.mask);
+            });
+            var smRouteIndex = routerInterfaces.findIndex(function (itf) {
+              return itf.ip === sm.gateway &&
+                sameSubnet(sm.ip,itf.ip,sm.mask) &&
+                sameSubnet(sm.ip,itf.ip,itf.mask);
+            });
+            if (ipv4(server.gateway) && serverRouteIndex<0) {
+              errors.push({target:"server",message:"La passerelle indiquée par le serveur ne correspond à aucune interface du routeur."});
+            }
+            if (ipv4(sm.gateway) && smRouteIndex<0) {
+              errors.push({target:"sm400",message:"La passerelle indiquée par le SM400 ne correspond à aucune interface du routeur."});
+            }
+            if (serverRouteIndex>=0 && smRouteIndex>=0 && serverRouteIndex===smRouteIndex) {
+              errors.push({target:"switch",message:"Les deux sous-réseaux aboutissent sur la même interface routée."});
+            }
+            if (serverRouteIndex>=0 && routerInterfaces[serverRouteIndex].mask !== server.mask) {
+              errors.push({target:"server",message:"Le masque du serveur diffère de celui de l’interface locale du routeur."});
+            }
+            if (smRouteIndex>=0 && routerInterfaces[smRouteIndex].mask !== sm.mask) {
+              errors.push({target:"sm400",message:"Le masque du SM400 diffère de celui de l’interface locale du routeur."});
+            }
+          }
+        }
+
+        if (errors.length) {
+          var bad={server:false,switch:false,sm400:false};
+          errors.forEach(function (e) {
+            log(e.message,"error");
+            if(e.target==="both") { bad.server=true; bad.sm400=true; }
+            else bad[e.target]=true;
+          });
+          setDeviceStatus("server",bad.server?"error":"ok",bad.server?"Défaut observé":"Opérationnel");
+          setDeviceStatus("switch",bad.switch?"error":(switchUsed?"ok":"idle"),bad.switch?"Liaison incomplète":(switchUsed?"Opérationnel":"Non utilisé"));
+          setDeviceStatus("sm400",bad.sm400?"error":"ok",bad.sm400?"Non joignable":"Détecté");
+          log("Communication SMI ↔ SM400 : ÉCHEC","error");
+        } else {
+          setDeviceStatus("server","ok","Opérationnel");
+          setDeviceStatus("switch",switchUsed?"ok":"idle",switchUsed?"Opérationnel":"Non utilisé");
+          setDeviceStatus("sm400","ok","Détecté");
+          state.assistance.solved=true;
+          saveState();
+          updateSolutionAssistance();
+          log("Serveur SMI : opérationnel","ok");
+          log("SM400 : détecté","ok");
+          if (!directSubnet) {
+            log("Passerelle serveur : " + server.gateway,"ok");
+            log("Passerelle SM400 : " + sm.gateway,"ok");
+            log("Interfaces du routeur : " + state.devices.switch.interfaces[0].ip + " / " + state.devices.switch.interfaces[1].ip,"ok");
+            log("Route inter-réseaux : disponible","ok");
+          } else {
+            log("Communication directe dans le sous-réseau local","ok");
+          }
+          log("Communication SMI ↔ SM400 : ÉTABLIE","ok");
+          log("Latence simulée : 2 ms","ok");
+        }
+      }
+
+      document.getElementById("solutionBtn").addEventListener("click",showProposedSolution);
+      document.getElementById("startWorkshop").addEventListener("click",hideIntro);
+      document.getElementById("introBtn").addEventListener("click",showIntro);
+      document.getElementById("closeSolution").addEventListener("click",function () {
+        document.getElementById("solutionDialog").close();
+      });
+      document.getElementById("testBtn").addEventListener("click",runTest);
+      document.getElementById("clearBtn").addEventListener("click",function () {
+        state.connections=[];
+        selectedPort=null;
+        setIdle();
+        saveState();
+        renderAll();
+        log("Tous les câbles ont été retirés.","warn");
+      });
+      document.getElementById("resetBtn").addEventListener("click",function () {
+        state=JSON.parse(JSON.stringify(defaults));
+        hintLevels={server:0,switch:0,sm400:0};
+        selectedPort=null;
+        setWireMode(false);
+        localStorage.removeItem("atelier-smi-v03");
+        showIntro();
+        hydrate();
+        clearConsole();
+        log("Atelier réinitialisé.");
+        log("Aucune adresse IP, aucun masque et aucune passerelle ne sont préconfigurés.","warn");
+      });
+      window.addEventListener("resize",renderWires);
+
+      loadState();
+      hydrate();
+      solutionTimerHandle=setInterval(updateSolutionAssistance,1000);
+      window.addEventListener("beforeunload",function () {
+        if (solutionTimerHandle) clearInterval(solutionTimerHandle);
+      });
+    })();
+  </script>
+</body>
+</html>

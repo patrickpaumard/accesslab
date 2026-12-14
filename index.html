@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- AccessLab V0.2 — publication du pilote SMI Camille -->
+<!-- AccessLab V0.3 — intégration des nouveaux ateliers SMI -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -18,7 +18,7 @@
 </head>
 <body>
 <main class="shell">
-  <header class="topbar"><div class="brand"><div class="mark">AL</div><div><h1>AccessLab</h1><p class="subtitle">Outils de formation au contrôle d’accès</p></div></div><div class="version">Prototype V0.2 · Décembre 2026</div></header>
+  <header class="topbar"><div class="brand"><div class="mark">AL</div><div><h1>AccessLab</h1><p class="subtitle">Outils de formation au contrôle d’accès</p></div></div><div class="version">Prototype V0.3 · Décembre 2026</div></header>
   <section class="hero"><h2>Un accès direct à tes <span>simulateurs</span> et ateliers.</h2><p>Retrouve les modules pédagogiques SMI, les cartes interactives et les scénarios techniques depuis une seule adresse.</p><label class="search-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="search" type="search" placeholder="Rechercher un équipement, un atelier ou un scénario…" autocomplete="off"></label></section>
   <div class="toolbar"><div class="filters" aria-label="Catégories"><button class="filter active" data-filter="all">Tous</button><button class="filter" data-filter="atelier">Ateliers</button><button class="filter" data-filter="simulateur">Simulateurs</button><button class="filter" data-filter="carte">Cartes</button><button class="filter" data-filter="ressource">Ressources</button><button class="filter" data-filter="diagnostic">Diagnostic</button></div><div id="counter"></div></div>
   <section id="grid" class="grid" aria-live="polite"></section><div id="empty" class="empty">Aucun outil ne correspond à cette recherche.</div>
@@ -26,6 +26,11 @@
 </main>
 <script>
 const tools=[
+ {t:'Atelier réseau SMI',c:'atelier',d:'Mettre en réseau un serveur SMI et un SM400, puis valider leur communication.',v:'V0.7',f:'atelier-reseau-smi.html'},
+ {t:'Câblage Prostyl — deux accès',c:'atelier',d:'Raccorder deux lecteurs Prostyl S, les contacts de porte et les boutons de sortie à une SM100+.',v:'Oct. 2026',f:'cablage-prostyl-deux-acces.html'},
+ {t:'Câblage Prostyl — double sens',c:'atelier',d:'Raccorder un accès double sens avec deux lecteurs Prostyl S et un contact de porte.',v:'Oct. 2026',f:'cablage-prostyl-double-sens.html'},
+ {t:'Création d’usagers',c:'atelier',d:'Créer trois usagers SMI Server et les rattacher à leurs droits d’accès.',v:'V1',f:'atelier-creation-usagers/index.html'},
+ {t:'Plages horaires',c:'atelier',d:'Configurer les plages horaires de trois équipes et vérifier les situations de passage.',v:'V2',f:'atelier-plages-horaires/index.html'},
  {t:'Référentiel radar personnalisable',c:'ressource',d:'Positionnement des compétences avec échelle personnalisable.',v:'28/11/2026',f:'referentiel-radar.html'},
  {t:'Codes édition et suivis',c:'ressource',d:'Module SMI sur les codes édition et les différents suivis.',v:'V5 · 27/11/2026',f:'codes-edition-suivis.html'},
  {t:'Parcours d’un badge',c:'simulateur',d:'Visualisation pédagogique du badge, du lecteur et de la centrale.',v:'03/11/2026',f:'parcours-badge.html'},

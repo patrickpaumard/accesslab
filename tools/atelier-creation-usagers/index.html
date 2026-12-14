@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atelier Création d’usagers — SMI Server</title>
+  <link rel="stylesheet" href="css/atelier.css">
+</head>
+<body>
+
+<!-- ============ 1. FEUILLE DE MISSION ============ -->
+<section id="missionScreen" class="mission" aria-labelledby="mTitle">
+  <header class="mission-head">
+    <span class="brand"><b>Atelier Usagers</b> <small>Contrôle d’accès</small></span>
+    <span class="tag">Feuille de mission</span>
+  </header>
+  <main class="mission-body">
+    <p class="kicker">Mission US-01</p>
+    <h1 id="mTitle">Créez trois usagers et rattachez-les à leurs droits d’accès.</h1>
+    <p class="lead">Le client vous confie la création de trois usagers dans SMI Server. Chaque usager doit pouvoir être retrouvé de façon unique dans la base et appartenir au bon droit d’accès, créé en amont.</p>
+
+    <div class="mission-grid">
+      <section class="card">
+        <h2>Demande du client</h2>
+        <div class="req-tools"><span>Cliquez sur une consigne pour la déplier.</span><button type="button" id="reqAll" class="linkbtn" aria-pressed="false">Tout déplier</button></div>
+        <div class="req-list" id="reqList">
+          <details class="req-item"><summary>Usagers</summary><div class="req-body">3 usagers — nom et prénom au choix</div></details>
+          <details class="req-item"><summary>Code logique</summary><div class="req-body">Champ alphanumérique et <b>unique</b>. Vous choisissez la valeur (n° de badge, matricule…). Il garantit l’unicité de l’usager dans la base.</div></details>
+          <details class="req-item"><summary>Matricule</summary><div class="req-body">À renseigner pour chaque usager. Une même valeur sur plusieurs usagers est acceptée.</div></details>
+          <details class="req-item"><summary>Type usager</summary><div class="req-body">À choisir selon la situation de l’usager :<br><b>Permanent</b> = CDI &nbsp;·&nbsp; <b>Temporaire</b> = CDD / alternant &nbsp;·&nbsp; <b>Visiteur</b> = visiteur</div></details>
+          <details class="req-item"><summary>Etat crise</summary><div class="req-body"><b>Changement de droits</b> : l’usager subit les plages horaires du mode crise sélectionné.<br><b>Pas de changement</b> : l’usager reste sur le mode normal des plages horaires.</div></details>
+          <details class="req-item"><summary>Début / Fin de validité</summary><div class="req-body">Dates pendant lesquelles l’usager est valide : <b>avant et après, il ne peut pas badger</b>. Ce sont souvent les dates de son contrat. Le début est la date du jour par défaut ; la fin peut rester vide.</div></details>
+          <details class="req-item"><summary>Clavier CIP</summary><div class="req-body">Code que l’usager tape sur le clavier du lecteur. Valeur par défaut : 0100.</div></details>
+          <details class="req-item"><summary>Domaine pour ME/HS</summary><div class="req-body">Regroupement de zones sur lesquelles l’usager est autorisé à faire la mise en / hors service de l’alarme. Laissez « Aucun » sauf consigne contraire.</div></details>
+          <details class="req-item"><summary>Confirmation de passage</summary><div class="req-body">Le visiteur doit être accompagné d’un collaborateur pour entrer. <b>Le visiteur badge en premier</b> ; le confirmant badge ensuite, <b>dans les 60 secondes</b>, pour confirmer le passage du visiteur.</div></details>
+          <details class="req-item"><summary>Droits d’accès</summary><div class="req-body">Chaque usager appartient à un droit d’accès déjà créé :<br><i class="sw mag"></i>Magasiniers &nbsp; <i class="sw bib"></i>Bibliothécaires &nbsp; <i class="sw sec"></i>Sécurité 24/24</div></details>
+        </div>
+        <p class="note"><b>Périmètre :</b> seule la création des usagers est concernée. Pas de badge, pas de photo, pas d’autre onglet que ceux utiles à la mission.</p>
+      </section>
+
+      <aside>
+        <section class="card">
+          <h2>Votre parcours</h2>
+          <ol class="steps">
+            <li><span>1</span><div><b>Connectez-vous</b>Renseignez librement les deux champs de démonstration.</div></li>
+            <li><span>2</span><div><b>Créez</b>Trois usagers, depuis « Créer un usager ».</div></li>
+            <li><span>3</span><div><b>Contrôlez</b>Codes uniques, droits d’accès, rapport final.</div></li>
+          </ol>
+        </section>
+        <section class="card access">
+          <h2>Accès à l’exercice</h2>
+          <dl>
+            <div><dt>Identifiant</dt><dd>Valeur de démonstration au choix</dd></div>
+            <div><dt>Code</dt><dd>Valeur de démonstration au choix</dd></div>
+          </dl>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="mission-foot">
+      <p><b>Critère de réussite</b><br>Trois usagers enregistrés, aux codes logiques uniques, chacun rattaché à un droit d’accès, les trois droits étant utilisés.</p>
+      <button id="startBtn" class="btn primary" type="button">Accéder à SMI Server</button>
+    </footer>
+  </main>
+</section>
+
+<!-- ============ 2. CONNEXION ============ -->
+<section id="loginScreen" class="smi login" hidden>
+  <div class="titlebar">SMI Server - Fichet &lt;SMI Server 'Small' SERVEUR&gt;</div>
+  <form id="loginForm" novalidate>
+    <label class="lrow"><img class="licon" src="img/l-user.png" alt=""><input id="loginId" autocomplete="off" aria-label="Identifiant" spellcheck="false"></label>
+    <label class="lrow"><img class="licon" src="img/l-lock.png" alt=""><input id="loginPwd" type="password" autocomplete="off" aria-label="Mot de passe"></label>
+    <div class="lrow"><img class="licon" src="img/l-arrow.png" alt=""><button class="loginbtn" type="submit">Login</button></div>
+    <p id="loginError" class="loginerr" role="alert"></p>
+  </form>
+  <div class="bigclock"><div class="cdate"></div><div class="ctime"></div></div>
+  <img class="wordmark-img" src="img/fichet.png" alt="Fichet">
+</section>
+
+<!-- ============ 3. SMI SERVER ============ -->
+<section id="smiScreen" class="smi" hidden>
+  <header class="topbar">
+    <div class="tb-left">
+      <button id="burger" class="ib burger" type="button" aria-label="Menu" title="Menu"><img src="img/b-burger.png" alt=""></button>
+      <button class="ib" type="button" id="homeBtn" aria-label="Accueil"><img src="img/b-home.png" alt=""></button>
+      <button class="ib" type="button" data-denied="Alarmes" aria-label="Alarmes"><img src="img/b-red.png" alt=""><span class="cnt">000</span></button>
+      <button class="ib" type="button" id="pendingBtn" aria-label="Modifications en attente"><img src="img/b-orange.png" alt=""><span class="cnt" id="pendingTxt">000</span></button>
+      <button class="ib" type="button" data-denied="Alertes" aria-label="Alertes"><img src="img/b-alert.png" alt=""></button>
+    </div>
+    <div class="tb-title">SMI Server</div>
+    <div class="tb-right">
+      <button class="ib" type="button" data-denied="Téléchargement utilisateur" aria-label="Téléchargement utilisateur"><img src="img/b-dl-user.png" alt=""></button>
+      <div class="dlwrap">
+        <button class="ib" type="button" id="dlBtn" aria-label="Téléchargement des modifications" aria-haspopup="menu"><img id="dlImg" src="img/b-dl-green.png" alt=""><b id="dlCount" class="badge" hidden>0</b></button>
+
+      </div>
+      <button class="ib" type="button" data-denied="Poste" aria-label="Poste"><img src="img/b-laptop.png" alt=""></button>
+      <button class="ib" type="button" data-denied="Aide" aria-label="Aide"><img src="img/b-help.png" alt=""></button>
+      <button class="ib" type="button" data-denied="Verrouillage" aria-label="Verrouillage"><img src="img/b-lock.png" alt=""></button>
+    </div>
+  </header>
+
+  <nav id="mainMenu" class="mainmenu" aria-label="Menu principal" hidden>
+    <button type="button" class="mm" data-denied="Équipements"><img class="mi mi-equip" src="img/m-equip.png" alt=""><span>Equipements</span></button>
+    <button type="button" class="mm" data-denied="Usagers"><img class="mi mi-usagers" src="img/m-usagers.png" alt=""><span>Usagers</span></button>
+    <button type="button" class="mm" data-denied="Zones"><img class="mi mi-zones" src="img/m-zones.png" alt=""><span>Zones</span></button>
+    <div class="mg">
+      <button type="button" class="mm" id="hoursBtn" aria-expanded="false"><img class="mi mi-horaires" src="img/m-horaires.png" alt=""><span>Horaires</span></button>
+      <div id="hoursSub" class="submenu" hidden>
+        <button type="button" data-denied="Jours spéciaux">Jours spéciaux</button>
+        <button type="button" data-denied="Plages horaires">Plages horaires</button>
+      </div>
+    </div>
+    <button type="button" class="mm" data-denied="Autres"><img class="mi mi-autres" src="img/m-autres.png" alt=""><span>Autres</span></button>
+    <button type="button" class="mm" data-denied="Encodages"><img class="mi mi-encodages" src="img/m-encodages.png" alt=""><span>Encodages</span></button>
+    <button type="button" class="mm" data-denied="Historique"><img class="mi mi-historique" src="img/m-historique.png" alt=""><span>Historique</span></button>
+    <button type="button" class="mm" data-denied="Base de données"><img class="mi mi-base" src="img/m-base.png" alt=""><span>Base de données</span></button>
+    <button type="button" class="mm" data-denied="Éditions"><img class="mi mi-editions" src="img/m-editions.png" alt=""><span>Editions</span></button>
+    <button type="button" class="mm" data-denied="Traitements"><img class="mi mi-traitements" src="img/m-traitements.png" alt=""><span>Traitements</span></button>
+  </nav>
+
+  <!-- Tableau de bord -->
+  <main id="dashboard" class="dash">
+    <button class="tile t1 tall" type="button" id="tileCreate"><img class="ti" src="img/user-add.png" alt=""><span class="lb">Créer un usager</span></button>
+    <button class="tile t2 tall" type="button" data-denied="Rechercher un usager"><img class="ti" src="img/user-search.png" alt=""><span class="lb">Rechercher un usager</span></button>
+    <button class="tile t3 tall" type="button" data-denied="Rechercher par badge"><img class="ti" src="img/badge-search.png" alt=""><span class="lb">Rechercher par badge</span></button>
+    <div class="refus"><b>0</b><span class="rf">Refus</span><small>0 demandes d'accès sur 24h</small></div>
+    <button class="tile t4 short" type="button" data-denied="Plan Vue 1"><img class="ti" src="img/map.png" alt=""><span class="lb">Plan Vue 1</span></button>
+    <button class="tile t5 tall" type="button" data-denied="Historique"><img class="ti" src="img/history.png" alt=""><span class="lb">Historique</span></button>
+    <button class="tile t6 short" type="button" data-denied="Zones"><img class="ti" src="img/zones.png" alt=""><span class="lb">Zones</span></button>
+    <div class="right"><div class="dclock"><div class="cdate"></div><div class="ctime"></div></div><img class="logo-img" src="img/fichet.png" alt="Fichet"></div>
+    <button class="tile t7 short" type="button" data-denied="Plan Vue 2"><img class="ti" src="img/map.png" alt=""><span class="lb">Plan Vue 2</span></button>
+    <button class="tile t8 short" type="button" data-denied="Vidéo"><img class="ti" src="img/video.png" alt=""><span class="lb">Video</span></button>
+  </main>
+
+  <!-- Éditeur de plages horaires -->
+  <section id="udView" class="ud" hidden aria-labelledby="udTitle"><div class="ud-in">
+    <h1 id="udTitle" class="ud-title">Détails usager</h1>
+    <div class="ud-statut"><span>Statut :</span><b id="vStatut">Inconnu</b></div>
+    <button type="button" class="gbtn bloq" id="bloqBtn" data-denied="Bloquer usager" hidden>Bloquer usager</button>
+    <button type="button" class="raz r1" data-denied="RAZ anti-retour temporisé">RAZ anti-retour<br>temporisé</button>
+    <button type="button" class="raz r2" data-denied="RAZ anti-retour géographique">RAZ anti-retour<br>géographique</button>
+    <button type="button" class="tb t-print" data-denied="Impression" aria-label="Imprimer"><img src="img/u-print.png" alt=""></button>
+    <button type="button" class="tb t-bat" data-denied="Fonction usager" aria-label="Fonction"><img src="img/u-battery.png" alt=""></button>
+    <button type="button" class="tb t-plus" id="udNew" aria-label="Nouvel usager" title="Nouvel usager"><img src="img/u-plus.png" alt=""></button>
+    <button type="button" class="tb t-ok" id="udOk" aria-label="Valider" title="Valider"><img class="off" src="img/u-check.png" alt=""><img class="on" src="img/u-check-on.png" alt=""></button>
+    <button type="button" class="tb t-ko" id="udKo" aria-label="Fermer" title="Fermer"><img src="img/u-cross.png" alt=""></button>
+
+    <div class="p-top"></div><div class="photo"></div>
+    <button type="button" class="ic ic1" data-denied="Recherche photo"><img src="img/u-search.png" alt=""></button>
+    <button type="button" class="ic ic2" data-denied="Import photo"><img src="img/u-clip.png" alt=""></button>
+    <button type="button" class="ic ic3" data-denied="Capture photo"><img src="img/u-cam.png" alt=""></button>
+    <img class="ic-alert" src="img/u-alert.png" alt="">
+    <label class="lb l-nom" for="fNom">Nom :</label><input class="fi i-nom" id="fNom" autocomplete="off" spellcheck="false">
+    <label class="lb l-pre" for="fPre">Prénom :</label><input class="fi i-pre" id="fPre" autocomplete="off" spellcheck="false">
+    <label class="lb l-cod" for="fCod">Code Logique :</label><input class="fi i-cod" id="fCod" autocomplete="off" spellcheck="false" aria-describedby="codeHelp">
+    <img class="mini-alert" id="codeAlert" src="img/u-mini-alert.png" alt="" hidden>
+    <label class="lb l-mat" for="fMat">Matricule :</label><input class="fi i-mat" id="fMat" autocomplete="off" spellcheck="false">
+    <div class="lb l-cre">Création</div><div class="vl v-cre" id="vCre"></div>
+    <div class="lb l-mod">Modification</div><div class="vl v-mod" id="vMod"></div>
+    <button type="button" class="gbtn visu" data-denied="Visualisation des droits">Visualisation des droits</button>
+
+    <div class="p-mid"></div>
+    <div class="lb m1">Accès :</div><div class="lb m2">Lecteur :</div><div class="lb m3">Date :</div><div class="lb m4">Parking :</div><div class="lb m5">Zone :</div><div class="lb m6">Droits d’accès usager :</div><div class="lb m7">Droits d’accès véhicule :</div>
+    <div class="p-info"></div><div class="info-leg">Informations complémentaires</div>
+    <div class="lb n1">Habilitation bloc stérile[For...</div><div class="vl nv1">False</div>
+    <div class="lb n2">Service[Formation] :</div><div class="lb n3">Société[Formation] :</div><div class="lb n4">Telephone pro[Formation] :</div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab on" id="tabId" role="tab">Identification</button>
+      <button type="button" class="tab" id="tabDr" role="tab">Droits d’accès</button>
+      <button type="button" class="tab" data-denied="Informations" role="tab">Informations</button>
+      <button type="button" class="tab" data-denied="Paramètres de connexion" role="tab">Paramètres de connexion</button>
+    </div>
+    <div class="p-content"></div>
+
+    <div id="paneId">
+      <div class="gb g-prop"></div><div class="gt gt-prop">Propriété</div>
+      <button type="button" class="sel s-prop" data-denied="Propriété"><span>Formation [Appartient]</span><i></i></button>
+      <span class="cbx c-app dis"></span><span class="lb app-l">Appartient</span>
+      <div class="gb g-sec"></div><div class="gt gt-sec">Sécurité</div>
+      <div class="lb s1">Type usager :</div><select class="nsel s-typ" id="fTyp" aria-label="Type usager"></select>
+      <div class="lb s2">Etat crise :</div><select class="nsel s-cri" id="fCri" aria-label="Etat crise"></select>
+      <div class="lb s3">Début de validité :</div><input class="nsel s-deb" id="fDeb" autocomplete="off" spellcheck="false" aria-label="Début de validité" placeholder="JJ-MM-AAAA"><button type="button" class="dpk dpk-deb" id="dpkDeb" aria-label="Choisir la date de début"></button><input type="date" class="hid hid-deb" id="pkDeb" tabindex="-1" aria-hidden="true">
+      <div class="lb s4">Fin de validité :</div><input class="nsel s-fin" id="fFin" autocomplete="off" spellcheck="false" aria-label="Fin de validité" placeholder="JJ-MM-AAAA"><button type="button" class="dpk dpk-fin" id="dpkFin" aria-label="Choisir la date de fin"></button><input type="date" class="hid hid-fin" id="pkFin" tabindex="-1" aria-hidden="true">
+      <div class="lb s5">Clavier CIP :</div><input class="nsel s-cip" id="fCip" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="Clavier CIP">
+      <div class="lb s6">Domaine pour ME/HS :</div><select class="nsel s-dom" id="fDom" aria-label="Domaine pour ME/HS"></select>
+      <div class="lb s7">Liste rouge</div><button type="button" class="cbx c-rouge" data-denied="Liste rouge" aria-label="Liste rouge"></button>
+      <div class="lb s8">Droit d’accès Prioritaire</div><button type="button" class="cbx c-prio" data-denied="Droit d’accès prioritaire" aria-label="Droit d’accès prioritaire"></button>
+      <div class="gb g-conf"></div><div class="gt gt-conf">Confirmation de passage</div>
+      <div class="lb k1">Type usager :</div><select class="nsel s-ctu" id="fCtu" aria-label="Confirmation de passage : type usager"></select>
+      <div class="lb k2">Type confirmés :1</div><button type="button" class="cbx c-k1" data-k="1" role="checkbox" aria-checked="false" aria-label="Peut confirmer le type 1"></button>
+      <div class="lb k3">2</div><button type="button" class="cbx c-k2" data-k="2" role="checkbox" aria-checked="false" aria-label="Peut confirmer le type 2"></button>
+      <div class="lb k4">3</div><button type="button" class="cbx c-k3" data-k="3" role="checkbox" aria-checked="false" aria-label="Peut confirmer le type 3"></button>
+      <div class="lb k5">4</div><button type="button" class="cbx c-k4" data-k="4" role="checkbox" aria-checked="false" aria-label="Peut confirmer le type 4"></button>
+      <div class="tbl"><div class="th"><span style="left:9.3%">Libellé</span><span style="left:29.7%">Tag</span><span style="left:45.6%">Péremption</span><span style="left:60.7%">Etat</span><span style="left:75.9%">Commande</span><span style="left:91%">Fond de badge verso</span></div></div>
+    </div>
+
+    <div id="paneDr" hidden>
+      <div class="gt gt-d1">Droits d’accès</div>
+      <div class="gx gx-top" id="gridDr" title="Clic droit dans le tableau pour ajouter un droit d’accès">
+        <div class="gi">
+          <div class="gh"><span></span><span>Propriété</span><span>Droit d’accès</span><span>...</span><span>Début de validité</span><span>Fin de validité</span><span>Up</span><span>Down</span><span></span></div>
+          <div class="gf"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <div id="drBody"></div>
+        </div>
+        <div class="scr"><i class="up"></i><i class="dn"></i></div>
+      </div>
+      <div class="gt gt-d2">Accès</div>
+      <div class="gx gx-bot">
+        <div class="gi gb2">
+          <div class="gh"><span></span><span>Propriété</span><span>Accès</span><span>Sens de passage</span><span>Plages horaires</span><span>Début de validité</span><span>Fin de validité</span><span></span></div>
+          <div class="gf"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+        <div class="scr"><i class="up"></i><i class="dn"></i></div>
+      </div>
+    </div></section>
+
+  <div id="ctx" class="ctx" role="menu" hidden></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+</section>
+
+<!-- Bouton + panneau Mission & notes -->
+<button id="notesBtn" class="notesbtn" type="button" hidden>Mission &amp; notes</button>
+<aside id="drawer" class="drawer" hidden aria-labelledby="dwTitle">
+  <div class="dw-head"><div><small>Repère pédagogique</small><h2 id="dwTitle">Mission &amp; notes</h2></div><button id="dwClose" type="button" aria-label="Fermer">×</button></div>
+  <div class="dw-body">
+    <details class="dw-det"><summary>Demande client</summary>
+    <ul>
+      <li><b>3 usagers</b>, nom et prénom au choix.</li>
+      <li><b>Code logique</b> : alphanumérique et unique (au choix : n° de badge, matricule…).</li>
+      <li><b>Matricule</b> : à renseigner (une valeur identique est acceptée).</li>
+      <li><b>Type usager</b> : Permanent = CDI, Temporaire = CDD / alternant, Visiteur = visiteur.</li>
+      <li><b>Etat crise</b> : Changement de droits = subit les plages du mode crise ; Pas de changement = reste en mode normal.</li>
+      <li><b>Début / Fin de validité</b> : l’usager ne peut pas badger avant ni après ces dates (souvent la date du contrat).</li>
+      <li><b>Clavier CIP</b> : code tapé sur le clavier du lecteur (0100 par défaut).</li>
+      <li><b>Domaine pour ME/HS</b> : zones où l’usager peut mettre en / hors service l’alarme (« Aucun » par défaut).</li>
+      <li><b>Confirmation de passage</b> : le visiteur badge en premier, le confirmant badge derrière dans les 60 s.</li>
+      <li><b>Droits d’accès</b> : Magasiniers, Bibliothécaires ou Sécurité 24/24.</li>
+    </ul>
+    </details>
+    <h3>Connexion publique</h3>
+    <p class="creds"><span>ID</span><b>Valeur libre</b></p>
+    <p class="creds"><span>Code</span><b>Valeur libre</b></p>
+    <h3>Mes usagers enregistrés</h3>
+    <ul id="dwUsers" class="dw-users"></ul>
+    <button id="reportBtn" class="btn ghost" type="button">Voir mon rapport</button>
+    <label for="notes" class="nl">Mes notes</label>
+    <textarea id="notes" rows="7" placeholder="Notez ici vos repères, vos choix, les points à vérifier…"></textarea>
+    <p class="saved">Enregistrement automatique dans ce navigateur.</p>
+    <button id="restartBtn" class="btn ghost" type="button">Recommencer la mission</button>
+  </div>
+</aside>
+
+<!-- ============ Boîtes de dialogue ============ -->
+<dialog id="dlgDenied" class="dlg">
+  <h2>Accès refusé</h2>
+  <p>Vos droits ne permettent pas d’utiliser « <span id="deniedName"></span> » dans le cadre de cet exercice. Relisez la feuille de mission pour retrouver le menu attendu.</p>
+  <div class="dlg-actions"><button type="button" class="btn" data-close>Revenir</button><button type="button" class="btn ghost" data-mission>Voir la mission</button></div>
+</dialog>
+
+<dialog id="dlgCoherence" class="dlg warn">
+  <h2>Usager sans droit d’accès</h2>
+  <p id="coMsg"></p>
+  <div class="dlg-actions"><button type="button" class="btn" id="coBack">Revenir corriger</button><button type="button" class="btn ghost" id="coForce">Valider quand même</button></div>
+</dialog>
+
+<dialog id="dlgHint" class="dlg hint">
+  <h2>Besoin d’un indice ?</h2>
+  <p>Faites un <b>clic droit</b> dans le tableau « Droits d’accès » pour ajouter une ligne.</p>
+  <div class="dlg-actions"><button type="button" class="btn" data-close>Continuer</button></div>
+</dialog>
+
+<dialog id="dlgIssues" class="dlg warn">
+  <h2>Saisie incomplète</h2>
+  <ul id="isList" class="is-list"></ul>
+  <div class="dlg-actions"><button type="button" class="btn" data-close>Revenir corriger</button></div>
+</dialog>
+
+<dialog id="dlgReport" class="dlg wide">
+  <div class="rp-head"><div><small>Rapport pédagogique</small><h2>Mission Création d’usagers</h2></div><strong id="rpStatus"></strong></div>
+  <div id="rpBody"></div>
+  <div class="dlg-actions"><button type="button" class="btn ghost" data-close>Fermer</button></div>
+</dialog>
+
+<script src="js/core.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

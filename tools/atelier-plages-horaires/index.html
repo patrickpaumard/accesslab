@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atelier Plages horaires — SMI Server</title>
+  <link rel="stylesheet" href="css/atelier.css">
+</head>
+<body>
+
+<!-- ============ 1. FEUILLE DE MISSION ============ -->
+<section id="missionScreen" class="mission" aria-labelledby="mTitle">
+  <header class="mission-head">
+    <span class="brand"><b>Atelier PH</b> <small>Contrôle d’accès</small></span>
+    <span class="tag">Feuille de mission</span>
+  </header>
+  <main class="mission-body">
+    <p class="kicker">Mission PH-01</p>
+    <h1 id="mTitle">Configurez les accès horaires de trois équipes.</h1>
+    <p class="lead">Le client vous confie une demande à traduire dans SMI Server. Couvrez tous les jours et créneaux demandés, sans ajouter la moindre période d’accès.</p>
+
+    <div class="mission-grid">
+      <section class="card">
+        <h2>Demande du client</h2>
+        <table class="req">
+          <thead><tr><th>Personnel</th><th>Jours</th><th>Horaires</th></tr></thead>
+          <tbody>
+            <tr><td><i class="sw sec"></i>Agents de sécurité</td><td>Lundi au dimanche</td><td>24 h/24</td></tr>
+            <tr><td><i class="sw mag"></i>Magasiniers</td><td>Lundi au vendredi</td><td>08h00–18h00</td></tr>
+            <tr><td><i class="sw bib"></i>Bibliothécaires</td><td>Lun., mar., mer., ven.</td><td>09h00–10h30<br>11h45–13h00<br>16h15–17h00</td></tr>
+          </tbody>
+        </table>
+        <p class="note"><b>Périmètre :</b> seuls les horaires sont concernés. « Partout » désigne le périmètre d’accès des agents de sécurité ; n’inventez aucune règle par porte.</p>
+      </section>
+
+      <aside>
+        <section class="card">
+          <h2>Votre parcours</h2>
+          <ol class="steps">
+            <li><span>1</span><div><b>Connectez-vous</b>Renseignez librement les deux champs de démonstration.</div></li>
+            <li><span>2</span><div><b>Construisez</b>Créez les trois plages horaires.</div></li>
+            <li><span>3</span><div><b>Envoyez et testez</b>Envoyez les dernières modifications, puis analysez trois situations.</div></li>
+          </ol>
+        </section>
+        <section class="card access">
+          <h2>Accès à l’exercice</h2>
+          <dl>
+            <div><dt>Identifiant</dt><dd>Valeur de démonstration au choix</dd></div>
+            <div><dt>Code</dt><dd>Valeur de démonstration au choix</dd></div>
+          </dl>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="mission-foot">
+      <p><b>Critère de réussite</b><br>Les trois plages correspondent exactement à la demande et les trois situations sont analysées.</p>
+      <button id="startBtn" class="btn primary" type="button">Accéder à SMI Server</button>
+    </footer>
+  </main>
+</section>
+
+<!-- ============ 2. CONNEXION ============ -->
+<section id="loginScreen" class="smi login" hidden>
+  <div class="titlebar">SMI Server — simulation pédagogique</div>
+  <form id="loginForm" novalidate>
+    <label class="lrow"><span class="licon user" aria-hidden="true">
+      <svg viewBox="0 0 32 32"><circle cx="16" cy="9" r="6"/><path d="M4 30v-3c0-6 5-9 12-9s12 3 12 9v3z"/></svg></span>
+      <input id="loginId" autocomplete="off" aria-label="Identifiant" spellcheck="false"></label>
+    <label class="lrow"><span class="licon lock" aria-hidden="true">
+      <svg viewBox="0 0 32 32"><rect x="7" y="14" width="18" height="14" rx="3"/><path d="M11 14v-3a5 5 0 0 1 10 0v3" fill="none" stroke="#fff" stroke-width="3"/></svg></span>
+      <input id="loginPwd" type="password" autocomplete="off" aria-label="Mot de passe"></label>
+    <div class="lrow"><span class="licon arrow" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M2 11h14V4l14 12-14 12v-7H2z"/></svg></span>
+      <button class="loginbtn" type="submit">Login</button></div>
+    <p id="loginError" class="loginerr" role="alert"></p>
+  </form>
+  <div class="bigclock"><div class="cdate"></div><div class="ctime"></div></div>
+  <img class="wordmark-img" src="img/fichet.png" alt="Fichet">
+</section>
+
+<!-- ============ 3. SMI SERVER ============ -->
+<section id="smiScreen" class="smi" hidden>
+  <header class="topbar">
+    <div class="tb-left">
+      <button id="burger" class="ib burger" type="button" aria-label="Menu" title="Menu"><img src="img/b-burger.png" alt=""></button>
+      <button class="ib" type="button" id="homeBtn" aria-label="Accueil"><img src="img/b-home.png" alt=""></button>
+      <button class="ib" type="button" data-denied="Alarmes" aria-label="Alarmes"><img src="img/b-red.png" alt=""><span class="cnt">000</span></button>
+      <button class="ib" type="button" id="pendingBtn" aria-label="Modifications en attente"><img src="img/b-orange.png" alt=""><span class="cnt" id="pendingTxt">000</span></button>
+      <button class="ib" type="button" data-denied="Alertes" aria-label="Alertes"><img src="img/b-alert.png" alt=""></button>
+    </div>
+    <div class="tb-title">SMI Server</div>
+    <div class="tb-right">
+      <button class="ib" type="button" data-denied="Téléchargement utilisateur" aria-label="Téléchargement utilisateur"><img src="img/b-dl-user.png" alt=""></button>
+      <div class="dlwrap">
+        <button class="ib" type="button" id="dlBtn" aria-label="Téléchargement des modifications" aria-haspopup="menu"><img id="dlImg" src="img/b-dl-green.png" alt=""><b id="dlCount" class="badge" hidden>0</b></button>
+        <div id="dlMenu" class="dropdown" role="menu" hidden>
+          <button type="button" role="menuitem" data-dl="full">Téléchargement base complète</button>
+          <button type="button" role="menuitem" data-dl="latest">Téléchargement dernières modifications</button>
+          <button type="button" role="menuitem" data-dl="stop">Arrêt téléchargement</button>
+        </div>
+      </div>
+      <button class="ib" type="button" data-denied="Poste" aria-label="Poste"><img src="img/b-laptop.png" alt=""></button>
+      <button class="ib" type="button" data-denied="Aide" aria-label="Aide"><img src="img/b-help.png" alt=""></button>
+      <button class="ib" type="button" data-denied="Verrouillage" aria-label="Verrouillage"><img src="img/b-lock.png" alt=""></button>
+    </div>
+  </header>
+
+  <nav id="mainMenu" class="mainmenu" aria-label="Menu principal" hidden>
+    <button type="button" class="mm" data-denied="Équipements"><img class="mi mi-equip" src="img/m-equip.png" alt=""><span>Equipements</span></button>
+    <button type="button" class="mm" data-denied="Usagers"><img class="mi mi-usagers" src="img/m-usagers.png" alt=""><span>Usagers</span></button>
+    <button type="button" class="mm" data-denied="Zones"><img class="mi mi-zones" src="img/m-zones.png" alt=""><span>Zones</span></button>
+    <div class="mg">
+      <button type="button" class="mm" id="hoursBtn" aria-expanded="false"><img class="mi mi-horaires" src="img/m-horaires.png" alt=""><span>Horaires</span></button>
+      <div id="hoursSub" class="submenu" hidden>
+        <button type="button" data-denied="Jours spéciaux">Jours spéciaux</button>
+        <button type="button" id="openPh">Plages horaires</button>
+      </div>
+    </div>
+    <button type="button" class="mm" data-denied="Autres"><img class="mi mi-autres" src="img/m-autres.png" alt=""><span>Autres</span></button>
+    <button type="button" class="mm" data-denied="Encodages"><img class="mi mi-encodages" src="img/m-encodages.png" alt=""><span>Encodages</span></button>
+    <button type="button" class="mm" data-denied="Historique"><img class="mi mi-historique" src="img/m-historique.png" alt=""><span>Historique</span></button>
+    <button type="button" class="mm" data-denied="Base de données"><img class="mi mi-base" src="img/m-base.png" alt=""><span>Base de données</span></button>
+    <button type="button" class="mm" data-denied="Éditions"><img class="mi mi-editions" src="img/m-editions.png" alt=""><span>Editions</span></button>
+    <button type="button" class="mm" data-denied="Traitements"><img class="mi mi-traitements" src="img/m-traitements.png" alt=""><span>Traitements</span></button>
+  </nav>
+
+  <!-- Tableau de bord -->
+  <main id="dashboard" class="dash">
+    <button class="tile t1 tall" type="button" data-denied="Créer un usager"><img class="ti" src="img/user-add.png" alt=""><span class="lb">Créer un usager</span></button>
+    <button class="tile t2 tall" type="button" data-denied="Rechercher un usager"><img class="ti" src="img/user-search.png" alt=""><span class="lb">Rechercher un usager</span></button>
+    <button class="tile t3 tall" type="button" data-denied="Rechercher par badge"><img class="ti" src="img/badge-search.png" alt=""><span class="lb">Rechercher par badge</span></button>
+    <div class="refus"><b>0</b><span class="rf">Refus</span><small>0 demandes d'accès sur 24h</small></div>
+    <button class="tile t4 short" type="button" data-denied="Plan Vue 1"><img class="ti" src="img/map.png" alt=""><span class="lb">Plan Vue 1</span></button>
+    <button class="tile t5 tall" type="button" data-denied="Historique"><img class="ti" src="img/history.png" alt=""><span class="lb">Historique</span></button>
+    <button class="tile t6 short" type="button" data-denied="Zones"><img class="ti" src="img/zones.png" alt=""><span class="lb">Zones</span></button>
+    <div class="right"><div class="dclock"><div class="cdate"></div><div class="ctime"></div></div><img class="logo-img" src="img/fichet.png" alt="Fichet"></div>
+    <button class="tile t7 short" type="button" data-denied="Plan Vue 2"><img class="ti" src="img/map.png" alt=""><span class="lb">Plan Vue 2</span></button>
+    <button class="tile t8 short" type="button" data-denied="Vidéo"><img class="ti" src="img/video.png" alt=""><span class="lb">Video</span></button>
+  </main>
+
+  <!-- Éditeur de plages horaires -->
+  <section id="phView" class="ph" hidden aria-labelledby="phTitle">
+    <h1 id="phTitle">Plages horaires</h1>
+    <div class="ph-body">
+      <aside id="phList" class="ph-list" aria-label="Liste des plages horaires">
+        <div class="ph-list-title">Plages horaires</div>
+        <div id="phItems"></div>
+      </aside>
+      <div class="ph-main">
+        <div class="modes" role="tablist">
+          <button type="button" class="on" role="tab">Mode Normal</button>
+          <button type="button" role="tab" data-denied="Mode Crise 1">Mode Crise 1</button>
+          <button type="button" role="tab" data-denied="Mode Crise 2">Mode Crise 2</button>
+          <button type="button" role="tab" data-denied="Mode Crise 3">Mode Crise 3</button>
+          <button type="button" role="tab" data-denied="Mode Crise 4">Mode Crise 4</button>
+        </div>
+        <div class="panel">
+          <div class="axis" aria-hidden="true"><div id="axis" class="axis-scale"></div></div>
+          <div id="grid" class="grid"></div>
+          <fieldset class="slice">
+            <legend>Paramètre d’une tranche</legend>
+            <label class="f f-day"><span>Jour :</span><select id="slDay"></select></label>
+            <label class="f f-step"><span>Incrément :</span><select id="slStep"><option value="15">15 mn</option><option value="30" selected>30 mn</option><option value="60">60 mn</option></select></label>
+            <label class="f f-start"><span>Début :</span><span class="spin"><input id="slStart" value="0:00" inputmode="numeric" aria-label="Début"><span><button type="button" data-spin="start" data-dir="1" aria-label="Début plus tard">▲</button><button type="button" data-spin="start" data-dir="-1" aria-label="Début plus tôt">▼</button></span></span></label>
+            <label class="f f-end"><span>Fin :</span><span class="spin"><input id="slEnd" value="1:00" inputmode="numeric" aria-label="Fin"><span><button type="button" data-spin="end" data-dir="1" aria-label="Fin plus tard">▲</button><button type="button" data-spin="end" data-dir="-1" aria-label="Fin plus tôt">▼</button></span></span></label>
+            <button type="button" id="slAdd" class="sbtn b1">Ajouter</button>
+            <button type="button" id="slDel" class="sbtn b2" disabled>Supprimer</button>
+            <p id="slMsg" class="slmsg" role="alert"></p>
+          </fieldset>
+        </div>
+      </div>
+    </div>
+    <div class="ph-actions">
+      <button id="okBtn" type="button" class="abtn" aria-label="Valider la plage horaire" title="Valider"><img src="img/ok.png" alt=""></button>
+      <button id="koBtn" type="button" class="abtn" aria-label="Annuler les modifications" title="Annuler"><img src="img/ko.png" alt=""></button>
+    </div>
+  </section>
+
+  <div id="ctx" class="ctx" role="menu" hidden></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+</section>
+
+<!-- Bouton + panneau Mission & notes -->
+<button id="notesBtn" class="notesbtn" type="button" hidden>Mission &amp; notes</button>
+<aside id="drawer" class="drawer" hidden aria-labelledby="dwTitle">
+  <div class="dw-head"><div><small>Repère pédagogique</small><h2 id="dwTitle">Mission &amp; notes</h2></div><button id="dwClose" type="button" aria-label="Fermer">×</button></div>
+  <div class="dw-body">
+    <h3>Demande client</h3>
+    <ul>
+      <li><b>Sécurité :</b> lundi à dimanche, 24 h/24.</li>
+      <li><b>Magasiniers :</b> lundi à vendredi, 08h00–18h00.</li>
+      <li><b>Bibliothécaires :</b> lun., mar., mer., ven. — 09h00–10h30, 11h45–13h00, 16h15–17h00.</li>
+    </ul>
+    <h3>Connexion publique</h3>
+    <p class="creds"><span>ID</span><b>Valeur libre</b></p>
+    <p class="creds"><span>Code</span><b>Valeur libre</b></p>
+    <label for="notes" class="nl">Mes notes</label>
+    <textarea id="notes" rows="8" placeholder="Notez ici vos repères, vos choix, les points à vérifier…"></textarea>
+    <p class="saved">Enregistrement automatique dans ce navigateur.</p>
+    <button id="restartBtn" class="btn ghost" type="button">Recommencer la mission</button>
+  </div>
+</aside>
+
+<!-- ============ Boîtes de dialogue ============ -->
+<dialog id="dlgDenied" class="dlg">
+  <h2>Accès refusé</h2>
+  <p>Vos droits ne permettent pas d’utiliser « <span id="deniedName"></span> » dans le cadre de cet exercice. Relisez la feuille de mission pour retrouver le menu attendu.</p>
+  <div class="dlg-actions"><button type="button" class="btn" data-close>Revenir</button><button type="button" class="btn ghost" data-mission>Voir la mission</button></div>
+</dialog>
+
+<dialog id="dlgCoherence" class="dlg warn">
+  <h2>Configuration possiblement incomplète</h2>
+  <p id="coMsg"></p>
+  <div class="dlg-actions"><button type="button" class="btn" id="coBack">Revenir corriger</button><button type="button" class="btn ghost" id="coForce">Valider quand même</button></div>
+</dialog>
+
+<dialog id="dlgBase" class="dlg danger">
+  <h2>Action interdite</h2>
+  <p>Ne lancez jamais un téléchargement de la <b>base complète</b> dans cette situation : il écraserait la configuration du site. Envoyez uniquement les <b>dernières modifications</b>.</p>
+  <div class="dlg-actions"><button type="button" class="btn" data-close>J’ai compris</button></div>
+</dialog>
+
+<dialog id="dlgHint" class="dlg hint">
+  <h2>Besoin d’un indice ?</h2>
+  <p>Faites un <b>clic droit</b> dans la colonne de gauche pour ajouter une plage horaire.</p>
+  <div class="dlg-actions"><button type="button" class="btn" data-close>Continuer</button></div>
+</dialog>
+
+<dialog id="dlgReport" class="dlg wide">
+  <div class="rp-head"><div><small>Rapport pédagogique</small><h2>Mission Plages horaires</h2></div><strong id="rpStatus"></strong></div>
+  <div id="rpBody"></div>
+  <div class="dlg-actions"><button type="button" class="btn primary" id="rpScen">Passer aux trois situations</button><button type="button" class="btn ghost" data-close>Fermer</button></div>
+</dialog>
+
+<dialog id="dlgScen" class="dlg wide">
+  <div class="rp-head"><div><small>Mise à l’épreuve</small><h2>Prédisez avant de voir le résultat</h2></div></div>
+  <p class="muted">Convention de l’atelier : le début d’une tranche est inclus, la fin est exclue. Le résultat affiché est calculé sur <b>vos</b> plages envoyées.</p>
+  <div id="scBody"></div>
+  <div class="dlg-actions"><button type="button" class="btn ghost" data-close>Fermer</button></div>
+</dialog>
+
+<script src="js/core.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
