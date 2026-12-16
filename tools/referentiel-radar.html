@@ -6,7 +6,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 Arial,sans-serif}header,main{max-width:1150px;margin:auto;padding:26px}header{padding-top:38px}h1{font-size:clamp(28px,5vw,50px);line-height:1.1;margin:.2em 0}h2{margin-top:0}p,li{max-width:82ch}small,.muted{color:var(--mute)}.brand{color:var(--accent);font-weight:bold}.panel{background:var(--panel);padding:22px;margin:0 0 18px;border-radius:16px;border:1px solid var(--line)}.toolbar,.fields{display:flex;gap:14px;flex-wrap:wrap}.fields label{flex:1;min-width:170px}label{display:block}input,select,textarea,button{font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--txt);background:var(--bg)}input,textarea{width:100%}textarea{min-height:64px;resize:vertical}button{cursor:pointer;background:var(--accent);color:#102821;font-weight:bold}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}table{border-collapse:collapse;width:100%}th,td{padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}.table{overflow-x:auto}td select{min-width:90px}td textarea{min-width:130px}caption{text-align:left;margin-bottom:10px}summary{cursor:pointer;color:var(--accent)}svg{max-width:600px;width:100%;height:auto;display:block;margin:auto}svg text{fill:var(--txt);font:14px Arial,sans-serif}.target{stroke:#d09964;stroke-width:2;stroke-dasharray:6 5;fill:none}.observed{stroke:#5dcbb8;stroke-width:3;fill:none}.dot{fill:#5dcbb8;stroke:#132f2b;stroke-width:2}.legend{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}.legend b:first-child{color:var(--gold)}.legend b:last-child{color:var(--accent)}
 @media print{:root{color-scheme:light;--bg:#fff;--panel:#fff;--line:#999;--txt:#111;--mute:#333;--accent:#164a43;--gold:#64370c}header,main{padding:10px}button{display:none}tr{break-inside:avoid}.panel{border:0;padding:0}.target{stroke:#555}.observed{stroke:#111}.dot{fill:#444}.table{overflow:visible}input,select,textarea{border-color:#aaa}}
 
-.remove{background:transparent;color:var(--txt);font-weight:normal}.toolbar{margin-top:16px}
+.remove{display:block;margin-top:8px;background:transparent;color:var(--txt);font-weight:normal}.toolbar{margin-top:16px}
 th input{min-width:170px}td textarea{min-width:170px}.radar-help{text-align:center;margin-inline:auto}
 button:disabled{opacity:.45;cursor:not-allowed}.count{display:flex;align-items:center;gap:10px;margin:0 0 14px}.count select{min-width:80px}
 @media print{.actions{display:none}textarea{field-sizing:content}}
@@ -18,7 +18,7 @@ button:disabled{opacity:.45;cursor:not-allowed}.count{display:flex;align-items:c
 <section class="panel"><h2>Grille des compétences</h2><p>Une ligne correspond à un axe du radar. Saisis tes propres intitulés et choisis le nombre d’axes, de 1 à 10.</p>
 <label class="count actions">Nombre d’axes du radar <select id="count"></select></label>
 <details><summary>Échelle d’évaluation de 0 à 5</summary><p><b>0</b> Tenté, résultat non atteint · <b>1</b> Guidage pas à pas · <b>2</b> Aide ponctuelle · <b>3</b> Autonome en situation standard · <b>4</b> Autonome sur une variante et capable de justifier ses choix · <b>5</b> Autonome sur un cas complexe, avec contrôle du résultat et explication de la démarche · <b>NE</b> Non évalué.</p></details>
-<div class="table"><table><thead><tr><th scope="col">Intitulé de l’axe</th><th scope="col">TP et critère de réussite</th><th scope="col">Cible</th><th scope="col">Observé</th><th scope="col">Preuve observée</th><th scope="col" class="actions">Action</th></tr></thead><tbody id="axes"></tbody></table></div>
+<div class="table"><table><thead><tr><th scope="col">Intitulé de l’axe</th><th scope="col">TP et critère de réussite</th><th scope="col">Cible</th><th scope="col">Observé</th><th scope="col">Preuve observée</th></tr></thead><tbody id="axes"></tbody></table></div>
 <div class="toolbar"><button type="button" id="add">+ Ajouter un axe</button></div></section>
 <section class="panel"><h2>Radar de fin de formation</h2>
 <p id="radar-help" class="radar-help"></p><div class="legend"><b>– – Niveau cible</b><b>● Niveau observé</b></div>
@@ -75,7 +75,7 @@ function addAxis(name='',focus=false){
   remove.type='button';
   remove.textContent='Supprimer';
   remove.setAttribute('aria-label',`Supprimer l’axe ajouté ${id}`);
-  remove.className='remove';
+  remove.className='remove actions';
   remove.addEventListener('click',()=>{
     if(axes.rows.length<=MIN_AXES)return;
     const next=row.nextElementSibling||row.previousElementSibling;
@@ -83,8 +83,9 @@ function addAxis(name='',focus=false){
     update();
     (next?.querySelector('input')||add).focus();
   });
-  [title,field('textarea',`TP et critère, axe ajouté ${id}`),select(`Cible, axe ajouté ${id}`,score,'3'),select(`Niveau observé, axe ajouté ${id}`,['NE',...score],'NE'),field('textarea',`Preuve, axe ajouté ${id}`),remove].forEach(element=>row.insertCell().append(element));
-  row.lastElementChild.className='actions';
+  const titleCell=row.insertCell();
+  titleCell.append(title,remove);
+  [field('textarea',`TP et critère, axe ajouté ${id}`),select(`Cible, axe ajouté ${id}`,score,'3'),select(`Niveau observé, axe ajouté ${id}`,['NE',...score],'NE'),field('textarea',`Preuve, axe ajouté ${id}`)].forEach(element=>row.insertCell().append(element));
   if(focus){update();title.focus();}
 }
 function update(){
