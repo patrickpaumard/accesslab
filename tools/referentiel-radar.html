@@ -24,7 +24,8 @@ button:disabled{opacity:.45;cursor:not-allowed}.count{display:flex;align-items:c
 <p id="radar-help" class="radar-help"></p><div class="legend"><b>– – Niveau cible</b><b>● Niveau observé</b></div>
 <svg id="radar" viewBox="0 0 600 480" role="img" aria-labelledby="radar-title"></svg>
 <table><thead><tr><th scope="col">Axe</th><th scope="col">Cible / 5</th><th scope="col">Observé / 5</th></tr></thead><tbody id="values"></tbody></table>
-<p><label>Point fort observé<textarea></textarea></label></p><p><label>Priorité de progression et prochain TP<textarea></textarea></label></p><button type="button" id="print">Imprimer ou enregistrer en PDF</button></section></main>
+<p><label>Point fort observé<textarea></textarea></label></p><p><label>Priorité de progression et prochain TP<textarea></textarea></label></p><div class="toolbar actions"><button type="button" id="print">Imprimer ou enregistrer en PDF</button><button type="button" id="export-html">Exporter en HTML</button></div></section></main>
+<script id="saved-state" type="application/json"></script>
 <script>
 const axes = document.querySelector('#axes');
 const radar = document.querySelector('#radar');
@@ -146,4 +147,47 @@ axes.addEventListener('input',event=>{if(event.target.matches('input,select'))up
 axes.addEventListener('change',event=>{if(event.target.matches('select'))update();});
 document.querySelector('#print').addEventListener('click',()=>window.print());
 update();
+
+// Le fichier exporté contient ce même code et les données de la session, sans serveur.
+function collectState(){
+  return {
+    session:Array.from(document.querySelectorAll('.fields input'),field=>field.value),
+    axes:Array.from(axes.rows,row=>Array.from(row.querySelectorAll('input,textarea,select'),field=>field.value)),
+    summary:Array.from(document.querySelectorAll('#radar ~ table + p textarea, #radar ~ table + p + p textarea'),field=>field.value)
+  };
+}
+function restoreState(state){
+  if(!state||!Array.isArray(state.axes)||state.axes.length<MIN_AXES||state.axes.length>MAX_AXES)return;
+  axes.replaceChildren();
+  for(const item of state.axes){
+    addAxis('');
+    Array.from(axes.lastElementChild.querySelectorAll('input,textarea,select')).forEach((field,index)=>{
+      if(typeof item[index]==='string')field.value=item[index];
+    });
+  }
+  document.querySelectorAll('.fields input').forEach((field,index)=>{
+    if(typeof state.session?.[index]==='string')field.value=state.session[index];
+  });
+  document.querySelectorAll('#radar ~ table + p textarea, #radar ~ table + p + p textarea').forEach((field,index)=>{
+    if(typeof state.summary?.[index]==='string')field.value=state.summary[index];
+  });
+  update();
+}
+try{
+  const saved=document.querySelector('#saved-state').textContent.trim();
+  if(saved)restoreState(JSON.parse(saved));
+}catch(error){console.warn('Bilan enregistré illisible :',error);}
+document.querySelector('#export-html').addEventListener('click',()=>{
+  const snapshot=document.documentElement.cloneNode(true);
+  snapshot.querySelector('#saved-state').textContent=JSON.stringify(collectState()).replace(/</g,'\\u003c');
+  const html='<!doctype html>\n'+snapshot.outerHTML;
+  const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+  const link=document.createElement('a');
+  link.href=url;
+  link.download='referentiel-radar-bilan.html';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+});
 </script></html>
