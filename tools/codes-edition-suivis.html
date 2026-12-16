@@ -529,6 +529,14 @@ html.hcd .journal tr.lost td.st{color:var(--on-lost)}
   .a11y,.skip{display:none!important}
   html.hcd{--paper:#fff!important;--ink:#000!important;--g1:#f3f3f3!important;--g2:#999!important;--g3:#777!important;--g3t:#555!important;--g4:#333!important;--acc:#000!important;--ok:#000!important;--lost:#000!important;--warn:#ddd!important;--on-acc:#fff!important;--on-ok:#fff!important;--on-lost:#fff!important;--on-warn:#000!important;--acc-t:#f3f3f3!important;--ok-t:#f3f3f3!important;--lost-t:#f3f3f3!important;--warn-t:#f3f3f3!important}
 }
+
+/* Tableau lisible sans décalage sur les écrans de formation. */
+.cfg{table-layout:fixed;width:100%}
+.cfg th,.cfg td{overflow-wrap:anywhere;padding:5px 4px}
+.cfg select{width:100%;min-width:0;max-width:100%}
+.cfg-check{display:flex;flex-wrap:wrap;gap:3px 5px;white-space:normal}
+.cfg-state{min-width:0;overflow-wrap:normal}
+@media(max-width:680px){.cfg{min-width:680px}.cfg th,.cfg td{font-size:.78rem}}
 </style>
 </head>
 <body>
@@ -704,8 +712,8 @@ html.hcd .journal tr.lost td.st{color:var(--on-lost)}
       <h3>Configuration des équipements</h3>
       <p class="small cfg-guide"><b>Cases à cocher = réglages simulés.</b> Case cochée : réglage activé. Case vide : réglage désactivé. Les lignes « équipement » portent le code édition, sa plage et le suivi sur alarme du SM100 ; les lignes « accès » portent chacune leur suivi sur passage. Après une modification, clique sur « Simuler une journée » pour voir son effet dans l’historique.</p>
       <div class="tablewrap">
-      <table class="cfg" id="cfg">
-        <thead><tr class="cfg-group"><th rowspan="2" scope="col">Équipement / accès</th><th colspan="3" scope="colgroup">Réglages de l’équipement</th><th scope="colgroup">Réglage de chaque accès</th></tr><tr><th scope="col">Code édition</th><th scope="col">Plage du code</th><th scope="col">Suivi sur alarme<br><small>SM100 uniquement</small></th><th scope="col">Suivi sur passage</th></tr></thead>
+      <table class="cfg" id="cfg"><colgroup><col style="width:24%"><col style="width:13%"><col style="width:22%"><col style="width:20%"><col style="width:21%"></colgroup>
+        <thead><tr class="cfg-group"><th rowspan="2" scope="col">Équipement / accès</th><th colspan="3" scope="colgroup">Sur l’équipement</th><th scope="colgroup">Sur chaque accès</th></tr><tr><th scope="col">Code édition</th><th scope="col">Plage</th><th scope="col">Suivi alarme<br><small>SM100</small></th><th scope="col">Suivi passage</th></tr></thead>
         <tbody></tbody>
       </table>
       </div>
