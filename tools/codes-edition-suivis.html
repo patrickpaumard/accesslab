@@ -690,7 +690,7 @@ html.hcd .journal tr.lost td.st{color:var(--on-lost)}
   <p class="small muted">Ces boutons modifient la chaîne ci-dessus. Ils ne changent pas les cases du simulateur de l’onglet suivant.</p>
   <div class="row guided-scenarios" role="group" aria-label="Scénarios guidés">
     <button class="btn" data-sc="ok">① Tout est en place</button>
-    <button class="btn" data-sc="nuit">② Plage « heures ouvrées » + badge à 02:00</button>
+    <button class="btn" data-sc="nuit">② Plage « heures ouvrées » (au lieu de 24/24)</button>
     <button class="btn" data-sc="passage">③ Suivi sur passage oublié</button>
     <button class="btn" data-sc="alarme">④ Alarme, suivi sur alarme oublié</button>
     <button class="btn" data-sc="code">⑤ Pas de code édition</button>
@@ -699,7 +699,7 @@ html.hcd .journal tr.lost td.st{color:var(--on-lost)}
   <h3>À retenir</h3>
   <div class="memo">
     <div class="mcard reveal"><span class="mnum">1</span><b>Code édition</b>Obligatoire : il permet d’historiser les événements. Sur <b>tous</b> les SM100, SM400 et Wave IO.</div>
-    <div class="mcard reveal"><span class="mnum">2</span><b>Plage 24/24</b>À ne pas oublier dans le code édition : c’est elle qui permet l’historisation à toute heure.</div>
+    <div class="mcard reveal"><span class="mnum">2</span><b>Plage 24/24</b>La plage 24/24 est indispensable : avec une autre plage, le code édition ne fonctionne pas.</div>
     <div class="mcard reveal"><span class="mnum">3</span><b>Suivi sur passage</b>Historise les <b>accords et les refus</b>. Dans <b>chaque accès</b> SM100.</div>
     <div class="mcard reveal"><span class="mnum">4</span><b>Suivi sur alarme</b>Historise les <b>alarmes de porte</b>. Dans <b>chaque SM100</b>.</div>
   </div>
@@ -817,7 +817,7 @@ html.hcd .journal tr.lost td.st{color:var(--on-lost)}
     <div class="big">100 accès = 100 vérifications</div>
     <div class="rules">
       <div><b>Code édition</b>Obligatoire. Sur <u>tous</u> les SM100, SM400 et Wave IO. Permet d’historiser les événements.</div>
-      <div><b>Plage horaire 24/24</b>À ne pas oublier dans le code édition. Sans elle, les événements hors plage ne sont pas historisés.</div>
+      <div><b>Plage horaire 24/24</b>À ne pas oublier dans le code édition. Sans elle, le code édition ne fonctionne pas.</div>
       <div><b>Suivi sur passage</b>Dans <u>chaque accès</u> SM100. Historise les accords et les refus.</div>
       <div><b>Suivi sur alarme</b>Dans <u>chaque SM100</u>. Historise les alarmes de porte.</div>
     </div>
@@ -925,7 +925,7 @@ html.hcd .journal tr.lost td.st{color:var(--on-lost)}
 </main>
 
 <footer>
-  <b>Hypothèses à valider par le formateur.</b> (1) La règle de simulation est une modélisation pédagogique : un événement est historisé si un code édition est actif sur l’équipement, que sa plage couvre l’heure de l’événement, que le suivi sur passage est actif sur l’accès (accords et refus) et que le suivi sur alarme est actif sur le SM100 (alarmes de porte). (2) Le lien entre le suivi sur passage et le code édition du SM100 parent n’est pas confirmé : il est réglable dans le simulateur. (3) Les libellés, le rattachement Wave IO / SM400 et les « événements équipement » des SM400 et Wave IO sont génériques, pas des noms d’écran SMI. (4) Évaluations : le seuil de réussite de la sommative (80 %) et les niveaux de la diagnostique sont des hypothèses. (5) Accessibilité : thèmes contrastés, palette pour le daltonisme, taille du texte, police lisible, espacement, animations réduites et lecture vocale ; contrôlés par mesure automatique des contrastes et en navigateur, mais pas avec un lecteur d’écran ni par des personnes concernées. Aucune conformité RGAA ou WCAG n’est déclarée. Version 5 du 27/11/2026.
+  <b>Hypothèses à valider par le formateur.</b> (1) La règle de simulation est une modélisation pédagogique : un événement est historisé si un code édition est actif sur l’équipement, que sa plage est réglée sur 24/24, que le suivi sur passage est actif sur l’accès (accords et refus) et que le suivi sur alarme est actif sur le SM100 (alarmes de porte). (2) Le lien entre le suivi sur passage et le code édition du SM100 parent n’est pas confirmé : il est réglable dans le simulateur. (3) Les libellés, le rattachement Wave IO / SM400 et les « événements équipement » des SM400 et Wave IO sont génériques, pas des noms d’écran SMI. (4) Évaluations : le seuil de réussite de la sommative (80 %) et les niveaux de la diagnostique sont des hypothèses. (5) Accessibilité : thèmes contrastés, palette pour le daltonisme, taille du texte, police lisible, espacement, animations réduites et lecture vocale ; contrôlés par mesure automatique des contrastes et en navigateur, mais pas avec un lecteur d’écran ni par des personnes concernées. Aucune conformité RGAA ou WCAG n’est déclarée. Version 5 du 27/11/2026.
 </footer>
 
 <script>
@@ -999,8 +999,7 @@ function speak(text,force){
 const PLAGES = {'24':'24/24','jour':'Heures ouvrées 07h–19h','aucune':'Aucune plage'};
 function covers(plage, minute){
   if(plage==='24') return true;
-  if(plage==='jour') return minute>=7*60 && minute<19*60;
-  return false;
+  return false; // Seule la plage 24/24 rend le code édition opérationnel.
 }
 
 /* =====================================================================
@@ -1016,8 +1015,8 @@ function iRender(){
   $('n1').classList.toggle('off',!I.code); $('n1s').textContent = I.code?'✓ Présent':'✕ ABSENT';
   $('chain-status').textContent=I.code?'Code édition sur l’équipement simulé : présent.':'✕ CODE ÉDITION ABSENT sur l’équipement simulé : aucun événement ne peut être historisé.';
   $('chain-status').classList.toggle('missing',!I.code);
-  $('n2').classList.toggle('off', I.plage!=='24' || !I.code);
-  $('n2s').textContent = I.code ? PLAGES[I.plage] : '(pas de code édition)';
+  $('n2').classList.toggle('off', I.plage!=='24');
+  $('n2s').textContent = PLAGES[I.plage];
   const sOn = isAl ? I.suivi.alarme : I.suivi.passage;
   $('n3l').textContent = isAl ? 'Suivi sur alarme' : 'Suivi sur passage';
   $('n3t').textContent = isAl ? 'Chaque SM100' : 'Chaque accès SM100';
@@ -1045,7 +1044,7 @@ async function iSend(){
   $('n0').classList.add('hit'); await sleep(450); $('n0').classList.remove('hit');
   const steps = [
     {n:1, ok:I.code, why:'Pas de code édition sur l’équipement : l’événement n’est pas historisé.'},
-    {n:2, ok:I.code && covers(I.plage,m), why: I.plage==='aucune' ? 'Le code édition n’a pas de plage horaire : rien n’est historisé.' : `La plage « ${PLAGES[I.plage]} » ne couvre pas ${hh(m)} : l’événement de nuit est perdu. Il fallait la plage 24/24.`},
+    {n:2, ok:I.code && covers(I.plage,m), why: I.plage==='aucune' ? 'Sans plage 24/24, le code édition ne fonctionne pas : rien n’est historisé.' : `Avec la plage « ${PLAGES[I.plage]} », le code édition ne fonctionne pas : il faut une plage 24/24.`},
     {n:3, ok: isAl? I.suivi.alarme : I.suivi.passage, why: isAl ? 'Suivi sur alarme non coché sur ce SM100 : l’alarme de porte est perdue.' : 'Suivi sur passage non coché sur cet accès : les accords et les refus sont perdus.'}
   ];
   for(const s of steps){
@@ -1068,7 +1067,7 @@ async function iSend(){
   iRender(); I.busy=false; $('i-go').disabled=false;
 }
 $('n1').onclick=()=>{ if(I.busy)return; I.code=!I.code; document.querySelectorAll('[data-sc]').forEach(button=>{button.classList.remove('selected');button.setAttribute('aria-pressed','false');}); iRender(); };
-$('n2').onclick=()=>{ if(I.busy||!I.code)return; const o=['24','jour','aucune']; I.plage=o[(o.indexOf(I.plage)+1)%3]; iRender(); };
+$('n2').onclick=()=>{ if(I.busy)return; const o=['24','jour','aucune']; I.plage=o[(o.indexOf(I.plage)+1)%3]; iRender(); };
 $('n3').onclick=()=>{ if(I.busy)return; const k=iType()==='alarme'?'alarme':'passage'; I.suivi[k]=!I.suivi[k]; iRender(); };
 $('i-type').onchange=iRender; $('i-hour').oninput=iRender; $('i-go').onclick=iSend;
 document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{
@@ -1119,7 +1118,7 @@ function preset(name){
     (e.acces||[]).forEach(a=>{ C.acc[a.id]={passage: name==='vide'?false : name==='hasard'? rnd()>.2 : true}; });
   });
   if(name==='piege'){
-    C.eq['MP-03'].plage='jour';        // nuit perdue au local serveur
+    C.eq['MP-03'].plage='jour';        // code édition inopérant : plage autre que 24/24
     C.eq['WIO-01'].code=false; C.eq['WIO-01'].plage='aucune';
     C.eq['CTR-02'].plage='aucune';     // code sans plage
     C.eq['MP-02'].alarme=false;        // alarmes parking perdues
@@ -1150,7 +1149,7 @@ function renderCfg(lostBy){
     const c=C.eq[e.id];
     h+=`<tr class="eq"><td><span class="type">${e.type}</span> ${e.id} <span class="muted" style="font-weight:400">${esc(e.label)}</span>${badge(e.id)}</td>
       <td><label class="cfg-check"><input type="checkbox" data-k="code" data-id="${e.id}" ${c.code?'checked':''} aria-label="Code édition ${e.id}"><span class="cfg-state">${c.code?'Activé':'Désactivé'}</span></label></td>
-      <td><select data-k="plage" data-id="${e.id}" ${c.code?'':'disabled'} aria-label="Plage ${e.id}">${Object.entries(PLAGES).map(([k,v])=>`<option value="${k}" ${c.plage===k?'selected':''}>${v}</option>`).join('')}</select></td>
+      <td><select data-k="plage" data-id="${e.id}" aria-label="Plage ${e.id}">${Object.entries(PLAGES).map(([k,v])=>`<option value="${k}" ${c.plage===k?'selected':''}>${v}</option>`).join('')}</select></td>
       <td>${e.type==='SM100'?`<label class="cfg-check"><input type="checkbox" data-k="alarme" data-id="${e.id}" ${c.alarme?'checked':''} aria-label="Suivi alarme ${e.id}"><span class="cfg-state">${c.alarme?'Activé':'Désactivé'}</span></label>`:'<span class="na">sans objet</span>'}</td>
       <td><span class="na">${e.type==='SM100'?'↓ par accès':'sans objet'}</span></td></tr>`;
     (e.acces||[]).forEach(a=>{
@@ -1164,7 +1163,7 @@ $('cfg').addEventListener('change',ev=>{
   const t=ev.target, k=t.dataset.k;
   if(k==='passage') C.acc[t.dataset.acc].passage=t.checked;
   else if(k==='plage') C.eq[t.dataset.id].plage=t.value;
-  else if(k) { C.eq[t.dataset.id][k]=t.checked; if(k==='code') t.closest('tr').querySelector('select').disabled=!t.checked; }
+  else if(k) { C.eq[t.dataset.id][k]=t.checked; }
   if(!k) return;
   if(t.type==='checkbox') t.closest('label')?.querySelector('.cfg-state')?.replaceChildren(document.createTextNode(k==='passage'?(t.checked?'Passages suivis':'Passages non suivis'):(t.checked?'Activé':'Désactivé')));
   SIMV.edits++;
@@ -1204,7 +1203,7 @@ function evaluate(e, cfg, parentNeeded){
   if(needCode){
     if(!c.code) causes.push(`Pas de code édition sur ${e.eq}`);
     else if(c.plage==='aucune') causes.push(`Code édition de ${e.eq} sans plage horaire`);
-    else if(!covers(c.plage,e.t)) causes.push(`Plage de ${e.eq} (07h–19h) ne couvre pas ${hh(e.t)}`);
+    else if(c.plage!=='24') causes.push(`Code édition de ${e.eq} : plage ${PLAGES[c.plage]} au lieu de 24/24`);
   }
   if(isPass && !cfg.acc[e.acc].passage) causes.push(`Suivi sur passage non coché sur l’accès ${e.acc}`);
   if(e.kind==='alarme' && !c.alarme) causes.push(`Suivi sur alarme non coché sur ${e.eq}`);
@@ -1287,15 +1286,15 @@ document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>preset(b.dat
    ===================================================================== */
 const CASES=[
  {t:'Le local serveur, la nuit',
-  s:'Le client voit les accords de l’accès « Local serveur » en journée. Pour la nuit dernière, rien, alors que l’agent de ronde dit être passé à 02:10 avec son badge.',
-  log:'08:12  MP-03 › A-03  Accord  badge F-0412   historisé\n12:47  MP-03 › A-03  Refus   badge F-0388   historisé\n18:55  MP-03 › A-03  Accord  badge F-0412   historisé\n02:10  (aucune ligne)',
+  s:'Le code édition est présent sur MP-03, mais aucun accord ni refus de l’accès « Local serveur » ne remonte, de jour comme de nuit. Quelle plage faut-il contrôler ?',
+  log:'08:12  MP-03 › A-03  (aucune ligne)\n12:47  MP-03 › A-03  (aucune ligne)\n02:10  MP-03 › A-03  (aucune ligne)',
   c:['Le suivi sur passage n’est pas coché sur l’accès A-03.',
      'La plage horaire du code édition de MP-03 n’est pas en 24/24.',
      'Le suivi sur alarme n’est pas coché sur MP-03.',
      'Le badge de l’agent n’a pas de droits la nuit.'],
   a:1,
-  e:['Non : sans suivi sur passage, les accords du jour seraient perdus aussi. Or ils sont là.',
-     'Oui. Le jour passe, la nuit non : c’est la signature d’une plage horaire limitée. Le code édition doit avoir la plage 24/24.',
+  e:['Le suivi sur passage est aussi à vérifier, mais la question porte ici sur la plage du code édition présent.',
+     'Oui. Le code édition ne fonctionne que si sa plage est réglée sur 24/24.',
      'Non : le suivi sur alarme concerne les alarmes de porte, pas les accords ni les refus.',
      'Non : un badge sans droit produit un refus, et un refus aussi devrait apparaître. Ici, il n’y a aucune ligne.']},
  {t:'Le parking ne remonte aucune alarme',
@@ -1309,7 +1308,7 @@ const CASES=[
   e:['Oui. Les alarmes de porte s’historisent grâce au suivi sur alarme, à mettre dans chaque SM100.',
      'Non : le suivi sur passage gère les accords et les refus, qui sont bien historisés ici.',
      'Non : sans code édition, il n’y aurait aucun événement du tout, même pas les accords.',
-     'Non : avec une plage en heures ouvrées, les alarmes de jour apparaîtraient. Ici, aucune alarme, jamais.']},
+     'Non : avec une plage autre que 24/24, le code édition ne fonctionnerait pas et les accords et refus présents ici manqueraient aussi.']},
  {t:'Deux portes, un seul SM100',
   s:'Le SM100 MP-04 gère deux accès. La porte nord remonte accords et refus ; la porte sud ne remonte aucun accord ni refus. Les alarmes de porte de MP-04 sont bien historisées.',
   log:'10:05  MP-04 › A-04  Accord  badge F-0720   historisé\n10:06  MP-04 › A-05  (aucune ligne)\n22:41  MP-04          Alarme de porte          historisé',
@@ -1381,7 +1380,7 @@ function showCase(i){
 }
 function endCard(){
   const pct=Math.round(D.good/CASES.length*100);
-  $('case-end').innerHTML = `<div class="case-k">Bilan</div><div class="huge" style="font-size:3rem">${D.good} / ${CASES.length}</div><p>bonnes réponses du premier coup (${pct} %).</p><p>${pct===100?'Diagnostic sans faute : tu lis un historique comme un pro.':pct>=67?'Bon réflexe. Revois les cas marqués ↻ : ce sont ceux qui tombent en dépannage.':'Repasse par le simulateur : provoque chaque panne, puis reviens ici.'}</p><p class="small muted">Méthode : <b>rien du tout</b> → code édition ou plage ; <b>rien la nuit</b> → plage 24/24 ; <b>pas d’accords ni de refus</b> → suivi sur passage de l’accès ; <b>pas d’alarmes</b> → suivi sur alarme du SM100.</p>`;
+  $('case-end').innerHTML = `<div class="case-k">Bilan</div><div class="huge" style="font-size:3rem">${D.good} / ${CASES.length}</div><p>bonnes réponses du premier coup (${pct} %).</p><p>${pct===100?'Diagnostic sans faute : tu lis un historique comme un pro.':pct>=67?'Bon réflexe. Revois les cas marqués ↻ : ce sont ceux qui tombent en dépannage.':'Repasse par le simulateur : provoque chaque panne, puis reviens ici.'}</p><p class="small muted">Méthode : <b>rien du tout</b> → code édition ou plage ; <b>code présent mais aucun événement</b> → vérifier la plage 24/24 ; <b>pas d’accords ni de refus</b> → suivi sur passage de l’accès ; <b>pas d’alarmes</b> → suivi sur alarme du SM100.</p>`;
 }
 $('d-dots').addEventListener('click',ev=>{ const b=ev.target.closest('[data-go]'); if(b) showCase(+b.dataset.go); });
 $('cases').addEventListener('click',ev=>{
@@ -1637,7 +1636,7 @@ function dfInfo(f){
      ne touche que ses alarmes : le témoignage du client doit le dire. */
   const alarmOnly = e && e.type==='SM100' && !DF.h1;
   const rien = alarmOnly ? `« ${lab} : aucune alarme de porte dans l’historique, jamais. »` : `« ${lab} : on ne voit jamais rien dans l’historique. »`;
-  const nuit = alarmOnly ? `« ${lab} : les alarmes de porte de la nuit n’apparaissent pas dans l’historique. »` : `« ${lab} : la journée, ça va. Mais la nuit, plus rien. »`;
+  const nuit = alarmOnly ? `« ${lab} : aucune alarme de porte n’apparaît dans l’historique. »` : `« ${lab} : aucun événement ne remonte, de jour comme de nuit. »`;
   return {
     code:   {sol:`Pas de code édition sur ${f.id} (${e&&e.type})`, msg:rien},
     aucune: {sol:`Code édition de ${f.id} sans plage horaire`, msg:rien},
@@ -1720,7 +1719,7 @@ function dfEnd(win){
   const sol='<ul>'+DF.faults.map(f=>`<li>${esc(dfInfo(f).sol)}</li>`).join('')+'</ul>';
   $('df-result').innerHTML = win
     ? `<div class="df-win"><b>✓ 0 log perdu — enquête bouclée.</b> ${DF.clicks} clics (minimum possible : ${min}) en ${fmtT(secs)}.${sol}</div>`
-    : `<div class="df-fail"><b>Abandon.</b> Les pannes étaient :${sol}<span class="small">Indice de lecture : rien du tout → code édition ou plage ; rien la nuit → plage 24/24 ; pas de passages sur un accès → suivi sur passage ; pas d’alarmes → suivi sur alarme.</span></div>`;
+    : `<div class="df-fail"><b>Abandon.</b> Les pannes étaient :${sol}<span class="small">Indice de lecture : rien du tout → code édition ou plage ; rien du tout → contrôler code et plage 24/24 ; pas de passages sur un accès → suivi sur passage ; pas d’alarmes → suivi sur alarme.</span></div>`;
   $('df-verify').disabled=true; $('df-giveup').disabled=true;
   if(win){ burst($('df-result')); chord(); toast(`🏆 <b>${esc(DF.team)}</b> : ${DF.clicks} clics, ${fmtT(secs)}`); }
   const t=dfTeams(), i=t.indexOf(DF.team); if(t.length) dfFillTeams(t[(i+1)%t.length]);
@@ -1772,7 +1771,7 @@ const EV_BANK=[
  {id:3,c:'code',q:'Le code édition est facultatif : l’oublier n’a pas de conséquence sur l’historique.',o:VF,a:1,fixed:1,e:'Faux. Le code édition est obligatoire. Sans lui, les événements ne sont pas historisés.'},
  {id:4,c:'code',q:'Un module Wave IO n’a pas de code édition. Que deviennent ses événements ?',o:['Ils ne sont pas historisés : les logs sont perdus','Ils sont historisés par le SM400 voisin','Ils sont historisés, mais sans heure','Rien : un Wave IO n’a pas besoin de code édition'],a:0,e:'Le code édition se met aussi sur les Wave IO. Sans lui, on peut perdre les logs des événements.'},
  {id:24,c:'code',q:'Aucun événement n’est historisé pour un module Wave IO. Que contrôler en premier ?',o:['Son code édition et sa plage 24/24','Son suivi sur passage','Son suivi sur alarme','Les droits des badges'],a:0,e:'Le code édition (avec la plage 24/24) se met sur tous les Wave IO. C’est le premier contrôle quand plus rien ne remonte pour un équipement.'},
- {id:5,c:'plage',q:'Quelle plage horaire ne faut-il pas oublier dans le code édition ?',o:['24/24','Heures ouvrées uniquement','Nuit uniquement','Aucune : la plage est facultative'],a:0,e:'La plage 24/24 ne doit pas être oubliée : elle permet l’historisation des événements.'},
+ {id:5,c:'plage',q:'Quelle plage horaire ne faut-il pas oublier dans le code édition ?',o:['24/24','Heures ouvrées uniquement','Nuit uniquement','Aucune : la plage est facultative'],a:0,e:'La plage 24/24 est nécessaire au fonctionnement du code édition.'},
  {id:6,c:'plage',q:'À quoi sert la plage 24/24 ?',o:['Elle permet l’historisation des événements','Elle autorise tous les badges à toute heure','Elle déclenche les alarmes la nuit','Elle synchronise les horloges'],a:0,e:'La plage 24/24 permet l’historisation des événements. Elle ne règle ni les droits des badges, ni les alarmes.'},
  {id:7,c:'plage',q:'Où règle-t-on la plage 24/24 ?',o:['Dans le code édition','Dans chaque badge','Dans le suivi sur passage','Dans le suivi sur alarme'],a:0,e:'La plage 24/24 se règle dans le code édition de l’équipement.'},
  {id:8,c:'plage',q:'Une fois le code édition posé, il n’est pas utile de vérifier la plage horaire.',o:VF,a:1,fixed:1,e:'Faux. Il ne faut pas oublier la plage 24/24 : un code édition seul ne suffit pas.'},
