@@ -3,77 +3,283 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Anti-passback · Tourniquet entrée / sortie</title>
+<!-- v2 (16/12/2026) : passage de gauche (extérieur) à droite (intérieur), tourniquet tripode à axe incliné,
+     badge à glisser sur un lecteur, rotation du tourniquet à la souris ou au doigt. Données entièrement fictives. -->
 <style>
-:root{color-scheme:dark;--bg:#080d16;--panel:#121c2a;--panel2:#1a293b;--line:#34475d;--ink:#f0f6ff;--muted:#a9bdd1;--orange:#ff992f;--blue:#69c9f0;--green:#63dba7;--red:#ff7785}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 75% 4%,#193049 0,transparent 36rem),var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}main{max-width:1180px;margin:auto;padding:28px 18px 50px}h1{font-size:clamp(1.8rem,4vw,2.7rem);margin:.2em 0;line-height:1.13}h2{font-size:1.15rem;margin:0 0 12px}p{color:var(--muted)}.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;color:var(--orange);font-weight:800}.lead{max-width:810px}.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(290px,.85fr);gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:17px 0}.picker,.actions,.legend{display:flex;flex-wrap:wrap;gap:10px;align-items:center}button,select{font:inherit;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 15px;min-height:48px;cursor:pointer}button:hover,select:hover{border-color:var(--blue)}button:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:2px}.primary{background:#a95714;border-color:var(--orange);font-weight:750}.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:.78rem;background:#19364c;color:var(--blue)}.status{font-weight:750;color:var(--blue);min-height:28px}.good{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--orange)}.stage{position:relative;display:grid;grid-template-columns:1fr minmax(280px,2fr) 1fr;align-items:center;gap:12px;min-height:275px;padding:16px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(120deg,#101d2d,#1b3146,#101d2d)}.zone{text-align:center}.zone strong{display:block;font-size:1.05rem}.zone small{color:var(--muted)}.turnstile{position:relative;width:100%;height:300px;min-width:0;margin:auto;overflow:hidden}.turnstile canvas{display:block;width:100%;height:100%}.scene-fallback{display:grid;place-items:center;height:100%;color:var(--muted);text-align:center;padding:18px}.ring{position:absolute;inset:0;border:12px solid #53677d;border-radius:50%;box-shadow:inset 0 0 0 3px #a8c3d6,0 14px 28px #0007}.rotor{width:26px;height:26px;border-radius:50%;background:#c6d9e8;position:relative;z-index:1;transition:transform .65s ease}.rotor:before,.rotor:after,.arm{content:'';position:absolute;left:11px;top:-62px;width:5px;height:75px;border-radius:6px;background:#a9c5d6;transform-origin:2px 75px}.rotor:before{transform:rotate(120deg)}.rotor:after{transform:rotate(240deg)}.rotor.pulse{transform:rotate(120deg)}.contact{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}.contact button{border-color:var(--blue)}.lamp{display:inline-block;width:12px;height:12px;background:var(--muted);border-radius:50%}.lamp.on{background:var(--green);box-shadow:0 0 12px var(--green)}.readers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.readers button{min-height:72px;text-align:left}.readers button strong{display:block}.readers button small{color:var(--muted)}.data{display:grid;grid-template-columns:1fr 1fr;gap:10px}.datum{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}.datum small{display:block;color:var(--muted)}.datum strong{display:block;margin-top:3px}.message{border-left:4px solid var(--blue);padding:10px 14px;background:var(--panel2);border-radius:0 10px 10px 0;min-height:76px}.message.ok{border-color:var(--green)}.message.ko{border-color:var(--red)}.message.attente{border-color:var(--orange)}ol{padding-left:22px;max-height:300px;overflow:auto}li{padding:7px 0;border-bottom:1px solid var(--line)}li time{font-size:.77rem;color:var(--muted);margin-right:8px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.steps div{padding:10px;background:var(--panel2);border-radius:10px;text-align:center;font-size:.88rem}.muted{color:var(--muted);font-size:.87rem}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.hidden{display:none!important}@media(max-width:800px){.layout{grid-template-columns:1fr}}@media(max-width:520px){.stage{grid-template-columns:1fr 1fr;min-height:auto}.turnstile{grid-column:1/-1;grid-row:2}.readers,.data,.steps{grid-template-columns:1fr}.stage .zone:first-child{grid-column:1}.stage .zone:last-child{grid-column:2}}@media(prefers-reduced-motion:reduce){.rotor{transition:none}}
+:root{color-scheme:dark;--bg:#080d16;--panel:#121c2a;--panel2:#1a293b;--line:#34475d;--ink:#f0f6ff;--muted:#a9bdd1;--orange:#ff992f;--blue:#69c9f0;--green:#63dba7;--red:#ff7785}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 75% 4%,#193049 0,transparent 36rem),var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
+main{max-width:1180px;margin:auto;padding:28px 18px 50px}
+h1{font-size:clamp(1.8rem,4vw,2.7rem);margin:.2em 0;line-height:1.13}
+h2{font-size:1.15rem;margin:0 0 12px}
+p{color:var(--muted)}
+.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;color:var(--orange);font-weight:800}
+.lead{max-width:810px}
+.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(290px,.8fr);gap:18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:17px 0}
+button{font:inherit;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 15px;min-height:48px;cursor:pointer}
+button:hover{border-color:var(--blue)}
+button:focus-visible,.card:focus-visible,.turnstile:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:.78rem;background:#19364c;color:var(--blue)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.howto{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 12px;padding:0;list-style:none;color:var(--muted);font-size:.92rem}
+.howto b{color:var(--ink)}
+.howto span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--orange);color:#1b0f02;font-weight:800;font-size:.8rem;margin-right:6px}
+/* Scène */
+.stage{display:grid;grid-template-columns:minmax(118px,1fr) minmax(280px,2.7fr) minmax(118px,1fr);gap:12px;padding:14px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(120deg,#101d2d,#1b3146,#101d2d)}
+.zone{display:flex;flex-direction:column;align-items:center;text-align:center}
+.zone strong{display:block;font-size:1.05rem}
+.zone small{color:var(--muted);font-size:.78rem}
+.tray{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;min-height:180px;margin-top:8px;padding:10px 8px;border:1px dashed #34475daa;border-radius:12px}
+.card{position:relative;width:100%;max-width:150px;aspect-ratio:1.586;border-radius:10px;padding:8px 10px;text-align:left;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:linear-gradient(135deg,#ffb05a,#a95714);color:#1b0f02;box-shadow:0 6px 14px #0009;border:2px solid transparent;order:0}
+.card.b{background:linear-gradient(135deg,#8ad8f5,#2a6f95);color:#04121b;order:1}
+.card strong{display:block;font-size:1rem;line-height:1.2}
+.card small{display:block;font-size:.68rem;opacity:.85}
+.card .wave{position:absolute;right:9px;top:7px;font-weight:800;font-size:.8rem;opacity:.7}
+.card .where{position:absolute;left:10px;bottom:6px;font-weight:750;font-size:.72rem}
+.card.sel{border-color:#fff;outline:3px solid var(--orange);outline-offset:2px}
+.card.dragging{opacity:.3}
+.ghost{position:fixed;z-index:50;pointer-events:none;width:132px;margin:0;transform:translate(-50%,-50%) rotate(-8deg);box-shadow:0 14px 28px #000b}
+.turnstile{position:relative;height:330px;min-width:0;border-radius:12px;overflow:hidden;background:#13202f;cursor:ew-resize;touch-action:pan-y}
+.turnstile.grabbing{cursor:grabbing}
+.turnstile canvas{display:block;width:100%;height:100%}
+.scene-fallback{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);text-align:center;padding:18px 18px 60px;font-size:.9rem}
+.hot{position:absolute;left:18%;top:42%;z-index:2;width:62px;height:62px;min-height:0;padding:0;border-radius:50%;border:2px dashed var(--blue);background:#69c9f012;transform:translate(-50%,-50%);transition:transform .15s,border-color .15s,background .15s}
+#hot-exit{left:82%}
+.hot span{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.74rem;font-weight:750;background:#0b1522e0;border:1px solid var(--line);padding:1px 8px;border-radius:12px;pointer-events:none}
+.hot.over{border-style:solid;border-color:var(--orange);background:#ff992f30;transform:translate(-50%,-50%) scale(1.15)}
+body.dragging-badge .hot{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px #69c9f026}}
+.hint{position:absolute;left:50%;bottom:10px;z-index:2;transform:translateX(-50%);padding:4px 12px;border-radius:14px;background:#0b1522e6;border:1px solid var(--line);font-size:.82rem;font-weight:750;color:var(--muted);pointer-events:none;white-space:nowrap}
+.hint.go{color:var(--green);border-color:var(--green)}
+.push{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.contact{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.small{min-height:40px;padding:7px 12px;font-size:.88rem;margin-left:auto}
+.lamp{display:inline-block;width:12px;height:12px;background:var(--muted);border-radius:50%;flex:none}
+.lamp.on{background:var(--green);box-shadow:0 0 12px var(--green)}
+.data{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.datum{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.datum small{display:block;color:var(--muted)}
+.datum strong{display:block;margin-top:3px}
+.message{border-left:4px solid var(--blue);padding:10px 14px;background:var(--panel2);border-radius:0 10px 10px 0;min-height:76px}
+.message.ok{border-color:var(--green)}.message.ko{border-color:var(--red)}.message.attente{border-color:var(--orange)}
+ol.log{padding-left:22px;max-height:300px;overflow:auto}
+ol.log li{padding:7px 0;border-bottom:1px solid var(--line)}
+li time{font-size:.77rem;color:var(--muted);margin-right:8px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.steps div{padding:10px;background:var(--panel2);border:1px solid transparent;border-radius:10px;text-align:center;font-size:.88rem;color:var(--muted);transition:all .25s}
+.steps div.on{color:var(--green);border-color:var(--green);background:#123326}
+.muted{color:var(--muted);font-size:.87rem}
+.hidden{display:none!important}
+@media(max-width:860px){.layout{grid-template-columns:1fr}}
+@media(max-width:560px){
+ .stage{grid-template-columns:1fr 1fr;padding:10px}
+ .turnstile{grid-column:1/-1;grid-row:2;height:290px}
+ .stage .zone:first-child{grid-column:1;grid-row:1}.stage .zone:last-child{grid-column:2;grid-row:1}
+ .tray{min-height:auto;flex-direction:row;justify-content:center;flex-wrap:wrap}
+ .card{max-width:118px}
+ .push,.data,.steps{grid-template-columns:1fr}
+ .small{margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){.hot,.steps div{transition:none}body.dragging-badge .hot{animation:none}}
 </style>
 </head>
 <body><main>
 <div class="eyebrow">AccessLab · Simulateur pédagogique</div><h1>Anti-passback au tourniquet</h1>
-<p class="lead">Présente un badge côté entrée ou sortie, puis active le contact de passage du tourniquet. Observe pourquoi un second badgeage dans le même sens est refusé après un passage confirmé.</p>
+<p class="lead">Glisse un badge fictif sur le lecteur d’entrée ou de sortie, puis fais tourner le tourniquet à la souris ou au doigt. La rotation actionne le contact de passage. Essaie ensuite de « repasser » un badge à quelqu’un resté de l’autre côté : c’est ce que l’anti-passback bloque.</p>
 <div class="layout"><div>
-<section class="panel"><div class="toolbar"><h2>1 · Choisir un badge fictif</h2><button id="reset">Réinitialiser la simulation</button></div><div class="picker"><label for="person">Badge</label><select id="person"><option value="a">Badge A</option><option value="b">Badge B</option></select><span class="badge">Aucune donnée réelle</span></div></section>
-<section class="panel"><h2>2 · Présenter le badge</h2><div class="stage"><div class="zone"><strong>Extérieur</strong><small>Lecteur entrée</small></div><div class="turnstile" id="turnstile" role="img" aria-label="Tourniquet 3D à trois bras avec deux lecteurs et contact de passage"><span class="scene-fallback" id="scene-fallback">Chargement du tourniquet 3D…</span></div><div class="zone"><strong>Intérieur</strong><small>Lecteur sortie</small></div></div><div class="readers"><button id="enter"><strong>Badger à l’entrée →</strong><small>Lecteur extérieur</small></button><button id="exit"><strong>← Badger à la sortie</strong><small>Lecteur intérieur</small></button></div><div class="contact"><span id="lamp" class="lamp" aria-hidden="true"></span><button id="passage">Activer le contact de passage</button><span class="muted">Une impulsion confirme le franchissement autorisé.</span></div><p class="muted">Le contact est ici simulé par un bouton. Il n'est associé à aucun matériel réel.</p></section>
-<section class="panel"><h2>Résultat du dernier geste</h2><div id="message" class="message" role="status" aria-live="polite">Choisis un badge puis présente-le sur un lecteur.</div><div class="steps"><div>Badge présenté</div><div>Tourniquet autorisé</div><div>Contact = passage confirmé</div></div></section>
+
+<section class="panel">
+ <div class="toolbar"><h2>Le passage</h2><button id="reset">Réinitialiser la simulation</button></div>
+ <ul class="howto"><li><span>1</span><b>Glisse un badge</b> sur un lecteur</li><li><span>2</span><b>Fais tourner</b> le tourniquet dans le sens autorisé</li><li class="badge">Aucune donnée réelle</li></ul>
+ <div class="stage">
+  <div class="zone"><strong>Extérieur</strong><small>Lecteur d’entrée</small>
+   <div class="tray" id="tray-out">
+    <div class="card" id="card-a" role="button" tabindex="0" aria-pressed="true" aria-label="Badge A, à glisser sur un lecteur"><span class="wave" aria-hidden="true">((·))</span><strong>Badge A</strong><span class="where">Extérieur</span></div>
+    <div class="card b" id="card-b" role="button" tabindex="0" aria-pressed="false" aria-label="Badge B, à glisser sur un lecteur"><span class="wave" aria-hidden="true">((·))</span><strong>Badge B</strong><span class="where">Extérieur</span></div>
+   </div>
+  </div>
+  <div class="turnstile" id="turnstile" tabindex="0" role="img" aria-label="Tourniquet tripode vu de face : passage de gauche (extérieur) à droite (intérieur). Flèches gauche et droite pour pousser le tourniquet.">
+   <span class="scene-fallback" id="scene-fallback">Chargement du tourniquet 3D…</span>
+   <button class="hot" id="hot-enter" data-dir="enter" aria-label="Lecteur d’entrée : présenter le badge sélectionné"><span>Entrée</span></button>
+   <button class="hot" id="hot-exit" data-dir="exit" aria-label="Lecteur de sortie : présenter le badge sélectionné"><span>Sortie</span></button>
+   <div class="hint" id="hint" aria-hidden="true">Tourniquet verrouillé</div>
+  </div>
+  <div class="zone"><strong>Intérieur</strong><small>Lecteur de sortie</small>
+   <div class="tray" id="tray-in"></div>
+  </div>
+ </div>
+ <p class="muted">Les badges sont rangés du côté où le système les situe. Sans souris : sélectionne un badge (Entrée), puis active un lecteur ; pour tourner, utilise les boutons ci-dessous ou les flèches sur le tourniquet. Badge sélectionné : <strong id="selected-name">Badge A</strong>.</p>
+ <div class="push"><button id="push-exit">← Pousser vers l’extérieur</button><button id="push-enter">Pousser vers l’intérieur →</button></div>
+ <div class="contact"><span id="lamp" class="lamp" aria-hidden="true"></span><span class="muted">Une rotation au-delà de la moitié du tour actionne le contact de passage.</span><button id="impulse" class="small">Impulsion sans badge (test)</button></div>
+</section>
+
+<section class="panel"><h2>Résultat du dernier geste</h2>
+ <div id="message" class="message" role="status" aria-live="polite">Glisse un badge sur un lecteur pour commencer.</div>
+ <div class="steps" id="steps"><div>Badge présenté au lecteur</div><div>Tourniquet déverrouillé dans un sens</div><div>Rotation = passage confirmé</div></div>
+</section>
+
 </div><aside>
 <section class="panel"><h2>État des badges</h2><div class="data"><div class="datum"><small>Badge A</small><strong id="state-a">Extérieur</strong></div><div class="datum"><small>Badge B</small><strong id="state-b">Extérieur</strong></div><div class="datum"><small>Autorisation en attente</small><strong id="pending">Aucune</strong></div><div class="datum"><small>Contact de passage</small><strong id="contact">Au repos</strong></div></div><p id="timer" class="muted"></p></section>
-<section class="panel"><h2>Journal des événements</h2><ol id="log" aria-live="polite"></ol></section>
-<section class="panel"><h2>À retenir</h2><p>Dans ce modèle, chaque badge mémorise sa zone : extérieur ou intérieur. Une entrée confirmée impose une sortie confirmée avant une nouvelle entrée. La sortie sans entrée préalable est également refusée.</p><p>Un badge accepté ouvre une fenêtre de passage. <strong>Sans impulsion du contact, la zone ne change pas.</strong> Une impulsion sans autorisation ne crée aucun passage.</p><p class="muted">Modèle pédagogique générique. Délais, gestion d'une sortie libre, mode souple/strict et traitements après perte de contact varient selon le système ; ne pas assimiler cette page au paramétrage SMI Server.</p></section>
+<section class="panel"><h2>Journal des événements</h2><ol id="log" class="log" aria-live="polite"></ol></section>
+<section class="panel"><h2>À retenir</h2>
+ <p>Dans ce modèle, chaque badge mémorise sa zone : extérieur ou intérieur. Une entrée confirmée impose une sortie confirmée avant une nouvelle entrée. La sortie sans entrée préalable est également refusée.</p>
+ <p>Un badge accepté déverrouille le tourniquet <strong>dans un seul sens</strong>, pour un temps limité. <strong>C’est la rotation qui confirme le passage</strong> : bras relâché avant la moitié du tour, il revient en arrière et la zone ne change pas. Une impulsion sans autorisation ne crée aucun passage.</p>
+ <p>Le badge « repassé » par-dessus le tourniquet à un collègue resté dehors est refusé : le système le situe déjà à l’intérieur.</p>
+ <p class="muted">Modèle pédagogique générique. Délais, angle de détection, gestion d’une sortie libre, mode souple/strict et traitements après perte de contact varient selon le système ; ne pas assimiler cette page au paramétrage SMI Server.</p>
+</section>
 </aside></div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-(()=>{
-  const host=document.getElementById('turnstile'),fallback=document.getElementById('scene-fallback');
-  if(!window.THREE){fallback.textContent='La vue 3D nécessite une connexion pour charger Three.js. Les lecteurs et le contact restent utilisables.';return}
-  try{
-    const scene=new THREE.Scene();scene.background=new THREE.Color(0x152338);
-    const camera=new THREE.PerspectiveCamera(44,1,.1,100);camera.position.set(4.4,3.1,5.8);camera.lookAt(0,1.08,0);
-    const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.replaceChildren(renderer.domElement);
-    scene.add(new THREE.HemisphereLight(0xc8e5ff,0x26374d,1.25));const sun=new THREE.DirectionalLight(0xffe6c6,1.75);sun.position.set(-3,7,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-    const steel=new THREE.MeshStandardMaterial({color:0xb8c9d6,metalness:.78,roughness:.27}),edge=new THREE.MeshStandardMaterial({color:0x466176,metalness:.68,roughness:.38}),dark=new THREE.MeshStandardMaterial({color:0x182634,metalness:.45,roughness:.48}),orange=new THREE.MeshStandardMaterial({color:0xff9a32,metalness:.3,roughness:.36}),green=new THREE.MeshStandardMaterial({color:0x62dca7,emissive:0x124b32,roughness:.3});
-    const floor=new THREE.Mesh(new THREE.PlaneGeometry(10,7),new THREE.MeshStandardMaterial({color:0x25394d,roughness:1}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
-    const mat=(geo,m,x,y,z,parent=scene)=>{const a=new THREE.Mesh(geo,m);a.position.set(x,y,z);a.castShadow=true;a.receiveShadow=true;parent.add(a);return a};
-    const box=(w,h,d,m,x,y,z,parent)=>mat(new THREE.BoxGeometry(w,h,d),m,x,y,z,parent);
-    const cyl=(r1,r2,h,m,x,y,z,parent)=>mat(new THREE.CylinderGeometry(r1,r2,h,20),m,x,y,z,parent);
-    // Deux caissons latéraux forment un passage ouvert : aucun fût au centre.
-    for(const x of [-1.18,1.18]){
-      box(.67,1.7,2.4,steel,x,.88,0);
-      box(.69,.09,2.42,edge,x,1.76,0);
-      box(.68,.1,2.42,dark,x,.06,0);
-      box(.025,1.3,1.95,edge,x+(x>0?.34:-.34),.87,0);
-    }
-    // Carter côté intérieur du caisson droit, comme sur le tourniquet de référence.
-    box(.35,.47,.66,dark,.72,1.46,.17);
-    const rotor=new THREE.Group();rotor.position.set(.49,1.48,.5);scene.add(rotor);
-    const hub=cyl(.18,.18,.26,steel,0,0,0,rotor);hub.rotation.x=Math.PI/2;
-    for(let i=0;i<3;i++){
-      const a=Math.PI+i*2*Math.PI/3;
-      const arm=new THREE.Mesh(new THREE.CylinderGeometry(.052,.067,1.64,14),steel);
-      arm.position.set(Math.cos(a)*.8,Math.sin(a)*.8,0);
-      arm.rotation.z=a-Math.PI/2;
-      arm.castShadow=true;rotor.add(arm);
-      const tip=new THREE.Mesh(new THREE.SphereGeometry(.066,12,10),edge);
-      tip.position.set(Math.cos(a)*1.6,Math.sin(a)*1.6,0);rotor.add(tip);
-    }
-    // Lecteur d'entrée en façade droite ; lecteur de sortie à l'autre extrémité.
-    for(const [x,z,m] of [[1.18,1.21,orange],[-1.18,-1.21,green]]){
-      box(.34,.26,.055,dark,x,1.5,z);
-      box(.23,.15,.014,m,x,1.52,z+(z>0?.034:-.034));
-    }
-    // Petit capteur visible près du moyeu : l'impulsion est simulée par le bouton.
-    box(.12,.1,.13,orange,.69,1.7,.54);
-    const resize=()=>{const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)};new ResizeObserver(resize).observe(host);resize();
-    let angle=0,target=0;window.rotateTurnstile=()=>{target-=2*Math.PI/3};const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function animate(){angle=reduced?target:angle+(target-angle)*.12;rotor.rotation.z=angle;renderer.render(scene,camera);requestAnimationFrame(animate)}animate();
-  }catch(err){fallback.textContent='Vue 3D indisponible sur cet appareil. La simulation des badges reste utilisable.';host.replaceChildren(fallback)}
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const DURATION=12000,STEP=2*Math.PI/3,LOCK=.07,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let zones={a:'outside',b:'outside'},pending=null,deadlineTimer=null,displayTimer=null,contactTimer=null,koTimer=null,ko=null,selected='a';
+const rot={base:0,offset:0,busy:false};           // offset > 0 : poussée vers l'intérieur (droite)
+const name=id=>'Badge '+id.toUpperCase();
+const zone=s=>s==='inside'?'Intérieur':'Extérieur';
+const allowed=()=>pending?(pending.direction==='enter'?1:-1):0;
+
+/* ---------- Vue 3D (facultative : la simulation fonctionne sans) ---------- */
+const view=(()=>{
+ const host=$('turnstile'),fb=$('scene-fallback');
+ if(!window.THREE){fb.textContent='Vue 3D indisponible (Three.js non chargé, connexion requise). Les lecteurs et les boutons « Pousser » restent utilisables.';return null}
+ let renderer=null;
+ try{
+  const T=THREE,scene=new T.Scene();scene.background=new T.Color(0x13202f);
+  const camera=new T.PerspectiveCamera(34,2,.05,40),TARGET=new T.Vector3(0,.66,.18),OFF=new T.Vector3(.85,1.15,2.1);
+  renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.prepend(renderer.domElement);
+  scene.add(new T.HemisphereLight(0xcfe6ff,0x1c2a3a,.75));
+  const sun=new T.DirectionalLight(0xffe9cf,1.25);sun.position.set(-1.6,3.6,2.4);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-1.8,right:1.8,top:1.8,bottom:-1.8,near:.5,far:9});sun.shadow.bias=-.0005;scene.add(sun);
+  const fill=new T.DirectionalLight(0x8fc8ff,.45);fill.position.set(2,1.5,-2);scene.add(fill);
+  const M=(c,me,ro,ex)=>new T.MeshStandardMaterial(Object.assign({color:c,metalness:me,roughness:ro},ex||{}));
+  const steel=M(0xc7d3dc,.82,.28),edge=M(0x56687a,.6,.4),body=M(0x1d2a37,.45,.5),glass=M(0x070c12,.3,.15);
+  const add=(geo,m,x,y,z,p)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;(p||scene).add(o);return o};
+  const box=(w,h,d,m,x,y,z,p)=>add(new T.BoxGeometry(w,h,d),m,x,y,z,p);
+  const cyl=(r,h,m,x,y,z)=>add(new T.CylinderGeometry(r,r,h,24),m,x,y,z);
+  // Sol, couloir et marquages : extérieur à gauche, intérieur à droite.
+  const floor=add(new T.PlaneGeometry(9,6),M(0x15243a,0,1),0,0,0);floor.rotation.x=-Math.PI/2;floor.castShadow=false;
+  const strip=add(new T.PlaneGeometry(3.4,.6),M(0x1d3550,0,.95),0,.002,.3);strip.rotation.x=-Math.PI/2;strip.castShadow=false;
+  const label=(txt,x)=>{const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.font='700 62px system-ui,"Segoe UI",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='rgba(205,225,242,.6)';g.fillText(txt,256,66);const t=new T.CanvasTexture(c);t.anisotropy=4;const p=new T.Mesh(new T.PlaneGeometry(.9,.225),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));p.rotation.x=-Math.PI/2;p.position.set(x,.004,.32);scene.add(p)};
+  label('EXTÉRIEUR',-1.15);label('INTÉRIEUR',1.15);
+  // Fût du tourniquet (côté opposé à la caméra) et garde-corps en face.
+  box(1.1,.9,.28,body,0,.45,-.16);box(1.16,.045,.34,steel,0,.92,-.16);box(1.12,.06,.3,edge,0,.03,-.16);
+  const edgeLine=add(new T.PlaneGeometry(3.4,.035),new T.MeshBasicMaterial({color:0xd9a441}),0,.003,.62);edgeLine.rotation.x=-Math.PI/2;edgeLine.castShadow=false;
+  // Moyeu à axe incliné à 45° : un bras horizontal barre le couloir, les deux autres pendent.
+  const Y=new T.Vector3(0,1,0),A=new T.Vector3(0,-1,1).normalize(),H0=new T.Vector3(0,0,1),AxH=new T.Vector3().crossVectors(A,H0),HUB=new T.Vector3(0,.99,0);
+  const housing=cyl(.085,.16,steel,0,0,0);housing.position.copy(HUB).addScaledVector(A,-.03);housing.quaternion.setFromUnitVectors(Y,A);
+  const cap=cyl(.06,.03,edge,0,0,0);cap.position.copy(HUB).addScaledVector(A,.06);cap.quaternion.setFromUnitVectors(Y,A);
+  const root=HUB.clone().addScaledVector(A,.06);
+  const orange=M(0xff8a1f,.25,.35,{emissive:0x5a2300});   // extrémités orange : le bras qui barre le couloir se repère mieux
+  const arms=[0,1,2].map(()=>({bar:add(new T.CylinderGeometry(.018,.02,.5,14),steel,0,0,0),sleeve:add(new T.CylinderGeometry(.024,.024,.12,14),orange,0,0,0),tip:add(new T.SphereGeometry(.032,16,12),orange,0,0,0)}));
+  // Lecteurs sur le capot, aux deux extrémités ; voyant d'état en haut de chaque lecteur.
+  const leds={},faces={};
+  for(const [dir,x] of [['enter',-.42],['exit',.42]]){
+   const g=new T.Group();g.position.set(x,1.03,-.15);g.rotation.x=-.35;scene.add(g);
+   box(.11,.18,.04,body,0,0,0,g);faces[dir]=box(.09,.14,.004,glass,0,-.01,.021,g);
+   leds[dir]=M(0x2f8fd0,.2,.4,{emissive:0x0b3352});box(.07,.012,.006,leds[dir],0,.068,.022,g);
+  }
+  // Pictogrammes sur la face avant du fût : croix rouge ou flèche verte.
+  const picto=(x,sign)=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),t=new T.CanvasTexture(c);
+   box(.14,.14,.006,edge,x,.74,-.021);const p=new T.Mesh(new T.PlaneGeometry(.12,.12),new T.MeshBasicMaterial({map:t}));p.position.set(x,.74,-.017);scene.add(p);
+   return go=>{g.setTransform(1,0,0,1,0,0);g.fillStyle='#04080d';g.fillRect(0,0,128,128);g.lineWidth=15;g.lineCap=g.lineJoin='round';g.beginPath();
+    if(go){g.strokeStyle='#45f09c';if(sign<0)g.setTransform(-1,0,0,1,128,0);g.moveTo(26,64);g.lineTo(100,64);g.moveTo(70,34);g.lineTo(100,64);g.lineTo(70,94)}
+    else{g.strokeStyle='#ff4d5e';g.moveTo(38,38);g.lineTo(90,90);g.moveTo(90,38);g.lineTo(38,90)}
+    g.stroke();t.needsUpdate=true}};
+  const pIn=picto(-.42,1),pOut=picto(.42,-1);
+  const COL={idle:[0x2f8fd0,0x0b3352],ok:[0x5ff0a8,0x1f8a55],ko:[0xff5d6c,0x9a1f2c]};
+  const led=(dir,k)=>{leds[dir].color.setHex(COL[k][0]);leds[dir].emissive.setHex(COL[k][1])};
+  // Cadrage et position des zones de dépôt sur les lecteurs 3D.
+  const v=new T.Vector3();
+  const resize=()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;const k=Math.max(1,1.2/camera.aspect);camera.position.copy(TARGET).addScaledVector(OFF,k);camera.lookAt(TARGET);camera.updateProjectionMatrix();renderer.setSize(w,h,false);scene.updateMatrixWorld();
+   for(const dir of ['enter','exit']){faces[dir].getWorldPosition(v);v.project(camera);const el=$('hot-'+dir);el.style.left=((v.x+1)/2*w)+'px';el.style.top=((1-v.y)/2*h)+'px'}};
+  new ResizeObserver(resize).observe(host);resize();
+  const d=new T.Vector3();
+  (function frame(){const phi=-(rot.base+rot.offset);
+   arms.forEach((a,i)=>{const th=phi+i*STEP,c=Math.cos(th),s=Math.sin(th);d.copy(H0).multiplyScalar(c).addScaledVector(AxH,s).addScaledVector(A,A.dot(H0)*(1-c));a.bar.position.copy(root).addScaledVector(d,.25);a.bar.quaternion.setFromUnitVectors(Y,d);a.sleeve.position.copy(root).addScaledVector(d,.43);a.sleeve.quaternion.copy(a.bar.quaternion);a.tip.position.copy(root).addScaledVector(d,.5)});
+   renderer.render(scene,camera);requestAnimationFrame(frame)})();
+  fb.classList.add('hidden');
+  return {setState(al,k){led('enter',k==='enter'?'ko':al>0?'ok':'idle');led('exit',k==='exit'?'ko':al<0?'ok':'idle');pIn(al>0);pOut(al<0)}};
+ }catch(err){if(renderer)renderer.domElement.remove();fb.textContent='Vue 3D indisponible sur cet appareil. Les lecteurs et les boutons « Pousser » restent utilisables.';return null}
 })();
-</script>
-<script>
-(()=>{'use strict';const $=id=>document.getElementById(id);const duration=12000;let zones={a:'outside',b:'outside'},pending=null,deadlineTimer=null,displayTimer=null,contactTimer=null;const name=id=>'Badge '+id.toUpperCase();const zone=s=>s==='inside'?'Intérieur':'Extérieur';
+
+/* ---------- Simulation ---------- */
 function log(s){const item=document.createElement('li'),time=document.createElement('time');time.textContent=new Date().toLocaleTimeString('fr-FR');item.append(time,document.createTextNode(s));$('log').prepend(item)}
 function message(s,kind){$('message').textContent=s;$('message').className='message '+kind}
-function paint(){for(const id of ['a','b'])$('state-'+id).textContent=zone(zones[id]);$('pending').textContent=pending?name(pending.id)+' · '+(pending.direction==='enter'?'Entrée':'Sortie'):'Aucune';$('timer').textContent=pending?'Attente du contact de passage (12 s maximum).':''}
-function clearPending(reason){if(!pending)return;const old=pending;pending=null;clearTimeout(deadlineTimer);clearInterval(displayTimer);if(reason){message(reason,'attente');log(name(old.id)+' : '+reason)}paint()}
-function badge(direction){const id=$('person').value,expected=direction==='enter'?'outside':'inside',action=direction==='enter'?'entrée':'sortie';if(pending){const s='Un passage est déjà autorisé pour '+name(pending.id)+'. Actionne le contact ou attends l’expiration.';message(s,'attente');log(name(id)+' : badgeage ignoré, passage en attente');return}if(zones[id]!==expected){const s=direction==='enter'?'Entrée refusée : ce badge est déjà à l’intérieur (anti-passback).':'Sortie refusée : ce badge est déjà à l’extérieur (anti-passback).';message(s,'ko');log(name(id)+' · '+s);return}pending={id,direction,until:Date.now()+duration};message(name(id)+' : '+action+' autorisée. Fais franchir le tourniquet puis active le contact.','ok');log(name(id)+' · '+action+' autorisée, contact attendu');paint();deadlineTimer=setTimeout(()=>clearPending('Délai écoulé : autorisation annulée, aucun passage enregistré.'),duration);displayTimer=setInterval(()=>{if(pending)$('timer').textContent='Contact attendu : '+Math.max(0,Math.ceil((pending.until-Date.now())/1000))+' s restantes.'},200)}
-function passage(){if(!pending){message('Contact sans autorisation : impulsion ignorée, aucun passage enregistré.','ko');log('Contact sans autorisation : impulsion ignorée');return}const {id,direction}=pending;clearPending();zones[id]=direction==='enter'?'inside':'outside';$('contact').textContent='Impulsion détectée';$('lamp').classList.add('on');clearTimeout(contactTimer);contactTimer=setTimeout(()=>{$('lamp').classList.remove('on');$('contact').textContent='Au repos'},1000);window.rotateTurnstile?.();const s=name(id)+' : passage '+(direction==='enter'?'en entrée':'en sortie')+' confirmé par le contact. État : '+zone(zones[id])+'.';message(s,'ok');log(s);paint()}
-$('enter').onclick=()=>badge('enter');$('exit').onclick=()=>badge('exit');$('passage').onclick=passage;$('reset').onclick=()=>{clearPending();zones={a:'outside',b:'outside'};$('log').replaceChildren();$('lamp').classList.remove('on');$('contact').textContent='Au repos';message('Simulation réinitialisée. Les deux badges sont à l’extérieur.','attente');paint()};paint();log('Simulation prête : les deux badges sont à l’extérieur.');})();
+function steps(n){document.querySelectorAll('#steps div').forEach((d,i)=>d.classList.toggle('on',i<n))}
+function paint(){
+ for(const id of ['a','b']){const c=$('card-'+id),tray=$(zones[id]==='inside'?'tray-in':'tray-out');if(c.parentNode!==tray)tray.append(c);
+  c.querySelector('.where').textContent=zone(zones[id]);c.classList.toggle('sel',id===selected);c.setAttribute('aria-pressed',String(id===selected));$('state-'+id).textContent=zone(zones[id])}
+ $('selected-name').textContent=name(selected);
+ $('pending').textContent=pending?name(pending.id)+' · '+(pending.direction==='enter'?'Entrée':'Sortie'):'Aucune';
+ if(!pending)$('timer').textContent='';
+ const al=allowed(),h=$('hint');h.textContent=al>0?'Fais tourner vers la droite →':al<0?'← Fais tourner vers la gauche':'Tourniquet verrouillé';h.className='hint'+(al?' go':'');
+ if(view)view.setState(al,ko);
+}
+function flashKo(dir){ko=dir;clearTimeout(koTimer);koTimer=setTimeout(()=>{ko=null;paint()},1300)}
+function clearPending(reason){if(!pending)return;const old=pending;pending=null;clearTimeout(deadlineTimer);clearInterval(displayTimer);
+ if(reason){message(reason,'attente');log(name(old.id)+' : '+reason);steps(0);if(!rot.busy){endDrag();tweenTo(0,250)}}paint()}
+function present(id,direction){
+ selected=id;const expected=direction==='enter'?'outside':'inside',action=direction==='enter'?'entrée':'sortie',reader=direction==='enter'?'lecteur d’entrée':'lecteur de sortie';
+ if(pending){const s='Un passage est déjà autorisé pour '+name(pending.id)+'. Fais tourner le tourniquet ou attends l’expiration.';message(s,'attente');log(name(id)+' : badgeage ignoré, passage en attente');paint();return}
+ if(zones[id]!==expected){const s=direction==='enter'?'Entrée refusée : ce badge est déjà à l’intérieur (anti-passback).':'Sortie refusée : ce badge est déjà à l’extérieur (anti-passback).';message(s,'ko');log(name(id)+' · '+reader+' · '+s);steps(1);flashKo(direction);paint();return}
+ pending={id,direction,until:Date.now()+DURATION};
+ message(name(id)+' : '+action+' autorisée. Fais tourner le tourniquet '+(direction==='enter'?'vers la droite (intérieur).':'vers la gauche (extérieur).'),'ok');
+ log(name(id)+' · '+reader+' · '+action+' autorisée, rotation attendue');steps(2);
+ deadlineTimer=setTimeout(()=>clearPending('Délai écoulé : tourniquet reverrouillé, aucun passage enregistré.'),DURATION);
+ const tick=()=>{if(pending)$('timer').textContent='Rotation attendue : '+Math.max(0,Math.ceil((pending.until-Date.now())/1000))+' s restantes.'};tick();displayTimer=setInterval(tick,200);
+ paint();
+}
+function passage(){
+ if(!pending){message('Contact sans autorisation : impulsion ignorée, aucun passage enregistré.','ko');log('Contact sans autorisation : impulsion ignorée');steps(0);return}
+ const {id,direction}=pending;clearPending();zones[id]=direction==='enter'?'inside':'outside';
+ $('contact').textContent='Impulsion détectée';$('lamp').classList.add('on');clearTimeout(contactTimer);contactTimer=setTimeout(()=>{$('lamp').classList.remove('on');$('contact').textContent='Au repos'},1000);
+ const s=name(id)+' : passage '+(direction==='enter'?'en entrée':'en sortie')+' confirmé par la rotation (contact de passage). État : '+zone(zones[id])+'.';
+ message(s,'ok');log(s);steps(3);paint();
+}
+
+/* ---------- Rotation du tourniquet ---------- */
+let tw=0;
+function tweenTo(target,ms,done){cancelAnimationFrame(tw);const from=rot.offset,t0=performance.now();
+ if(reduced||!ms){rot.offset=target;if(done)done();return}
+ const f=now=>{const k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,3);rot.offset=from+(target-from)*e;if(k<1)tw=requestAnimationFrame(f);else if(done)done()};tw=requestAnimationFrame(f)}
+function lockedMsg(){const al=allowed(),s=!al?'Tourniquet verrouillé : présente d’abord un badge sur un lecteur.':'Rotation bloquée dans ce sens : le passage autorisé est '+(al>0?'en entrée (vers la droite).':'en sortie (vers la gauche).');message(s,'ko');log(s)}
+function commit(dir){rot.busy=true;passage();tweenTo(dir*STEP,380,()=>{rot.base+=dir*STEP;rot.offset=0;rot.busy=false})}
+function push(dir){if(rot.busy)return;if(allowed()!==dir){tweenTo(dir*LOCK,110,()=>tweenTo(0,260));lockedMsg();return}rot.busy=true;tweenTo(dir*STEP*.5,450,()=>commit(dir))}
+const host=$('turnstile');let drag=null;
+function endDrag(){if(!drag)return null;const d=drag;drag=null;try{host.releasePointerCapture(d.id)}catch(e){}host.classList.remove('grabbing');return d}
+host.addEventListener('pointerdown',e=>{if(e.target.closest('.hot')||rot.busy||e.button>0)return;drag={x:e.clientX,id:e.pointerId,moved:false,locked:0};host.setPointerCapture(e.pointerId);cancelAnimationFrame(tw);host.classList.add('grabbing')});
+host.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>4)drag.moved=true;
+ const raw=dx/(host.clientWidth*.42)*STEP,al=allowed();
+ if(!al||Math.sign(raw)!==al){rot.offset=Math.max(-LOCK,Math.min(LOCK,raw));if(Math.abs(dx)>18)drag.locked=1;return}
+ drag.locked=0;rot.offset=al>0?Math.min(raw,STEP):Math.max(raw,-STEP);
+ if(Math.abs(rot.offset)>=STEP*.5){endDrag();commit(al)}});
+const release=e=>{if(!drag||e.pointerId!==drag.id)return;const d=endDrag();if(rot.offset)tweenTo(0,280);
+ if(d.locked)lockedMsg();else if(d.moved&&allowed())message('Rotation insuffisante : le bras revient, aucun passage. Pousse au-delà de la moitié du tour.','attente')};
+host.addEventListener('pointerup',release);host.addEventListener('pointercancel',release);
+host.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();push(1)}else if(e.key==='ArrowLeft'){e.preventDefault();push(-1)}});
+$('push-enter').onclick=()=>push(1);$('push-exit').onclick=()=>push(-1);
+
+/* ---------- Badge glissé sur un lecteur ---------- */
+let bd=null;
+function hotAt(x,y){for(const el of document.querySelectorAll('.hot')){const r=el.getBoundingClientRect();if(Math.hypot(x-(r.left+r.width/2),y-(r.top+r.height/2))<r.width/2+24)return el}return null}
+function bdMove(e){if(!bd||bd.pid!==e.pointerId)return;const c=$('card-'+bd.id);
+ if(!bd.ghost){if(Math.hypot(e.clientX-bd.x,e.clientY-bd.y)<6)return;bd.ghost=c.cloneNode(true);bd.ghost.removeAttribute('id');bd.ghost.classList.remove('sel');bd.ghost.classList.add('ghost');bd.ghost.setAttribute('aria-hidden','true');document.body.append(bd.ghost);c.classList.add('dragging');document.body.classList.add('dragging-badge')}
+ bd.ghost.style.left=e.clientX+'px';bd.ghost.style.top=e.clientY+'px';
+ const h=hotAt(e.clientX,e.clientY);if(h!==bd.over){if(bd.over)bd.over.classList.remove('over');if(h)h.classList.add('over');bd.over=h}}
+function bdEnd(e){if(!bd||(e.pointerId!==undefined&&bd.pid!==e.pointerId))return;const b=bd,ok=e.type==='pointerup';bd=null;
+ removeEventListener('pointermove',bdMove);removeEventListener('pointerup',bdEnd);removeEventListener('pointercancel',bdEnd);
+ $('card-'+b.id).classList.remove('dragging');document.body.classList.remove('dragging-badge');document.querySelectorAll('.ghost').forEach(g=>g.remove());document.querySelectorAll('.hot.over').forEach(h=>h.classList.remove('over'));
+ const target=ok&&b.ghost?hotAt(e.clientX,e.clientY)||b.over:null;
+ if(target)present(b.id,target.dataset.dir);else if(ok&&!b.ghost)message(name(b.id)+' sélectionné : glisse-le sur un lecteur, ou clique sur un lecteur.','attente');else if(ok)message('Badge lâché hors d’un lecteur : rien n’est lu.','attente')}
+for(const id of ['a','b']){const c=$('card-'+id);
+ c.addEventListener('pointerdown',e=>{if(e.button>0||bd)return;e.preventDefault();selected=id;paint();bd={id,x:e.clientX,y:e.clientY,pid:e.pointerId,ghost:null,over:null};
+  addEventListener('pointermove',bdMove);addEventListener('pointerup',bdEnd);addEventListener('pointercancel',bdEnd)});
+ c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selected=id;paint();message(name(id)+' sélectionné : active un lecteur pour le présenter.','attente')}});
+}
+for(const el of document.querySelectorAll('.hot'))el.addEventListener('click',()=>present(selected,el.dataset.dir));
+$('impulse').onclick=()=>{if(pending){message('Un passage est autorisé : fais plutôt tourner le tourniquet. Teste l’impulsion parasite quand tout est verrouillé.','attente');return}passage()};
+$('reset').onclick=()=>{clearPending();endDrag();rot.busy=false;tweenTo(0,0);zones={a:'outside',b:'outside'};selected='a';ko=null;$('log').replaceChildren();$('lamp').classList.remove('on');$('contact').textContent='Au repos';steps(0);message('Simulation réinitialisée. Les deux badges sont à l’extérieur.','attente');paint()};
+paint();log('Simulation prête : les deux badges sont à l’extérieur.');
+})();
 </script></body></html>
