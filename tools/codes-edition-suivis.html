@@ -105,7 +105,7 @@ table{border-collapse:collapse;width:100%}
 .cfg-state{font-size:.77rem;font-weight:400;color:var(--g4);min-width:5.5em}
 .cfg tr.acc td:last-child{background:var(--g1)}
 .cfg tr.acc td:first-child{white-space:nowrap}
-.cfg tr.acc .cfg-check{flex-wrap:wrap;white-space:normal}
+.cfg tr.acc .cfg-check{flex-wrap:nowrap;white-space:nowrap}
 .cfg select{font-size:.84rem}
 .lostb{display:inline-block;min-width:22px;text-align:center;font-family:var(--mono);font-size:.78rem;background:var(--ink);color:#fff;padding:0 5px;margin-left:6px}
 .lostb.zero{background:none;color:var(--g3);border:1px solid var(--g2)}
@@ -1131,7 +1131,7 @@ function renderCfg(lostBy){
       <td><span class="na">${e.type==='SM100'?'↓ par accès':'sans objet'}</span></td></tr>`;
     (e.acces||[]).forEach(a=>{
       h+=`<tr class="acc"><td colspan="4">↳ Accès ${a.id} · ${esc(a.label)}${badge(a.id)}</td>
-      <td><label class="cfg-check"><input type="checkbox" data-k="passage" data-acc="${a.id}" ${C.acc[a.id].passage?'checked':''} aria-label="Suivi passage ${a.id}"><span class="cfg-state">${C.acc[a.id].passage?'Suivi des passages activé':'Suivi des passages désactivé'}</span></label></td></tr>`;
+      <td><label class="cfg-check"><input type="checkbox" data-k="passage" data-acc="${a.id}" ${C.acc[a.id].passage?'checked':''} aria-label="Suivi passage ${a.id}"><span class="cfg-state">${C.acc[a.id].passage?'Passages suivis':'Passages non suivis'}</span></label></td></tr>`;
     });
   });
   tb.innerHTML=h; renderPts();
@@ -1142,7 +1142,7 @@ $('cfg').addEventListener('change',ev=>{
   else if(k==='plage') C.eq[t.dataset.id].plage=t.value;
   else if(k) { C.eq[t.dataset.id][k]=t.checked; if(k==='code') t.closest('tr').querySelector('select').disabled=!t.checked; }
   if(!k) return;
-  if(t.type==='checkbox') t.closest('label')?.querySelector('.cfg-state')?.replaceChildren(document.createTextNode(k==='passage'?'Suivi des passages '+(t.checked?'activé':'désactivé'):(t.checked?'Activé':'Désactivé')));
+  if(t.type==='checkbox') t.closest('label')?.querySelector('.cfg-state')?.replaceChildren(document.createTextNode(k==='passage'?(t.checked?'Passages suivis':'Passages non suivis'):(t.checked?'Activé':'Désactivé')));
   SIMV.edits++;
   /* Le résultat affiché ne correspond plus à la configuration : on l'efface */
   if(SIM.rows.length || SIM.running){ resetJournal(); document.querySelectorAll('#cfg .lostb').forEach(b=>b.remove()); }
