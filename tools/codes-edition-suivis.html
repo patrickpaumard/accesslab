@@ -99,6 +99,11 @@ table{border-collapse:collapse;width:100%}
 .cfg .type{font-family:var(--mono);font-size:.78rem;border:1px solid var(--ink);padding:0 4px;white-space:nowrap}
 .cfg .na{color:var(--g3);font-size:.8rem}
 .cfg input[type=checkbox]{width:18px;height:18px;accent-color:#111;cursor:pointer}
+.cfg-guide{border-left:4px solid var(--ink);padding:8px 12px;background:var(--g1)}
+.cfg .cfg-group th{background:var(--g1);text-align:center;border-bottom:1px solid var(--g3)}
+.cfg-check{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer}
+.cfg-state{font-size:.77rem;font-weight:400;color:var(--g4);min-width:5.5em}
+.cfg tr.acc td:last-child{background:var(--g1)}
 .cfg select{font-size:.84rem}
 .lostb{display:inline-block;min-width:22px;text-align:center;font-family:var(--mono);font-size:.78rem;background:var(--ink);color:#fff;padding:0 5px;margin-left:6px}
 .lostb.zero{background:none;color:var(--g3);border:1px solid var(--g2)}
@@ -697,9 +702,10 @@ html.hcd .journal tr.lost td.st{color:var(--on-lost)}
   <div class="simgrid">
     <div>
       <h3>Configuration des équipements</h3>
+      <p class="small cfg-guide"><b>Cases à cocher = réglages simulés.</b> Case cochée : réglage activé. Case vide : réglage désactivé. Les lignes « équipement » portent le code édition, sa plage et le suivi sur alarme du SM100 ; les lignes « accès » portent chacune leur suivi sur passage. Après une modification, clique sur « Simuler une journée » pour voir son effet dans l’historique.</p>
       <div class="tablewrap">
       <table class="cfg" id="cfg">
-        <thead><tr><th>Équipement / accès</th><th>Code édition</th><th>Plage horaire</th><th>Suivi alarme</th><th>Suivi passage</th></tr></thead>
+        <thead><tr class="cfg-group"><th rowspan="2" scope="col">Équipement / accès</th><th colspan="3" scope="colgroup">Réglages de l’équipement</th><th scope="colgroup">Réglage de chaque accès</th></tr><tr><th scope="col">Code édition</th><th scope="col">Plage du code</th><th scope="col">Suivi sur alarme<br><small>SM100 uniquement</small></th><th scope="col">Suivi sur passage</th></tr></thead>
         <tbody></tbody>
       </table>
       </div>
@@ -1108,13 +1114,13 @@ function renderCfg(lostBy){
   SITE.forEach(e=>{
     const c=C.eq[e.id];
     h+=`<tr class="eq"><td><span class="type">${e.type}</span> ${e.id} <span class="muted" style="font-weight:400">${esc(e.label)}</span>${badge(e.id)}</td>
-      <td><input type="checkbox" data-k="code" data-id="${e.id}" ${c.code?'checked':''} aria-label="Code édition ${e.id}"></td>
+      <td><label class="cfg-check"><input type="checkbox" data-k="code" data-id="${e.id}" ${c.code?'checked':''} aria-label="Code édition ${e.id}"><span class="cfg-state">${c.code?'Activé':'Désactivé'}</span></label></td>
       <td><select data-k="plage" data-id="${e.id}" ${c.code?'':'disabled'} aria-label="Plage ${e.id}">${Object.entries(PLAGES).map(([k,v])=>`<option value="${k}" ${c.plage===k?'selected':''}>${v}</option>`).join('')}</select></td>
-      <td>${e.type==='SM100'?`<input type="checkbox" data-k="alarme" data-id="${e.id}" ${c.alarme?'checked':''} aria-label="Suivi alarme ${e.id}">`:'<span class="na">sans objet</span>'}</td>
+      <td>${e.type==='SM100'?`<label class="cfg-check"><input type="checkbox" data-k="alarme" data-id="${e.id}" ${c.alarme?'checked':''} aria-label="Suivi alarme ${e.id}"><span class="cfg-state">${c.alarme?'Activé':'Désactivé'}</span></label>`:'<span class="na">sans objet</span>'}</td>
       <td><span class="na">${e.type==='SM100'?'↓ par accès':'sans objet'}</span></td></tr>`;
     (e.acces||[]).forEach(a=>{
       h+=`<tr class="acc"><td>↳ Accès ${a.id} · ${esc(a.label)}${badge(a.id)}</td><td></td><td></td><td></td>
-      <td><input type="checkbox" data-k="passage" data-acc="${a.id}" ${C.acc[a.id].passage?'checked':''} aria-label="Suivi passage ${a.id}"></td></tr>`;
+      <td><label class="cfg-check"><input type="checkbox" data-k="passage" data-acc="${a.id}" ${C.acc[a.id].passage?'checked':''} aria-label="Suivi passage ${a.id}"><span class="cfg-state">${C.acc[a.id].passage?'Activé':'Désactivé'}</span></label></td></tr>`;
     });
   });
   tb.innerHTML=h; renderPts();
@@ -1125,6 +1131,7 @@ $('cfg').addEventListener('change',ev=>{
   else if(k==='plage') C.eq[t.dataset.id].plage=t.value;
   else if(k) { C.eq[t.dataset.id][k]=t.checked; if(k==='code') t.closest('tr').querySelector('select').disabled=!t.checked; }
   if(!k) return;
+  if(t.type==='checkbox') t.closest('label')?.querySelector('.cfg-state')?.replaceChildren(document.createTextNode(t.checked?'Activé':'Désactivé'));
   SIMV.edits++;
   /* Le résultat affiché ne correspond plus à la configuration : on l'efface */
   if(SIM.rows.length || SIM.running){ resetJournal(); document.querySelectorAll('#cfg .lostb').forEach(b=>b.remove()); }
