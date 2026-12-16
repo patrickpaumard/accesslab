@@ -534,8 +534,9 @@ html.hcd .journal tr.lost td.st{color:var(--on-lost)}
 .cfg{table-layout:fixed;width:100%}
 .cfg th,.cfg td{overflow-wrap:anywhere;padding:5px 4px}
 .cfg select{width:100%;min-width:0;max-width:100%}
-.cfg-check{display:flex;flex-wrap:wrap;gap:3px 5px;white-space:normal}
-.cfg-state{min-width:0;overflow-wrap:normal}
+.cfg-check{display:flex;align-items:center;flex-wrap:nowrap;gap:4px;white-space:nowrap}
+.cfg-check input[type=checkbox]{flex:0 0 24px;margin:0}
+.cfg-state{min-width:0;font-size:.73rem;overflow:visible}
 @media(max-width:680px){.cfg{min-width:680px}.cfg th,.cfg td{font-size:.78rem}}
 </style>
 </head>
