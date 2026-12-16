@@ -550,6 +550,11 @@ html.hcd .journal tr.lost td.st{color:var(--on-lost)}
 #s-sim .cfg tr.eq td:first-child,#s-sim .cfg tr.acc td:first-child{white-space:nowrap}
 #s-sim .cfg .cfg-check{flex-wrap:nowrap;white-space:nowrap}
 #s-sim .cfg .cfg-state{white-space:nowrap}
+
+.chain-status{padding:10px 14px;border:2px solid var(--ink);font-weight:700;background:var(--g1);margin:14px 0 0}
+.chain-status.missing{background:var(--ink);color:#fff}
+.node.off#n1{border:3px solid var(--ink);color:var(--ink);font-weight:800;background:repeating-linear-gradient(45deg,#fff 0 8px,#eee 8px 16px)}
+.node.off#n1 small{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -645,6 +650,7 @@ html.hcd .journal tr.lost td.st{color:var(--on-lost)}
   <h2>Un événement ne s’historise que si toute la chaîne est en place</h2>
   <p class="lead">Un badge passe, une porte reste ouverte… L’événement doit franchir chaque maillon pour arriver dans l’historique. <b>Si un seul maillon manque, il est perdu, sans message d’erreur.</b> Clique sur les maillons pour les casser ou les réparer, puis envoie un événement.</p>
 
+  <p class="chain-status" id="chain-status" aria-live="polite">Code édition sur l’équipement simulé : présent.</p>
   <div class="chain" id="chain">
     <div class="node" id="n0"><span class="tag">Porte</span>Événement<small id="n0s">Accord · 02:00</small></div>
     <div class="link" id="l1"></div>
@@ -677,6 +683,7 @@ html.hcd .journal tr.lost td.st{color:var(--on-lost)}
   <p class="score-mini" id="i-score">Historisés : 0 · Perdus : 0</p>
 
   <h3>Scénarios guidés</h3>
+  <p class="small muted">Ces boutons modifient la chaîne ci-dessus. Ils ne changent pas les cases du simulateur de l’onglet suivant.</p>
   <div class="row">
     <button class="btn" data-sc="ok">① Tout est en place</button>
     <button class="btn" data-sc="nuit">② Plage « heures ouvrées » + badge à 02:00</button>
@@ -1002,7 +1009,9 @@ function iRender(){
   const t = iType(), isAl = t==='alarme';
   $('n0s').textContent = ({accord:'Accord',refus:'Refus',alarme:'Alarme de porte'})[t]+' · '+hh(iMin());
   $('i-hlab').textContent = hh(iMin());
-  $('n1').classList.toggle('off',!I.code); $('n1s').textContent = I.code?'actif':'absent';
+  $('n1').classList.toggle('off',!I.code); $('n1s').textContent = I.code?'✓ Présent':'✕ ABSENT';
+  $('chain-status').textContent=I.code?'Code édition sur l’équipement simulé : présent.':'✕ CODE ÉDITION ABSENT sur l’équipement simulé : aucun événement ne peut être historisé.';
+  $('chain-status').classList.toggle('missing',!I.code);
   $('n2').classList.toggle('off', I.plage!=='24' || !I.code);
   $('n2s').textContent = I.code ? PLAGES[I.plage] : '(pas de code édition)';
   const sOn = isAl ? I.suivi.alarme : I.suivi.passage;
