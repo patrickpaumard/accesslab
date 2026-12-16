@@ -78,6 +78,8 @@ function addAxis(name='',focus=false){
   remove.className='remove actions';
   remove.addEventListener('click',()=>{
     if(axes.rows.length<=MIN_AXES)return;
+    const axisName=title.value.trim()||'cet axe';
+    if(!confirm(`Supprimer l’axe « ${axisName} » et toutes les informations de cette ligne ?`))return;
     const next=row.nextElementSibling||row.previousElementSibling;
     row.remove();
     update();
