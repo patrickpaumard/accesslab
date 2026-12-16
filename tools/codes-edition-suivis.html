@@ -104,6 +104,7 @@ table{border-collapse:collapse;width:100%}
 .cfg-check{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer}
 .cfg-state{font-size:.77rem;font-weight:400;color:var(--g4);min-width:5.5em}
 .cfg tr.acc td:last-child{background:var(--g1)}
+.cfg tr.acc td:first-child{white-space:nowrap}
 .cfg select{font-size:.84rem}
 .lostb{display:inline-block;min-width:22px;text-align:center;font-family:var(--mono);font-size:.78rem;background:var(--ink);color:#fff;padding:0 5px;margin-left:6px}
 .lostb.zero{background:none;color:var(--g3);border:1px solid var(--g2)}
@@ -1128,7 +1129,7 @@ function renderCfg(lostBy){
       <td>${e.type==='SM100'?`<label class="cfg-check"><input type="checkbox" data-k="alarme" data-id="${e.id}" ${c.alarme?'checked':''} aria-label="Suivi alarme ${e.id}"><span class="cfg-state">${c.alarme?'Activé':'Désactivé'}</span></label>`:'<span class="na">sans objet</span>'}</td>
       <td><span class="na">${e.type==='SM100'?'↓ par accès':'sans objet'}</span></td></tr>`;
     (e.acces||[]).forEach(a=>{
-      h+=`<tr class="acc"><td>↳ Accès ${a.id} · ${esc(a.label)}${badge(a.id)}</td><td></td><td></td><td></td>
+      h+=`<tr class="acc"><td colspan="4">↳ Accès ${a.id} · ${esc(a.label)}${badge(a.id)}</td>
       <td><label class="cfg-check"><input type="checkbox" data-k="passage" data-acc="${a.id}" ${C.acc[a.id].passage?'checked':''} aria-label="Suivi passage ${a.id}"><span class="cfg-state">${C.acc[a.id].passage?'Activé':'Désactivé'}</span></label></td></tr>`;
     });
   });
