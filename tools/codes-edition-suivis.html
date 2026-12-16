@@ -540,6 +540,16 @@ html.hcd .journal tr.lost td.st{color:var(--on-lost)}
 .cfg-check input[type=checkbox]{flex:0 0 24px;margin:0}
 .cfg-state{min-width:0;font-size:.73rem;overflow:visible}
 @media(max-width:900px){.cfg{min-width:900px}.cfg th,.cfg td{font-size:.78rem}}
+
+/* Le simulateur occupe toute la largeur ; si elle manque, seul le tableau défile. */
+#s-sim .simgrid{grid-template-columns:minmax(0,1fr)}
+#s-sim .simgrid>div{min-width:0}
+#s-sim .tablewrap{overflow-x:auto;max-width:100%}
+#s-sim .cfg{min-width:1100px}
+#s-sim .cfg th,#s-sim .cfg td{overflow:hidden;text-overflow:clip}
+#s-sim .cfg tr.eq td:first-child,#s-sim .cfg tr.acc td:first-child{white-space:nowrap}
+#s-sim .cfg .cfg-check{flex-wrap:nowrap;white-space:nowrap}
+#s-sim .cfg .cfg-state{white-space:nowrap}
 </style>
 </head>
 <body>
